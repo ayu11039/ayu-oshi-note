@@ -1204,8 +1204,6 @@
             <nav class="links" aria-label="ページ内メニュー">
                 <a href="#about">自己紹介</a>
                 <a href="#oshi">推し</a>
-                <a href="#recap">年間まとめ</a>
-                <a href="#memories">思い出</a>
                 <a href="#events">参戦イベント</a>
             </nav>
         </div>
@@ -1233,60 +1231,6 @@
                 <h2>推し</h2>
                 <p class="lead">大好きな推したちのプロフィールと公式リンクまとめです。</p>
                 <div class="oshi" id="oshiList"></div>
-            </div>
-        </section>
-
-        <!-- 年間推し活まとめ -->
-        <section class="block portfolio-block" id="recap">
-            <div class="wrap">
-                <p class="eyebrow">YOUR YEAR IN LIVE</p>
-                <h2>年間推し活まとめ</h2>
-                <p class="lead">イベント記録から、1年の推し活を振り返ります。年度を選んで、あなただけの年間カードを画像に。</p>
-                <div class="recap-panel">
-                    <div class="recap-panel">
-                    <div class="recap-toolbar">
-                        <div class="recap-control"><label for="recapYear">振り返る年</label><select id="recapYear" aria-label="振り返る年"></select></div>
-                        <div class="recap-control"><label for="recapStatus">開催状況</label><select id="recapStatus"><option value="all">すべて</option><option value="past">開催済み</option><option value="upcoming">開催予定</option></select></div>
-                        <div class="recap-control"><label for="recapMonth">月</label><select id="recapMonth"><option value="all">すべての月</option></select></div>
-                    </div>
-                    <div class="recap-actions">
-                        <button class="btn primary" type="button" id="recapDownload" disabled>画像を保存</button>
-                        <button class="btn soft" type="button" id="recapShare" disabled>Xで共有</button>
-                        <a class="btn soft" href="#events">通常のイベント一覧へ</a>
-                    </div>
-                    <div id="recapStats" class="recap-stats" aria-live="polite"></div>
-                    <div id="recapHighlights" class="recap-highlights"></div>
-                    <div class="recap-subhead">月ごとのイベント</div>
-                    <div id="recapMonths" class="recap-months" aria-label="月ごとのイベント数"></div>
-                    <div class="recap-subhead">イベント一覧 <span id="recapResultCount" class="recap-result-count"></span></div>
-                    <div id="recapEventList" class="recap-event-list" aria-live="polite"><p class="recap-empty">イベントを読み込んでいます…</p></div>
-                    <p id="recapMessage" class="recap-note" role="status">イベントデータを読み込んでいます…</p>
-                    <canvas id="recapCanvas" width="1200" height="1500" class="recap-canvas" aria-label="年間推し活まとめ画像のプレビュー"></canvas>
-                </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- 思い出・ヒストリー -->
-        <section class="block portfolio-block" id="memories">
-            <div class="wrap">
-                <p class="eyebrow">MY LIVE HISTORY</p>
-                <h2>推し活の軌跡</h2>
-                <p class="lead">2021年から続くイベント記録。年ごとの歩みと、これからの予定をまとめています。</p>
-                <div id="journeySummary" class="journey-summary"></div>
-                <div id="journeyTimeline" class="journey-timeline"></div>
-                <div class="memory-search-panel">
-                    <label for="memorySearch">過去のイベントを探す</label>
-                    <input id="memorySearch" type="search" placeholder="イベント名・出演者・会場で検索…" autocomplete="off">
-                    <div id="memoryResults" class="memory-results" aria-live="polite"><p class="recap-empty">検索すると、登録済みのイベントが表示されます。</p></div>
-                </div>
-                <div class="memory-feature">
-                    <div class="memory-kicker">SPECIAL MOMENT</div>
-                    <h3>初めての海外ライブ</h3>
-                    <p>伊藤美来 10th Anniversary Live Tour「39rpm」台北公演。初めての海外旅行、初めての海外ライブとして刻まれた特別な一日。</p>
-                    <span>TAIPEI · 2026.11.28</span>
-                    <a href="https://www.eventernote.com/events/484268" target="_blank" rel="noopener noreferrer">イベント記録を見る ↗</a>
-                </div>
             </div>
         </section>
 
@@ -1995,7 +1939,6 @@
             loadJson();
         })();
     </script>
-    <script src="enhance.js?v=20261203-2"></script>
-    <script src="portfolio.js?v=20261203-2"></script>
+    <script src="enhance.js"></script>
 </body>
 </html>

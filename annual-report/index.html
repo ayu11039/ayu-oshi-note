@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f1eb">
+<title>推し活年間レポート｜OSHI KATSU YEAR IN REVIEW</title>
+<meta name="description" content="イベント記録から、1年間の推し活を振り返る年間レポートを作成できます。">
+<style>
+:root{--paper:#f4f1eb;--ink:#202321;--muted:#777970;--line:#dedbd2;--white:#fffefa;--accent:#395c68;--accent2:#d8e3df;--warm:#c47c55;--soft:#eae6dc;--shadow:0 12px 34px rgba(39,43,39,.07)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Sans JP","Yu Gothic",Meiryo,system-ui,sans-serif;line-height:1.65}
+button,select,input{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.shell{width:min(1120px,calc(100% - 40px));margin:auto}
+.topbar{border-bottom:1px solid var(--line);background:rgba(244,241,235,.92)}
+.topbar-inner{min-height:70px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{font-size:12px;letter-spacing:.16em;font-weight:800;color:var(--accent)}
+.brand small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted);font-weight:500}
+.top-links{font-size:12px;color:var(--muted);text-decoration:none}
+main{padding:42px 0 80px}
+.intro{display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;margin-bottom:26px}
+.eyebrow{font-size:11px;letter-spacing:.18em;color:var(--accent);font-weight:800;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,52px);line-height:1.15;letter-spacing:-.04em;margin:10px 0 12px;font-weight:800}
+.lead{color:var(--muted);font-size:14px;margin:0;max-width:640px}
+.year-chip{font-size:13px;color:var(--accent);border:1px solid #b8c8c2;padding:9px 13px;border-radius:999px;white-space:nowrap}
+.control-panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:17px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:var(--shadow);margin-bottom:24px}
+.control-label{font-size:11px;color:var(--muted);font-weight:700}
+select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 34px 9px 12px;color:var(--ink);min-width:112px}
+.action{border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;font-size:12px;font-weight:700;color:var(--ink);transition:.15s}
+.action:hover{border-color:var(--accent);transform:translateY(-1px)}
+.action.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.action.subtle{background:transparent}
+.spacer{flex:1}
+.status{font-size:11px;color:var(--muted);width:100%;margin-top:1px}
+.status.error{color:#a13c31}
+.section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:38px 0 15px}
+.section-heading h2{font-size:18px;margin:0;letter-spacing:-.02em}
+.section-heading span{font-size:11px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:20px 20px 18px;min-height:136px}
+.stat .label{font-size:11px;color:var(--muted);font-weight:700}
+.stat .value{font-size:clamp(29px,4vw,42px);font-weight:800;letter-spacing:-.05em;line-height:1.2;margin:12px 0 4px;font-variant-numeric:tabular-nums}
+.stat .unit{font-size:13px;letter-spacing:0;margin-left:4px;font-weight:700}
+.stat .note{font-size:11px;color:var(--muted)}
+.grid-two{display:grid;grid-template-columns:1.12fr .88fr;gap:14px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:17px;padding:20px}
+.panel h3{font-size:14px;margin:0 0 4px}
+.panel .sub{font-size:11px;color:var(--muted);margin:0 0 19px}
+.month-bars{height:176px;display:grid;grid-template-columns:repeat(12,1fr);gap:7px;align-items:end;border-bottom:1px solid var(--line);padding:0 1px}
+.month-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px;min-width:0}
+.month-value{font-size:10px;color:var(--muted);height:15px;font-variant-numeric:tabular-nums}
+.bar-track{height:126px;width:100%;display:flex;align-items:end;justify-content:center}
+.bar{width:min(26px,82%);min-height:3px;background:var(--accent);border-radius:5px 5px 1px 1px;transition:height .25s}
+.month-col.active .bar{background:var(--warm)}
+.month-name{font-size:10px;color:var(--muted)}
+.month-summary{font-size:11px;color:var(--muted);margin:12px 0 0}
+.fav-list{display:grid;gap:15px;margin-top:8px}
+.fav-row{display:grid;grid-template-columns:76px 1fr 34px;align-items:center;gap:10px}
+.fav-name{font-size:12px;font-weight:700}
+.fav-track{height:9px;border-radius:20px;background:var(--soft);overflow:hidden}
+.fav-fill{height:100%;border-radius:20px;background:var(--accent)}
+.fav-count{text-align:right;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.fav-foot{font-size:10px;color:var(--muted);margin-top:15px}
+.highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}
+.highlight{padding:19px 20px;background:var(--accent2);border-radius:15px;min-height:125px}
+.highlight:nth-child(2){background:#eee4d8}
+.highlight:nth-child(3){background:#e8e8e0}
+.highlight .hl-label{font-size:10px;font-weight:800;color:#536762;letter-spacing:.08em}
+.highlight .hl-value{font-size:19px;font-weight:800;line-height:1.35;margin:9px 0 4px;overflow-wrap:anywhere}
+.highlight .hl-note{font-size:11px;color:#656b64}
+.trip-box{background:var(--ink);color:#f8f5ee;border-radius:17px;padding:22px 24px;display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:start}
+.trip-title{font-size:12px;color:#bdc9c1;font-weight:800;letter-spacing:.08em}
+.trip-main{font-size:23px;font-weight:800;line-height:1.35;margin:3px 0}
+.trip-items{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.trip-pill{border:1px solid rgba(255,255,255,.24);border-radius:99px;padding:5px 10px;font-size:11px;color:#f6f3ed}
+.event-list{display:grid;gap:0}
+.event-row{display:grid;grid-template-columns:104px 1fr auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.event-row:last-child{border-bottom:0}
+.event-date{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.event-title{font-size:13px;font-weight:700;line-height:1.5}
+.event-venue{font-size:11px;color:var(--muted);margin-top:3px}
+.event-tag{font-size:10px;border-radius:99px;padding:4px 8px;background:var(--accent2);color:var(--accent);white-space:nowrap}
+.event-tag.planned{background:#f1e2d5;color:#975b36}
+.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px;border:1px dashed var(--line);border-radius:14px}
+.footnote{font-size:11px;color:var(--muted);margin-top:25px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.footnote a{color:var(--accent)}
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,24,22,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--white);border-radius:18px;padding:24px;max-width:460px;width:100%;box-shadow:0 20px 70px rgba(0,0,0,.2)}
+.modal h2{margin:0 0 8px;font-size:19px}
+.modal p{font-size:13px;color:var(--muted)}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.hidden{display:none!important}
+@media(max-width:760px){.shell{width:min(100% - 28px,600px)}main{padding-top:30px}.intro{grid-template-columns:1fr;gap:12px}.year-chip{justify-self:start}.stats{grid-template-columns:repeat(2,1fr);gap:9px}.stat{padding:15px;min-height:120px}.grid-two{grid-template-columns:1fr}.highlights{grid-template-columns:1fr}.highlight{min-height:unset}.trip-box{grid-template-columns:1fr;gap:8px}.event-row{grid-template-columns:82px 1fr;gap:8px}.event-tag{grid-column:2;justify-self:start}.control-panel{gap:9px;padding:13px}.spacer{display:none}.action{flex:1}.status{order:8}.month-bars{gap:4px}.month-name{font-size:9px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="shell topbar-inner"><div class="brand">OSHI KATSU <small>YEAR IN REVIEW</small></div><a class="top-links" href="../">推し活ノートへ戻る ↗</a></div></header>
+<main class="shell">
+  <section class="intro">
+    <div><div class="eyebrow">YOUR YEAR, YOUR MEMORIES</div><h1>推し活の1年を、<br>一枚のレポートに。</h1><p class="lead">イベントの記録を集計して、参加した公演・月ごとの活動・推しとの時間を振り返ります。完成したレポートはPNG画像で保存できます。</p></div>
+    <div class="year-chip" id="yearChip">2026 YEAR REPORT</div>
+  </section>
+  <section class="control-panel" aria-label="レポート設定">
+    <div><div class="control-label">振り返る年</div><select id="yearSelect" aria-label="年を選択"></select></div>
+    <div class="spacer"></div>
+    <button class="action" id="importBtn" type="button">データを読み込む</button>
+    <button class="action subtle" id="resetBtn" type="button">初期データに戻す</button>
+    <button class="action primary" id="downloadBtn" type="button">PNG画像を保存</button>
+    <input class="hidden" type="file" id="fileInput" accept=".json,application/json">
+    <div class="status" id="status" role="status">イベントデータを読み込んでいます。</div>
+  </section>
+  <section aria-labelledby="statsHeading">
+    <div class="section-heading"><h2 id="statsHeading">今年の活動サマリー</h2><span id="periodText">1月〜12月</span></div>
+    <div class="stats" id="stats"></div>
+  </section>
+  <section>
+    <div class="section-heading"><h2>月ごとの推し活</h2><span>開催済みイベントを月別に集計</span></div>
+    <div class="grid-two">
+      <div class="panel"><h3>MONTHLY ACTIVITY</h3><p class="sub">どの月に多く現場へ行ったか</p><div class="month-bars" id="monthBars"></div><p class="month-summary" id="monthSummary"></p></div>
+      <div class="panel"><h3>TIME WITH YOUR OSHI</h3><p class="sub">登録イベントの出演者情報をもとに集計（重複あり）</p><div class="fav-list" id="favList"></div><p class="fav-foot">※同じイベントに複数の推しが出演した場合、それぞれに1件ずつ加算します。</p></div>
+    </div>
+  </section>
+  <section>
+    <div class="section-heading"><h2>今年のハイライト</h2><span>記録から見つけた3つのトピック</span></div>
+    <div class="highlights" id="highlights"></div>
+  </section>
+  <section id="tripSection">
+    <div class="section-heading"><h2>遠征・旅の記録</h2><span>イベント名・会場名に含まれる地域名から抽出</span></div>
+    <div class="trip-box" id="tripBox"></div>
+  </section>
+  <section>
+    <div class="section-heading"><h2>記憶に残るイベント</h2><span>年の最初・最後の開催済みイベントなど</span></div>
+    <div class="panel"><div class="event-list" id="eventList"></div></div>
+  </section>
+  <div class="footnote"><span>DATA: Eventernoteの登録イベントをもとに作成。開催日が今日以前の記録を「開催済み」として集計します。</span><span>データはこのブラウザ内で処理されます。<a href="../">推し活ノート</a></span></div>
+</main>
+<div class="modal-backdrop" id="modal"><div class="modal"><h2>イベントデータを読み込みました</h2><p id="modalText">選択したJSONの内容を確認してください。</p><div class="modal-actions"><button class="action" id="cancelImport" type="button">キャンセル</button><button class="action primary" id="confirmImport" type="button">このデータを使う</button></div></div></div>
+<script>
+(function(){
+"use strict";
+const TODAY = localDateString();
+const STORAGE_KEY = "oshiYearReview.events.v1";
+const FAVORITES = ["伊藤美来","豊田萌絵","Pyxis"];
+const state = {events:[],source:"",pending:null,year:2026};
+const $ = id => document.getElementById(id);
+function localDateString(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;","'":"&#39;"}[c]));}
+function validDate(s){if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(String(s||"")))return false;const d=new Date(s+"T00:00:00Z");return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;}
+function normalizeEvent(e){if(!e||typeof e!=="object"||!validDate(e.date)||!String(e.title||"").trim())return null;return {date:e.date,title:String(e.title).trim(),venue:String(e.venue||"会場未登録"),open:String(e.open||""),start:String(e.start||""),end:String(e.end||""),who:Array.isArray(e.who)?e.who.map(String):typeof e.who==="string"?e.who.split(/[、,／/]/).map(x=>x.trim()).filter(Boolean):[],url:/^https:\\/\\//i.test(String(e.url||""))?String(e.url):""};}
+function normalizePayload(payload){const rows=Array.isArray(payload)?payload:payload&&Array.isArray(payload.events)?payload.events:null;if(!rows)throw new Error("JSON内に events 配列が見つかりません。");const clean=rows.map(normalizeEvent).filter(Boolean);if(!clean.length)throw new Error("有効なイベントがありません。date と title を確認してください。");const seen=new Set();return clean.filter(e=>{const key=e.url||[e.date,e.title,e.venue].join("|");if(seen.has(key))return false;seen.add(key);return true;}).sort((a,b)=>b.date.localeCompare(a.date)||a.title.localeCompare(b.title));}
+function sortedAsc(a){return a.slice().sort((x,y)=>x.date.localeCompare(y.date)||x.title.localeCompare(y.title));}
+function getYearEvents(){return state.events.filter(e=>Number(e.date.slice(0,4))===state.year);}
+function getReport(){const all=getYearEvents();const done=all.filter(e=>e.date<=TODAY);const planned=all.filter(e=>e.date>TODAY);const months=Array.from({length:12},(_,i)=>done.filter(e=>Number(e.date.slice(5,7))===i+1).length);const counts=Object.fromEntries(FAVORITES.map(n=>[n,done.filter(e=>e.who.includes(n)).length]));const byVenue={};done.forEach(e=>byVenue[e.venue]=(byVenue[e.venue]||0)+1);const venues=Object.entries(byVenue).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3);const sorted=sortedAsc(done);const max=Math.max(0,...months);const busy=max?months.indexOf(max)+1:0;const overseas=all.filter(e=>/(台北|台湾|臺灣|taipei|taiwan|香港|hong\\s*kong)/i.test(e.title+" "+e.venue));return {all,done,planned,months,counts,venues,first:sorted[0]||null,last:sorted[sorted.length-1]||null,max,busy,overseas};}
+function fmtDate(s){const d=new Date(s+"T00:00:00");return d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");}
+function monthLabel(m){return m+"月";}
+function render(){
+const r=getReport();$("yearChip").textContent=state.year+" YEAR REPORT";$("periodText").textContent=state.year===Number(TODAY.slice(0,4))?"1月〜"+Number(TODAY.slice(5,7))+"月時点":"1月〜12月";
+$("stats").innerHTML=[
+["開催済み",r.done.length,"件","今日までに開催されたイベント"],
+["今後の予定",r.planned.length,"件","これから開催されるイベント"],
+["参加した月",r.months.filter(n=>n>0).length,"か月","イベントが1件以上あった月"],
+["会場の種類",new Set(r.done.map(e=>e.venue)).size,"会場","開催済みイベントの会場数"]
+].map(x=>'<article class="stat"><div class="label">'+x[0]+'</div><div class="value">'+x[1]+'<span class="unit">'+x[2]+'</span></div><div class="note">'+x[3]+'</div></article>').join("");
+const max=Math.max(1,...r.months);$("monthBars").innerHTML=r.months.map((n,i)=>'<div class="month-col '+(n===r.max&&n>0?"active":"")+'"><div class="month-value">'+(n||"")+'</div><div class="bar-track"><div class="bar" style="height:'+Math.max(3,n/max*100)+'%"></div></div><div class="month-name">'+(i+1)+'</div></div>').join("");
+$("monthSummary").textContent=r.busy?"最もイベントが多かったのは"+r.busy+"月。"+r.max+"件の記録がありました。":"この年の開催済みイベントはまだありません。";
+const favMax=Math.max(1,...Object.values(r.counts));$("favList").innerHTML=FAVORITES.map(n=>'<div class="fav-row"><div class="fav-name">'+n+'</div><div class="fav-track"><div class="fav-fill" style="width:'+(r.counts[n]/favMax*100)+'%"></div></div><div class="fav-count">'+r.counts[n]+'</div></div>').join("");
+const uniquePlaces=r.venues.length?r.venues[0][0]:"—";const uniqueNote=r.venues.length?r.venues[0][1]+"件のイベントを開催":"開催済み記録なし";
+const firstText=r.first?fmtDate(r.first.date):"—";const firstNote=r.first?r.first.title:"開催済みイベントはありません";
+const busiestText=r.busy?monthLabel(r.busy):"—";const busiestNote=r.busy?r.max+"件のイベントを記録":"記録なし";
+$("highlights").innerHTML=[
+{l:"FIRST MEMORY",v:firstText,n:firstNote},
+{l:"BUSIEST MONTH",v:busiestText,n:busiestNote},
+{l:"MOST VISITED VENUE",v:uniquePlaces,n:uniqueNote}
+].map(x=>'<article class="highlight"><div class="hl-label">'+x.l+'</div><div class="hl-value">'+escapeHtml(x.v)+'</div><div class="hl-note">'+escapeHtml(x.n)+'</div></article>').join("");
+const completedTrips=r.overseas.filter(e=>e.date<=TODAY);const plannedTrips=r.overseas.filter(e=>e.date>TODAY);
+$("tripBox").innerHTML='<div><div class="trip-title">OVERSEAS MOMENTS</div><div class="trip-main">'+completedTrips.length+'<small style="font-size:13px;margin-left:4px">開催済み</small></div><div style="font-size:11px;color:#bdc9c1">海外開催と判定した記録</div></div><div><div style="font-size:13px;font-weight:700">旅先のイベント</div><div class="trip-items">'+(r.overseas.length?r.overseas.map(e=>'<span class="trip-pill">'+(e.date<=TODAY?"開催済み":"予定")+' · '+( /(台北|台湾|臺灣|taipei|taiwan)/i.test(e.title+" "+e.venue)?"台北・台湾":"香港")+' · '+fmtDate(e.date)+'</span>').join(""):'<span class="trip-pill">該当する記録はありません</span>')+'</div><div style="font-size:11px;color:#bdc9c1;margin-top:12px">今後の予定 '+plannedTrips.length+'件を含みます。地域名の自動判定なので、該当しない場合は表示対象外です。</div></div>';
+const recent=sortedAsc(r.done).slice(-5).reverse();$("eventList").innerHTML=(recent.length?recent.map(e=>'<div class="event-row"><div class="event-date">'+fmtDate(e.date)+'</div><div><div class="event-title">'+escapeHtml(e.title)+'</div><div class="event-venue">'+escapeHtml(e.venue)+'</div></div><span class="event-tag">開催済み</span></div>').join(""):'<div class="empty">この年の開催済みイベントはまだ登録されていません。</div>');
+if(r.planned.length){const p=r.planned.slice().sort((a,b)=>a.date.localeCompare(b.date));$("eventList").innerHTML+='<div style="font-size:11px;color:var(--muted);padding:14px 0 5px;font-weight:700">UPCOMING · 今後の予定</div>'+p.slice(0,3).map(e=>'<div class="event-row"><div class="event-date">'+fmtDate(e.date)+'</div><div><div class="event-title">'+escapeHtml(e.title)+'</div><div class="event-venue">'+escapeHtml(e.venue)+'</div></div><span class="event-tag planned">予定</span></div>').join("");}
+}
+function setStatus(msg,error){$("status").textContent=msg;$("status").classList.toggle("error",!!error);}
+async function fetchJson(path){const res=await fetch(path,{cache:"no-store"});if(!res.ok)throw new Error("HTTP "+res.status);return res.json();}
+async function loadDefault(){let lastErr=null;for(const p of ["../events.json","./events.json"]){try{const payload=await fetchJson(p);state.events=normalizePayload(payload);state.source=p;return;}catch(e){lastErr=e;}}throw lastErr||new Error("データを読み込めませんでした。");}
+async function boot(){try{const saved=localStorage.getItem(STORAGE_KEY);if(saved){const p=JSON.parse(saved);state.events=normalizePayload(p);state.source="このブラウザに保存したデータ";setStatus("保存済みデータを読み込みました。必要に応じてJSONを再読み込みできます。");}else{await loadDefault();setStatus("イベントデータを読み込みました（"+state.events.length+"件）。");}}catch(e){try{await loadDefault();setStatus("初期データを読み込みました。ブラウザ保存データは利用できませんでした。");}catch(err){state.events=[];setStatus("データを読み込めません。JSONファイルを読み込んでください。",true);}}
+populateYears();render();}
+function populateYears(){const years=[...new Set(state.events.map(e=>Number(e.date.slice(0,4))))].sort((a,b)=>a-b);if(!years.length)years.push(Number(TODAY.slice(0,4)));if(!years.includes(state.year))state.year=years.includes(2026)?2026:years[years.length-1];$("yearSelect").innerHTML=years.map(y=>'<option value="'+y+'" '+(y===state.year?"selected":"")+'>'+y+'年</option>').join("");}
+$("yearSelect").addEventListener("change",e=>{state.year=Number(e.target.value);render();});
+$("importBtn").addEventListener("click",()=>$("fileInput").click());
+$("fileInput").addEventListener("change",async e=>{const file=e.target.files&&e.target.files[0];if(!file)return;try{const raw=JSON.parse(await file.text());state.pending=normalizePayload(raw);$("modalText").textContent=file.name+" から "+state.pending.length+" 件のイベントを読み込みました。現在のブラウザ保存データを置き換えます。";$("modal").classList.add("open");}catch(err){setStatus("読み込み失敗："+err.message,true);}e.target.value="";});
+$("cancelImport").addEventListener("click",()=>{$("modal").classList.remove("open");state.pending=null;});
+$("confirmImport").addEventListener("click",()=>{if(!state.pending)return;state.events=state.pending;state.pending=null;state.source="読み込んだJSON";try{localStorage.setItem(STORAGE_KEY,JSON.stringify({events:state.events}));setStatus(state.events.length+"件を読み込み、このブラウザに保存しました。");}catch(e){setStatus("読み込みはできましたが、ブラウザ保存容量を利用できません。",true);}populateYears();render();$("modal").classList.remove("open");});
+$("resetBtn").addEventListener("click",async()=>{if(!confirm("ブラウザに保存したデータを削除して、サイトの初期データを読み込みますか？"))return;localStorage.removeItem(STORAGE_KEY);try{await loadDefault();populateYears();render();setStatus("サイトの初期データに戻しました（"+state.events.length+"件）。");}catch(e){setStatus("初期データを読み込めませんでした。",true);}});
+function roundedRect(ctx,x,y,w,h,r,fill){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();}
+function wrapText(ctx,text,x,y,maxWidth,lineHeight,maxLines){const words=Array.from(String(text));let line="",lines=[];for(const ch of words){const test=line+ch;if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=ch;}else line=test;}if(line)lines.push(line);if(maxLines&&lines.length>maxLines){lines=lines.slice(0,maxLines);let s=lines[maxLines-1];while(ctx.measureText(s+"…").width>maxWidth&&s.length)s=s.slice(0,-1);lines[maxLines-1]=s+"…";}lines.forEach((t,i)=>ctx.fillText(t,x,y+i*lineHeight));return lines.length*lineHeight;}
+function downloadPng(){const r=getReport();const c=document.createElement("canvas");c.width=1200;c.height=1600;const ctx=c.getContext("2d");if(!ctx){setStatus("画像を作成できませんでした。",true);return;}
+ctx.fillStyle="#f4f1eb";ctx.fillRect(0,0,1200,1600);
+ctx.fillStyle="#395c68";ctx.font="800 22px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("OSHI KATSU  /  YEAR IN REVIEW",78,82);
+ctx.fillStyle="#777970";ctx.font="500 16px sans-serif";ctx.textAlign="right";ctx.fillText("PERSONAL ARCHIVE",1122,82);ctx.textAlign="left";
+ctx.strokeStyle="#d8d4ca";ctx.beginPath();ctx.moveTo(78,112);ctx.lineTo(1122,112);ctx.stroke();
+ctx.fillStyle="#202321";ctx.font="800 90px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText(String(state.year),72,238);
+ctx.font="700 36px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("推し活の1年を振り返る。",78,302);
+ctx.fillStyle="#777970";ctx.font="500 18px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("YOUR YEAR, YOUR MEMORIES",80,342);
+const cards=[{l:"開催済み",v:r.done.length+"件"},{l:"今後の予定",v:r.planned.length+"件"},{l:"参加した月",v:r.months.filter(n=>n>0).length+"か月"},{l:"会場の種類",v:new Set(r.done.map(e=>e.venue)).size+"会場"}];
+cards.forEach((o,i)=>{const x=78+i*263;roundedRect(ctx,x,390,243,155,16,"#fffefa");ctx.fillStyle="#777970";ctx.font="700 17px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText(o.l,x+20,430);ctx.fillStyle="#202321";ctx.font="800 48px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText(o.v,x+20,500);});
+ctx.fillStyle="#202321";ctx.font="800 25px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("MONTHLY ACTIVITY",78,620);ctx.fillStyle="#777970";ctx.font="500 15px sans-serif";ctx.fillText("開催済みイベント / 月別",78,650);
+const chartX=90,chartY=710,chartH=185,barW=44,gap=39,max=Math.max(1,...r.months);r.months.forEach((n,i)=>{const x=chartX+i*(barW+gap);const h=n?Math.max(5,n/max*chartH):3;roundedRect(ctx,x,chartY+chartH-h,barW,h,5,n===r.max&&n>0?"#c47c55":"#395c68");ctx.fillStyle="#777970";ctx.font="500 15px sans-serif";ctx.textAlign="center";ctx.fillText(String(i+1),x+barW/2,chartY+chartH+28);if(n){ctx.fillStyle="#202321";ctx.font="700 14px sans-serif";ctx.fillText(String(n),x+barW/2,chartY+chartH-h-10);}});ctx.textAlign="left";
+ctx.fillStyle="#202321";ctx.font="800 25px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("TIME WITH YOUR OSHI",78,1010);
+FAVORITES.forEach((n,i)=>{const y=1065+i*62;ctx.fillStyle="#202321";ctx.font="700 19px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText(n,80,y);roundedRect(ctx,260,y-17,600,14,7,"#e5e1d8");const w=(r.counts[n]/Math.max(1,...Object.values(r.counts)))*600;if(w>0)roundedRect(ctx,260,y-17,w,14,7,"#395c68");ctx.fillStyle="#202321";ctx.font="800 18px sans-serif";ctx.fillText(String(r.counts[n])+"件",890,y);});
+ctx.fillStyle="#777970";ctx.font="500 13px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("※同じイベントに複数の出演者がいる場合、各出演者に1件ずつ加算。",80,1260);
+roundedRect(ctx,78,1300,1044,190,16,"#e7e5dc");ctx.fillStyle="#395c68";ctx.font="800 16px sans-serif";ctx.fillText("YEAR HIGHLIGHTS",104,1340);ctx.fillStyle="#202321";ctx.font="700 21px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("最多月："+(r.busy?r.busy+"月（"+r.max+"件）":"—"),104,1388);ctx.fillText("最も多く記録した会場："+(r.venues[0]?r.venues[0][0]:"—"),104,1425);ctx.fillStyle="#777970";ctx.font="500 14px 'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";ctx.fillText("集計基準日 "+TODAY+"  /  Eventernote登録データより作成",104,1465);
+ctx.fillStyle="#777970";ctx.font="500 13px sans-serif";ctx.textAlign="right";ctx.fillText("OSHI KATSU YEAR IN REVIEW",1120,1550);ctx.textAlign="left";
+c.toBlob(blob=>{if(!blob){setStatus("PNG画像の生成に失敗しました。",true);return;}const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="oshi-katsu-report-"+state.year+".png";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);setStatus(state.year+"年のレポート画像を保存しました。");},"image/png");}
+$("downloadBtn").addEventListener("click",downloadPng);
+boot();
+})();
+</script>
+</body>
+</html>

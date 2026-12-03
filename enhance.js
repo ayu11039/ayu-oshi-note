@@ -193,3 +193,107 @@
     })
     .catch(() => { /* 読めなければ何も足さない(元のページのまま) */ });
 })();
+
+
+/* ⑤ 年間推し活まとめ・画像生成・参戦ヒストリー */
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const yearSelect = $('#recapYear');
+  const statsBox = $('#recapStats');
+  const highlightsBox = $('#recapHighlights');
+  const canvas = $('#recapCanvas');
+  const timeline = $('#journeyTimeline');
+  const summary = $('#journeySummary');
+  if (!yearSelect || !canvas || !timeline || !summary) return;
+
+  const node = (tag, cls, value) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (value != null) n.textContent = value;
+    return n;
+  };
+  const unique = xs => [...new Set(xs.filter(Boolean))];
+  const dateNow = new Date();
+  const today = [dateNow.getFullYear(), String(dateNow.getMonth()+1).padStart(2,'0'), String(dateNow.getDate()).padStart(2,'0')].join('-');
+  const ctx = canvas.getContext('2d');
+
+  function drawCard(year, events) {
+    const w=1200,h=1500;
+    ctx.clearRect(0,0,w,h);
+    const bg=ctx.createLinearGradient(0,0,w,h);
+    bg.addColorStop(0,'#080d22'); bg.addColorStop(.55,'#151b3b'); bg.addColorStop(1,'#080d22');
+    ctx.fillStyle=bg; ctx.fillRect(0,0,w,h);
+    const glow=ctx.createRadialGradient(950,170,20,950,170,620);
+    glow.addColorStop(0,'rgba(155,140,255,.35)'); glow.addColorStop(1,'rgba(155,140,255,0)');
+    ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(170,190,255,.25)';ctx.lineWidth=2;ctx.strokeRect(54,54,w-108,h-108);
+    const past=events.filter(e=>e.date<today), future=events.filter(e=>e.date>=today);
+    const venues={}; events.filter(e=>e.venue&&e.venue!=='-'&&!/^!_|某所/.test(e.venue)).forEach(e=>venues[e.venue]=(venues[e.venue]||0)+1);
+    const top=Object.entries(venues).sort((a,b)=>b[1]-a[1])[0];
+    const artists={};events.forEach(e=>(e.who||[]).forEach(a=>artists[a]=(artists[a]||0)+1));
+    const topArtist=Object.entries(artists).sort((a,b)=>b[1]-a[1])[0];
+    ctx.textBaseline='top';
+    ctx.fillStyle='#a9a0ff';ctx.font='700 28px sans-serif';ctx.fillText('AYU  /  OSHI-KATSU RECAP',92,105);
+    ctx.fillStyle='#fff';ctx.font='800 112px Georgia,serif';ctx.fillText(String(year),88,190);
+    ctx.fillStyle='#c8d4f2';ctx.font='32px sans-serif';ctx.fillText('ONE YEAR, MANY MEMORIES.',94,330);
+    ctx.fillStyle='#fff';ctx.font='800 150px Georgia,serif';ctx.fillText(String(events.length),88,460);
+    ctx.fillStyle='#a9b8d2';ctx.font='34px sans-serif';ctx.fillText('REGISTERED EVENTS',96,625);
+    const cards=[['ATTENDED',past.length],['UPCOMING',future.length],['VENUES',Object.keys(venues).length]];
+    cards.forEach((c,i)=>{const x=90+i*350;ctx.fillStyle='rgba(255,255,255,.07)';ctx.fillRect(x,740,310,180);ctx.fillStyle='#a9a0ff';ctx.font='24px sans-serif';ctx.fillText(c[0],x+24,770);ctx.fillStyle='#fff';ctx.font='700 68px Georgia';ctx.fillText(String(c[1]),x+24,820);});
+    ctx.fillStyle='#a9a0ff';ctx.font='700 26px sans-serif';ctx.fillText('YEARLY HIGHLIGHTS',94,1010);
+    ctx.fillStyle='#fff';ctx.font='36px sans-serif';
+    const wrap=(s,x,y,max)=>{let line='';let yy=y;for(const ch of String(s)){const test=line+ch;if(ctx.measureText(test).width>max&&line){ctx.fillText(line,x,yy);line=ch;yy+=52;}else line=test;}if(line)ctx.fillText(line,x,yy);return yy+70;};
+    let y=1070;if(top)y=wrap('MOST VISITED  '+top[0]+'  ('+top[1]+')',94,y,1000);
+    if(topArtist)y=wrap('MOST FEATURED  '+topArtist[0]+'  ('+topArtist[1]+')',94,y,1000);
+    ctx.fillStyle='#a9b8d2';ctx.font='26px sans-serif';ctx.fillText('@ayu_11039  ·  AYU OSHI-KATSU NOTE',94,1370);
+    ctx.fillStyle='#8294b8';ctx.font='20px sans-serif';ctx.fillText('Based on registered event data · '+today,94,1410);
+  }
+
+  function renderRecap(events) {
+    const year=yearSelect.value;
+    const list=events.filter(e=>e.date.slice(0,4)===year);
+    const past=list.filter(e=>e.date<today),future=list.filter(e=>e.date>=today);
+    const venues=unique(list.map(e=>e.venue).filter(v=>v&&v!=='-'&&!/^!_|某所/.test(v)));
+    const artistCounts={};list.forEach(e=>(e.who||[]).forEach(a=>artistCounts[a]=(artistCounts[a]||0)+1));
+    const topArtist=Object.entries(artistCounts).sort((a,b)=>b[1]-a[1])[0];
+    const topVenue=Object.entries(list.reduce((o,e)=>{if(e.venue&&e.venue!=='-'&&!/^!_|某所/.test(e.venue))o[e.venue]=(o[e.venue]||0)+1;return o;},{})).sort((a,b)=>b[1]-a[1])[0];
+    statsBox.replaceChildren();
+    [['登録イベント',list.length+'件'],['開催済み',past.length+'件'],['これから',future.length+'件']].forEach(([label,val])=>{const card=node('div','recap-stat');card.append(node('b','',val),node('span','',label));statsBox.append(card);});
+    highlightsBox.replaceChildren();
+    [['最多出演者',topArtist?topArtist[0]+'（'+topArtist[1]+'件）':'データなし'],['よく行った会場',topVenue?topVenue[0]+'（'+topVenue[1]+'件）':'データなし']].forEach(([label,val])=>{const card=node('div','recap-highlight');card.append(node('small','',label),node('b','',val));highlightsBox.append(card);});
+    drawCard(year,list);
+  }
+
+  function renderTimeline(events) {
+    const years=[...new Set(events.map(e=>e.date.slice(0,4)))].sort();
+    const counts=years.map(y=>({year:y,count:events.filter(e=>e.date.startsWith(y)).length,first:events.filter(e=>e.date.startsWith(y)).sort((a,b)=>a.date.localeCompare(b.date))[0]}));
+    const first=[...events].sort((a,b)=>a.date.localeCompare(b.date))[0];
+    summary.replaceChildren();
+    [['記録期間',first?first.date.slice(0,4)+'年〜':'—'],['登録イベント',events.length+'件'],['記録した年',years.length+'年分']].forEach(([a,b])=>{const d=node('div');d.append(node('strong','',b),node('span','',a));summary.append(d);});
+    timeline.replaceChildren();
+    counts.reverse().forEach(item=>{const row=node('div','journey-row');const year=node('div','journey-year',item.year);const track=node('div','journey-track');track.append(node('b','',item.count+'件のイベント'),node('small','',item.first?item.first.title:''));
+      row.append(year,track);timeline.append(row);});
+  }
+
+  function download() {
+    const link=document.createElement('a');
+    link.download='Ayu_OshiKatsu_Recap_'+yearSelect.value+'.png';
+    link.href=canvas.toDataURL('image/png');
+    link.click();
+  }
+
+  fetch('./events.json?portfolio='+Date.now(),{cache:'no-store'})
+    .then(r=>{if(!r.ok)throw new Error('events unavailable');return r.json();})
+    .then(data=>{
+      const events=(data.events||[]).filter(e=>e&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)&&e.title);
+      if(!events.length)return;
+      const years=[...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse();
+      yearSelect.replaceChildren(...years.map(y=>{const o=node('option','',y);o.value=y;return o;}));
+      yearSelect.value=years.includes(String(dateNow.getFullYear()))?String(dateNow.getFullYear()):years[0];
+      yearSelect.addEventListener('change',()=>renderRecap(events));
+      $('#recapDownload')?.addEventListener('click',download);
+      renderRecap(events);renderTimeline(events);
+    })
+    .catch(()=>{statsBox.textContent='イベントデータを読み込めませんでした。しばらくしてから再読み込みしてください。';});
+})();

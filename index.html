@@ -1240,6 +1240,8 @@
                 <h2>参戦イベント</h2>
                 <p class="lead">イベンターノートに登録しているイベントを、そのまま年ごとに整理。推し以外のイベントも「すべて」に残しています。</p>
 
+                <div id="nextEvent" class="year-group" aria-live="polite"></div>
+
                 <div class="event-display-control" style="margin:18px 0 22px;">
                     <button type="button" class="btn soft" id="toggleEvents" aria-expanded="true" aria-controls="eventDisplayContent">イベント一覧を非表示にする</button>
                 </div>
@@ -1623,8 +1625,26 @@
                 $('#dataInfo').textContent = 'イベントデータ: ' + sourceUpdatedAt + ' ／ ' + loadedFrom + ' (' + events.length + '件 / ' + yearsCount + '年分)' + verifiedInfo;
             }
 
+            function renderNextEvent() {
+                const container = $('#nextEvent');
+                container.replaceChildren();
+                const next = events
+                    .filter(isFuture)
+                    .sort((a, b) => a.date.localeCompare(b.date))[0];
+                if (!next) return;
+
+                container.append(
+                    h('div', { class: 'year-head' },
+                        h('h3', { text: '次のイベント' }),
+                        h('small', { text: '直近の開催予定' })
+                    ),
+                    h('ul', { class: 'tickets' }, [eventTicket(next, 0)])
+                );
+            }
+
             function renderEvents() {
                 events = normalizeRows(events);
+                renderNextEvent();
                 years = [...new Set(events.map(e => e.date.slice(0, 4)))];
                 if (!yearBtns.length || yearBtns.length !== years.length + 1) makeButtons();
 

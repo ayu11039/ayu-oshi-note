@@ -351,6 +351,14 @@
 
       if (!allEvents.length) throw new Error('イベントデータが0件です');
       const years = [...new Set(allEvents.map(e => e.date.slice(0, 4)))].sort().reverse();
+      monthSelect.replaceChildren(element('option', '', 'すべての月'));
+      monthSelect.options[0].value = 'all';
+      for (let month = 1; month <= 12; month++) {
+        const key = String(month).padStart(2, '0');
+        const option = element('option', '', month + '月');
+        option.value = key;
+        monthSelect.append(option);
+      }
       yearSelect.replaceChildren(...years.map(year => {
         const option = element('option', '', year + '年');
         option.value = year;

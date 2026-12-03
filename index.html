@@ -1631,7 +1631,10 @@
                 const next = events
                     .filter(isFuture)
                     .sort((a, b) => a.date.localeCompare(b.date))[0];
-                if (!next) return;
+                if (!next) {
+                    container.hidden = true;
+                    return;
+                }
 
                 container.append(
                     h('div', { class: 'year-head' },
@@ -1640,6 +1643,8 @@
                     ),
                     h('ul', { class: 'tickets' }, [eventTicket(next, 0)])
                 );
+                // 一覧を表示している間は重複を避け、一覧を閉じた時だけ表示する
+                container.hidden = eventsVisible;
             }
 
             function renderEvents() {
@@ -1834,6 +1839,7 @@
             let eventsVisible = localStorage.getItem(eventDisplayStorageKey) !== 'false';
             function applyEventsVisibility() {
                 eventDisplayContent.hidden = !eventsVisible;
+                $('#nextEvent').hidden = eventsVisible || !$('#nextEvent').hasChildNodes();
                 toggleEventsBtn.textContent = eventsVisible ? 'イベント一覧を非表示にする' : 'イベント一覧を表示する';
                 toggleEventsBtn.setAttribute('aria-expanded', String(eventsVisible));
             }

@@ -1240,6 +1240,11 @@
                 <h2>参戦イベント</h2>
                 <p class="lead">イベンターノートに登録しているイベントを、そのまま年ごとに整理。推し以外のイベントも「すべて」に残しています。</p>
 
+                <div class="event-display-control" style="margin:18px 0 22px;">
+                    <button type="button" class="btn soft" id="toggleEvents" aria-expanded="true" aria-controls="eventDisplayContent">イベント一覧を非表示にする</button>
+                </div>
+                <div id="eventDisplayContent">
+
                 <!-- 統計バー -->
                 <div class="statbar" id="stats"></div>
 
@@ -1270,6 +1275,8 @@
                     <a class="btn soft" id="enLink" target="_blank" rel="noopener noreferrer">
                         <span>イベンターノートで全記録を見る ↗</span>
                     </a>
+                </div>
+
                 </div>
 
                 <!-- 管理者用メンテナンスパネル (URLに #admin または ?admin=1 がある時のみ開閉可能) -->
@@ -1799,6 +1806,23 @@
                 $('#syncMsg').textContent = rows.length + '件を読み取り、重複を自動整理して反映しました。';
                 toast('手動データを反映しました');
             });
+
+            // イベント一覧の一括表示／非表示（ブラウザ内に設定を保存）
+            const toggleEventsBtn = $('#toggleEvents');
+            const eventDisplayContent = $('#eventDisplayContent');
+            const eventDisplayStorageKey = 'ayu-oshi-note-events-visible';
+            let eventsVisible = localStorage.getItem(eventDisplayStorageKey) !== 'false';
+            function applyEventsVisibility() {
+                eventDisplayContent.hidden = !eventsVisible;
+                toggleEventsBtn.textContent = eventsVisible ? 'イベント一覧を非表示にする' : 'イベント一覧を表示する';
+                toggleEventsBtn.setAttribute('aria-expanded', String(eventsVisible));
+            }
+            toggleEventsBtn.addEventListener('click', () => {
+                eventsVisible = !eventsVisible;
+                localStorage.setItem(eventDisplayStorageKey, String(eventsVisible));
+                applyEventsVisibility();
+            });
+            applyEventsVisibility();
 
             // スクロールスパイ & 進捗バー
             const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;

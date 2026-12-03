@@ -41,3 +41,43 @@ html::before {
 
 /* ④ キーボード操作でも迷わない */
 a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent2); outline-offset: 3px; }
+
+
+/* Portfolio expansion: yearly recap and live-history sections */
+.portfolio-block{position:relative}
+.eyebrow{margin:0 0 6px;color:var(--accent2);font-size:.72rem;font-weight:800;letter-spacing:.18em}
+.recap-panel,.journey-summary,.journey-timeline,.memory-feature{border:1px solid var(--line-strong);border-radius:var(--radius);background:linear-gradient(145deg,rgba(76,195,240,.07),rgba(155,140,255,.08)),var(--card);box-shadow:0 14px 36px rgba(0,0,0,.18)}
+.recap-panel{padding:clamp(16px,3vw,26px)}
+.recap-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.recap-toolbar label{font-size:.88rem;color:var(--muted);font-weight:700}
+.recap-toolbar select{min-height:44px;padding:8px 34px 8px 12px;border:1px solid var(--line-strong);border-radius:12px;background:var(--panel);color:var(--ink);font:inherit}
+.recap-toolbar .btn{margin-left:auto}
+.recap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.recap-stat{padding:16px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(5,10,25,.28);min-width:0}
+.recap-stat b{display:block;font-family:var(--serif),var(--font);font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.2;background:linear-gradient(120deg,#fff,var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.recap-stat span{font-size:.76rem;color:var(--muted)}
+.recap-highlights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.recap-highlight{padding:14px;border-radius:14px;background:rgba(155,140,255,.09);border:1px solid var(--line)}
+.recap-highlight small{display:block;color:var(--dim);font-size:.72rem}
+.recap-highlight b{display:block;margin-top:3px;font-size:.9rem;overflow-wrap:anywhere}
+.recap-note{margin-top:14px;color:var(--dim);font-size:.76rem}
+.recap-canvas{display:block;width:100%;height:auto;margin-top:18px;border:1px solid var(--line);border-radius:14px;background:#0b1020}
+.journey-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:18px;margin-bottom:16px}
+.journey-summary strong{display:block;font-size:1.5rem;color:var(--accent2)}
+.journey-summary span{font-size:.76rem;color:var(--muted)}
+.journey-timeline{padding:20px}
+.journey-row{display:grid;grid-template-columns:64px 1fr;gap:14px;position:relative;padding:0 0 20px}
+.journey-row:last-child{padding-bottom:0}
+.journey-year{font-family:var(--serif),var(--font);font-size:1.2rem;font-weight:800;color:var(--accent2)}
+.journey-track{border-left:2px solid rgba(155,140,255,.35);padding:0 0 0 18px;position:relative}
+.journey-track:before{content:"";position:absolute;left:-6px;top:9px;width:10px;height:10px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px rgba(76,195,240,.55)}
+.journey-track b{display:block;font-size:.92rem}
+.journey-track small{color:var(--muted);font-size:.78rem}
+.memory-feature{margin-top:16px;padding:clamp(20px,4vw,32px);background:radial-gradient(ellipse at 90% 0,rgba(155,140,255,.2),transparent 55%),linear-gradient(135deg,rgba(76,195,240,.1),transparent 60%),var(--card)}
+.memory-kicker{font-size:.72rem;letter-spacing:.18em;color:var(--accent2);font-weight:800}
+.memory-feature h3{font-family:var(--serif),var(--font);font-size:1.45rem;margin:8px 0}
+.memory-feature p{color:var(--muted);line-height:1.9}
+.memory-feature span{display:block;margin-top:14px;font-size:.78rem;letter-spacing:.12em;color:var(--accent-ink)}
+.memory-feature a{display:inline-block;margin-top:14px;font-size:.88rem;font-weight:700}
+@media(max-width:560px){.recap-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.recap-stat{padding:12px 8px}.recap-stat span{font-size:.68rem}.recap-highlights{grid-template-columns:1fr}.recap-toolbar .btn{width:100%;margin-left:0}.journey-summary{padding:14px;gap:6px}.journey-summary strong{font-size:1.2rem}.journey-summary span{font-size:.68rem}.journey-row{grid-template-columns:54px 1fr;gap:8px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

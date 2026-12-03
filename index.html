@@ -1204,6 +1204,8 @@
             <nav class="links" aria-label="ページ内メニュー">
                 <a href="#about">自己紹介</a>
                 <a href="#oshi">推し</a>
+                <a href="#recap">年間まとめ</a>
+                <a href="#memories">思い出</a>
                 <a href="#events">参戦イベント</a>
             </nav>
         </div>
@@ -1231,6 +1233,44 @@
                 <h2>推し</h2>
                 <p class="lead">大好きな推したちのプロフィールと公式リンクまとめです。</p>
                 <div class="oshi" id="oshiList"></div>
+            </div>
+        </section>
+
+        <!-- 年間推し活まとめ -->
+        <section class="block portfolio-block" id="recap">
+            <div class="wrap">
+                <p class="eyebrow">YOUR YEAR IN LIVE</p>
+                <h2>年間推し活まとめ</h2>
+                <p class="lead">イベント記録から、1年の推し活を振り返ります。年度を選んで、あなただけの年間カードを画像に。</p>
+                <div class="recap-panel">
+                    <div class="recap-toolbar">
+                        <label for="recapYear">振り返る年</label>
+                        <select id="recapYear" aria-label="振り返る年"></select>
+                        <button class="btn primary" type="button" id="recapDownload">画像を保存</button>
+                    </div>
+                    <div id="recapStats" class="recap-stats" aria-live="polite"></div>
+                    <div id="recapHighlights" class="recap-highlights"></div>
+                    <p class="recap-note">※イベント登録データをもとに自動集計しています。開催予定と終了済みは日付で区別します。</p>
+                    <canvas id="recapCanvas" width="1200" height="1500" class="recap-canvas" aria-label="年間推し活まとめ画像のプレビュー"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- 思い出・ヒストリー -->
+        <section class="block portfolio-block" id="memories">
+            <div class="wrap">
+                <p class="eyebrow">MY LIVE HISTORY</p>
+                <h2>推し活の軌跡</h2>
+                <p class="lead">2021年から続くイベント記録。年ごとの歩みと、これからの予定をまとめています。</p>
+                <div id="journeySummary" class="journey-summary"></div>
+                <div id="journeyTimeline" class="journey-timeline"></div>
+                <div class="memory-feature">
+                    <div class="memory-kicker">SPECIAL MOMENT</div>
+                    <h3>初めての海外ライブ</h3>
+                    <p>伊藤美来 10th Anniversary Live Tour「39rpm」台北公演。初めての海外旅行、初めての海外ライブとして刻まれた特別な一日。</p>
+                    <span>TAIPEI · 2026.11.28</span>
+                    <a href="https://www.eventernote.com/events/484268" target="_blank" rel="noopener noreferrer">イベント記録を見る ↗</a>
+                </div>
             </div>
         </section>
 

@@ -286,7 +286,7 @@
   fetch('./events.json?portfolio='+Date.now(),{cache:'no-store'})
     .then(r=>{if(!r.ok)throw new Error('events unavailable');return r.json();})
     .then(data=>{
-      const events=(data.events||[]).filter(e=>e&&/^\\d{4}-\\d{2}-\\d{2}$/.test(e.date)&&e.title);
+      const events=(data.events||[]).filter(e=>e&&/^\d{4}-\\d{2}-\\d{2}$/.test(e.date)&&e.title);
       if(!events.length)return;
       const years=[...new Set(events.map(e=>e.date.slice(0,4)))].sort().reverse();
       yearSelect.replaceChildren(...years.map(y=>{const o=node('option','',y);o.value=y;return o;}));

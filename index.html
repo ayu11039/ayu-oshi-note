@@ -1751,7 +1751,18 @@
                 const re = /(\d{4})[-/.年]\s*(\d{1,2})[-/.月]\s*(\d{1,2})日?/g, marks = [];
                 let m;
                 while ((m = re.exec(text))) {
-                    marks.push({ i: m.index, end: re.lastIndex, date: m[1] + '-' + m[2].padStart(2, '0') + '-' + m[3].padStart(2, '0') });
+                    const year = Number(m[1]), month = Number(m[2]), day = Number(m[3]);
+                    const checkDate = new Date(0);
+                    checkDate.setUTCHours(0, 0, 0, 0);
+                    checkDate.setUTCFullYear(year, month - 1, day);
+                    if (checkDate.getUTCFullYear() !== year ||
+                        checkDate.getUTCMonth() !== month - 1 ||
+                        checkDate.getUTCDate() !== day) continue;
+                    marks.push({
+                        i: m.index,
+                        end: re.lastIndex,
+                        date: year + '-' + String(month).padStart(2, '0') + '-' + String(day).padStart(2, '0')
+                    });
                 }
                 const out = [];
                 marks.forEach((mk, k) => {

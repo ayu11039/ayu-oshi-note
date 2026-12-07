@@ -47,7 +47,7 @@ body {
   bottom: auto;
   height: 112vh;
   border-radius: 0;
-  opacity: .62;
+  opacity: .78;
   will-change: transform;
   clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
 }
@@ -56,7 +56,7 @@ body {
   left: 5%;
   right: auto;
   width: 28vw;
-  background: linear-gradient(180deg, rgba(76,195,240,.30), rgba(76,195,240,.08) 48%, transparent 100%);
+  background: linear-gradient(180deg, rgba(76,195,240,.48), rgba(76,195,240,.16) 48%, transparent 100%);
   animation: stageBeamLeft 19s ease-in-out infinite alternate;
 }
 
@@ -66,7 +66,7 @@ body {
   top: -18vh;
   width: 34vw;
   height: 105vh;
-  background: linear-gradient(180deg, rgba(155,140,255,.25), rgba(155,140,255,.07) 55%, transparent 100%);
+  background: linear-gradient(180deg, rgba(155,140,255,.42), rgba(155,140,255,.14) 55%, transparent 100%);
   animation: stageBeamCenter 23s ease-in-out infinite alternate;
 }
 
@@ -74,7 +74,7 @@ body {
   left: auto;
   right: 4%;
   width: 27vw;
-  background: linear-gradient(180deg, rgba(236,72,153,.19), rgba(155,140,255,.07) 52%, transparent 100%);
+  background: linear-gradient(180deg, rgba(236,72,153,.32), rgba(155,140,255,.13) 52%, transparent 100%);
   animation: stageBeamRight 21s ease-in-out infinite alternate;
 }
 
@@ -109,7 +109,7 @@ body {
 }
 
 @media (max-width: 640px) {
-  .orbs i { opacity: .38; }
+  .orbs i { opacity: .52; }
   .orbs i:nth-child(1) { width: 42vw; }
   .orbs i:nth-child(2) { width: 46vw; }
   .orbs i:nth-child(3) { width: 40vw; }

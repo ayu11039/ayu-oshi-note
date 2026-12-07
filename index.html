@@ -134,6 +134,7 @@
                 radial-gradient(42% 28% at 24% 88%, rgba(45, 212, 191, .22), transparent 70%),
                 linear-gradient(180deg, #05071a 0%, #0a1033 52%, #0c0a26 100%);
             animation: bgSlide 44s ease-in-out infinite alternate;
+            will-change: transform;
         }
 
         .bg::after {
@@ -158,8 +159,7 @@
         .orbs i {
             position: absolute;
             border-radius: 50%;
-            mix-blend-mode: screen;
-            opacity: .75;
+            opacity: .72;
             will-change: transform;
         }
 
@@ -197,6 +197,50 @@
             width: 100%;
             height: 100%;
             pointer-events: none;
+        }
+
+        /* 軽量な星空レイヤー: Canvasを使わずCSSのtransformだけでゆっくり移動 */
+        .stars {
+            position: fixed;
+            inset: -1%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: .34;
+            background-image:
+                radial-gradient(1px 1px at 6% 12%, rgba(255,255,255,.95) 0, transparent 100%),
+                radial-gradient(1.5px 1.5px at 14% 68%, rgba(191,233,255,.9) 0, transparent 100%),
+                radial-gradient(1px 1px at 22% 31%, rgba(255,255,255,.8) 0, transparent 100%),
+                radial-gradient(2px 2px at 31% 82%, rgba(217,204,255,.75) 0, transparent 100%),
+                radial-gradient(1px 1px at 39% 18%, rgba(255,255,255,.9) 0, transparent 100%),
+                radial-gradient(1.5px 1.5px at 47% 57%, rgba(191,233,255,.8) 0, transparent 100%),
+                radial-gradient(1px 1px at 55% 9%, rgba(255,255,255,.8) 0, transparent 100%),
+                radial-gradient(1px 1px at 63% 37%, rgba(255,208,236,.8) 0, transparent 100%),
+                radial-gradient(2px 2px at 72% 76%, rgba(255,255,255,.7) 0, transparent 100%),
+                radial-gradient(1px 1px at 81% 22%, rgba(191,233,255,.9) 0, transparent 100%),
+                radial-gradient(1.5px 1.5px at 91% 51%, rgba(217,204,255,.8) 0, transparent 100%),
+                radial-gradient(1px 1px at 96% 87%, rgba(255,255,255,.8) 0, transparent 100%),
+                radial-gradient(1px 1px at 11% 92%, rgba(255,255,255,.75) 0, transparent 100%),
+                radial-gradient(1px 1px at 27% 53%, rgba(191,233,255,.7) 0, transparent 100%),
+                radial-gradient(1px 1px at 43% 39%, rgba(255,255,255,.8) 0, transparent 100%),
+                radial-gradient(1px 1px at 59% 91%, rgba(217,204,255,.7) 0, transparent 100%),
+                radial-gradient(1.5px 1.5px at 76% 12%, rgba(255,255,255,.8) 0, transparent 100%),
+                radial-gradient(1px 1px at 88% 94%, rgba(255,208,236,.75) 0, transparent 100%);
+            background-repeat: no-repeat;
+            animation: starDrift 58s ease-in-out infinite alternate;
+        }
+
+        /* タブを非表示にした間は背景アニメーションも停止 */
+        html.page-hidden::before,
+        html.page-hidden .bg::before,
+        html.page-hidden .bg::after,
+        html.page-hidden .orbs i,
+        html.page-hidden .stars {
+            animation-play-state: paused !important;
+        }
+
+        @media (max-width: 640px) {
+            .stars { opacity: .22; }
+            .orbs i { opacity: .58; }
         }
 
         .progress {
@@ -1085,6 +1129,11 @@
             }
         }
 
+        @keyframes starDrift {
+            from { transform: translate3d(-.35%, 0, 0); opacity: .25; }
+            to   { transform: translate3d(.35%, -.65%, 0); opacity: .42; }
+        }
+
         @keyframes bgSlide {
             to {
                 transform: translateY(-38%);
@@ -1191,7 +1240,7 @@
 <body>
     <div class="bg" aria-hidden="true"></div>
     <div class="orbs" aria-hidden="true"><i></i><i></i><i></i></div>
-    <canvas class="bubbles" id="bubbles" aria-hidden="true"></canvas>
+    <div class="stars" aria-hidden="true"></div>
     <div class="progress" id="progress" aria-hidden="true"></div>
 
     <!-- ヘッダーナビ -->
@@ -1812,7 +1861,6 @@
             });
 
             // スクロールスパイ & 進捗バー
-            const motionOK = !matchMedia('(prefers-reduced-motion: reduce)').matches;
             const navLinks = [...document.querySelectorAll('.links a')];
             if ('IntersectionObserver' in window) {
                 const spy = new IntersectionObserver(es => es.forEach(en => {
@@ -1841,105 +1889,10 @@
             addEventListener('scroll', onScroll, { passive: true });
             onScroll();
 
-            // 背景粒子 (Canvasパーティクル)
-            (function () {
-                const cv = $('#bubbles');
-                if (!cv || !cv.getContext) return;
-                const ctx = cv.getContext('2d');
-                const P = { n: 75, hues: ['#bfe9ff', '#d9ccff', '#ffd0ec', '#ffffff'] };
-                const sprites = {};
-                function sprite(color) {
-                    if (sprites[color]) return sprites[color];
-                    const c = document.createElement('canvas');
-                    c.width = c.height = 48;
-                    const g = c.getContext('2d');
-                    const r = g.createRadialGradient(24, 24, 0, 24, 24, 24);
-                    r.addColorStop(0, color);
-                    r.addColorStop(.18, color);
-                    r.addColorStop(.5, 'rgba(255,255,255,.12)');
-                    r.addColorStop(1, 'rgba(255,255,255,0)');
-                    g.fillStyle = r;
-                    g.fillRect(0, 0, 48, 48);
-                    return (sprites[color] = c);
-                }
-                let W = 0, H = 0, dpr = 1, last = 0, raf = 0;
-                const list = [], mouse = { x: -999, y: -999 };
-                function make(initial) {
-                    const hues = P.hues, big = Math.random() < .12;
-                    const s = big ? 9 + Math.random() * 12 : 2.5 + Math.random() * 4.5;
-                    return {
-                        x: Math.random() * W,
-                        y: initial ? Math.random() * H : H + s,
-                        s,
-                        vy: (3 + Math.random() * 8) * (big ? .6 : 1),
-                        vx: (Math.random() - .5) * 3,
-                        ph: Math.random() * 6.28,
-                        tw: .5 + Math.random() * 1.5,
-                        a: big ? .2 + Math.random() * .2 : .35 + Math.random() * .5,
-                        color: hues[Math.floor(Math.random() * hues.length)]
-                    };
-                }
-                function resize() {
-                    dpr = Math.min(devicePixelRatio || 1, 2);
-                    W = innerWidth;
-                    H = innerHeight;
-                    cv.width = W * dpr;
-                    cv.height = H * dpr;
-                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                    list.length = 0;
-                    if (!motionOK) frame(0);
-                }
-                function frame(dt) {
-                    const target = Math.round(P.n * Math.min(1, Math.max(.5, W * H / 900000)));
-                    while (list.length < target) list.push(make(true));
-                    if (list.length > target) list.length = target;
-                    ctx.clearRect(0, 0, W, H);
-                    for (const b of list) {
-                        b.ph += b.tw * dt;
-                        b.y -= b.vy * dt;
-                        b.x += b.vx * dt;
-                        const dx = b.x - mouse.x, dy = b.y - mouse.y, d = Math.hypot(dx, dy), R = 110;
-                        let boost = 1;
-                        if (d < R && d > 0) {
-                            const f = (1 - d / R);
-                            b.x += dx / d * f * 40 * dt;
-                            b.y += dy / d * f * 40 * dt;
-                            boost = 1 + f * .9;
-                        }
-                        if (b.y < -b.s * 2 || b.x < -20 || b.x > W + 20) {
-                            Object.assign(b, make(false));
-                            continue;
-                        }
-                        ctx.globalAlpha = Math.min(1, b.a * (.55 + .45 * Math.sin(b.ph)) * boost);
-                        ctx.drawImage(sprite(b.color), b.x - b.s, b.y - b.s, b.s * 2, b.s * 2);
-                    }
-                    ctx.globalAlpha = 1;
-                }
-                function step(t) {
-                    const dt = Math.min((t - last) / 1000 || 0, .05);
-                    last = t;
-                    frame(dt);
-                    raf = requestAnimationFrame(step);
-                }
-                resize();
-                addEventListener('resize', resize);
-                addEventListener('pointermove', e => {
-                    if (e.pointerType === 'mouse') {
-                        mouse.x = e.clientX;
-                        mouse.y = e.clientY;
-                    }
-                }, { passive: true });
-                if (motionOK) {
-                    document.addEventListener('visibilitychange', () => {
-                        cancelAnimationFrame(raf);
-                        if (!document.hidden) {
-                            last = performance.now();
-                            raf = requestAnimationFrame(step);
-                        }
-                    });
-                    raf = requestAnimationFrame(step);
-                }
-            })();
+            // ページが非表示の間はCSS背景のアニメーションを停止
+            document.addEventListener('visibilitychange', () => {
+                document.documentElement.classList.toggle('page-hidden', document.hidden);
+            });
 
             // 初期化実行
             makeButtons();

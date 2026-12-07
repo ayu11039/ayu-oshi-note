@@ -117,7 +117,7 @@
         .bg {
             position: fixed;
             inset: 0;
-            z-index: -3;
+            z-index: 0;
             overflow: hidden;
             background: #060817;
             pointer-events: none;
@@ -151,7 +151,7 @@
         .orbs {
             position: fixed;
             inset: 0;
-            z-index: -2;
+            z-index: 0;
             pointer-events: none;
             overflow: hidden;
         }
@@ -203,7 +203,7 @@
         .stars {
             position: fixed;
             inset: -1%;
-            z-index: -1;
+            z-index: 0;
             pointer-events: none;
             opacity: .34;
             background-image:
@@ -253,6 +253,12 @@
             background: linear-gradient(90deg, var(--accent2), var(--accent));
             transform: scaleX(0);
             transform-origin: 0 50%;
+        }
+
+        /* Backgrounds stay behind readable page content */
+        main, footer {
+            position: relative;
+            z-index: 1;
         }
 
         .wrap {

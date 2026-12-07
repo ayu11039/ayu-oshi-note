@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>伊藤美来 聖地ガイド｜Miku Ito Location Guide</title>
+<meta name="description" content="伊藤美来さんのMV・ジャケット・写真集に関係するロケ地を、公開情報と出典つきでわかりやすく紹介する非公式ファンガイドです。">
+<meta name="theme-color" content="#10172b">
+<meta property="og:type" content="website">
+<meta property="og:title" content="伊藤美来 聖地ガイド">
+<meta property="og:description" content="作品から、景色に会いに行こう。伊藤美来さんの公開情報で確認できるロケ地ガイド。">
+<meta property="og:url" content="https://ayu11039.github.io/ayu-oshi-note/seichi/">
+<meta property="og:site_name" content="伊藤美来 聖地ガイド">
+<style>
+:root{
+  --bg:#0b1020;--bg2:#111a30;--panel:#151f38;--panel2:#1b2946;
+  --ink:#f4f6ff;--muted:#b8c4db;--soft:#8797b7;--line:rgba(203,218,255,.14);
+  --aqua:#79d8dc;--lav:#b6a5ff;--pink:#f5a6ca;--gold:#f5d69b;
+  --radius:22px;--shadow:0 18px 50px rgba(0,0,0,.22);
+  font-family:Inter,"Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif;
+  color-scheme:dark
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:86px}
+body{margin:0;color:var(--ink);background:
+ radial-gradient(ellipse at 8% 0%,rgba(82,194,204,.13),transparent 34rem),
+ radial-gradient(ellipse at 93% 13%,rgba(156,125,238,.16),transparent 36rem),
+ linear-gradient(180deg,var(--bg),#0d1427 55%,#101a30);line-height:1.75}
+a{color:inherit;text-decoration:none}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+button,input{font:inherit}
+button{cursor:pointer}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}
+.topbar{position:sticky;top:0;z-index:10;backdrop-filter:blur(16px);background:rgba(10,15,30,.82);border-bottom:1px solid var(--line)}
+.topinner{height:66px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.02em}
+.brandmark{width:30px;height:30px;border-radius:11px;background:linear-gradient(135deg,var(--aqua),var(--lav));display:grid;place-items:center;color:#10172b;font-size:16px}
+.navlinks{display:flex;align-items:center;gap:22px;color:var(--muted);font-size:.9rem}
+.navlinks a:hover{color:white}
+.hero{padding:76px 0 56px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid rgba(166,200,245,.13);border-radius:50%;right:-90px;top:5px;box-shadow:0 0 0 34px rgba(166,200,245,.025),0 0 0 70px rgba(166,200,245,.02);pointer-events:none}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--aqua);font-size:.78rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.eyebrow:before{content:"";width:26px;height:1px;background:currentColor}
+h1{font-size:clamp(2.35rem,6vw,4.9rem);line-height:1.16;letter-spacing:-.045em;margin:17px 0 15px;max-width:760px}
+h1 span{background:linear-gradient(100deg,var(--aqua),#d6d0ff 64%,var(--pink));background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:1.03rem;max-width:660px;margin:0}
+.hero-note{display:flex;gap:10px;align-items:center;margin-top:27px;color:#d5e0f6;font-size:.84rem}
+.hero-note .dot{width:8px;height:8px;border-radius:50%;background:var(--aqua);box-shadow:0 0 15px var(--aqua)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:36px;max-width:650px}
+.stat{border:1px solid var(--line);border-radius:16px;padding:13px 16px;background:rgba(255,255,255,.035)}
+.stat b{font-size:1.4rem;display:block;line-height:1.3}
+.stat small{color:var(--soft);font-size:.76rem}
+.section{padding:35px 0 50px}
+.sectionhead{display:flex;align-items:end;justify-content:space-between;gap:18px;margin-bottom:22px}
+.kicker{font-size:.72rem;color:var(--aqua);font-weight:800;letter-spacing:.16em}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);margin:4px 0 0;letter-spacing:-.025em}
+.sub{color:var(--muted);font-size:.9rem;margin:7px 0 0;max-width:650px}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:22px 0 25px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{padding:9px 15px;border:1px solid var(--line);border-radius:99px;background:rgba(255,255,255,.035);color:var(--muted);font-size:.84rem;transition:.18s}
+.filter:hover{border-color:rgba(121,216,220,.55);color:white}
+.filter[aria-pressed="true"]{background:linear-gradient(100deg,rgba(121,216,220,.18),rgba(182,165,255,.2));border-color:rgba(121,216,220,.55);color:white}
+.search{position:relative;min-width:min(100%,275px)}
+.search input{width:100%;border:1px solid var(--line);border-radius:13px;background:#111a30;color:var(--ink);padding:11px 14px 11px 40px}
+.search input::placeholder{color:#8292af}
+.search:before{content:"⌕";position:absolute;left:14px;top:3px;color:var(--aqua);font-size:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:linear-gradient(150deg,rgba(25,37,65,.96),rgba(17,27,49,.96));border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-3px);border-color:rgba(121,216,220,.35)}
+.cardtop{height:124px;position:relative;overflow:hidden;padding:18px 20px;display:flex;align-items:end;background:
+ radial-gradient(circle at 72% 24%,rgba(255,255,255,.3) 0 2px,transparent 3px),
+ radial-gradient(ellipse at 78% 10%,rgba(121,216,220,.35),transparent 45%),
+ linear-gradient(120deg,#1b4560,#38456e 62%,#705c91)}
+.cardtop:before,.cardtop:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.17);border-radius:50%;width:190px;height:190px;right:8%;top:-112px}
+.cardtop:after{width:250px;height:250px;right:-5%;top:-145px}
+.card[data-id="miura"] .cardtop{background:radial-gradient(ellipse at 80% 14%,rgba(255,255,255,.27),transparent 30%),linear-gradient(120deg,#174e67,#387c91 55%,#a5a6c6)}
+.card[data-id="daikeien"] .cardtop{background:radial-gradient(circle at 78% 22%,rgba(245,214,155,.26),transparent 34%),linear-gradient(120deg,#433b65,#594b86 58%,#a36d94)}
+.card[data-id="tane"] .cardtop{background:radial-gradient(ellipse at 85% 15%,rgba(245,214,155,.3),transparent 36%),linear-gradient(120deg,#236b75,#398d91 60%,#8cae9f)}
+.card[data-id="ito"] .cardtop{background:radial-gradient(ellipse at 80% 10%,rgba(255,255,255,.25),transparent 36%),linear-gradient(120deg,#5d506d,#8b7795 60%,#b18b9b)}
+.cardtop .symbol{position:absolute;right:24px;top:20px;font-size:2.8rem;opacity:.75;filter:drop-shadow(0 5px 12px rgba(0,0,0,.2))}
+.cardtop .region{position:relative;z-index:1;color:#fff;font-size:.77rem;font-weight:700;letter-spacing:.08em;text-shadow:0 2px 8px rgba(0,0,0,.4)}
+.cardbody{padding:20px}
+.tagrow{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.tag{font-size:.7rem;line-height:1;padding:7px 9px;border-radius:99px;color:#d9e7f7;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.08)}
+.tag.mv{color:#aee9e7;background:rgba(77,190,190,.1);border-color:rgba(121,216,220,.2)}
+.tag.book{color:#e4d7ff;background:rgba(169,147,255,.12);border-color:rgba(182,165,255,.22)}
+.card h3{font-size:1.42rem;line-height:1.35;margin:0 0 7px}
+.work{color:#e0d9ff;font-weight:700;font-size:.88rem;margin:0 0 12px}
+.desc{font-size:.9rem;color:var(--muted);margin:0 0 15px}
+.level{display:flex;align-items:center;gap:8px;font-size:.78rem;color:#d9e8f5;margin:0 0 14px}
+.level b{color:var(--gold);font-weight:700}
+.level:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:none}
+.details{border-top:1px solid var(--line);padding-top:13px}
+.details summary{cursor:pointer;color:#d5e1f5;font-size:.84rem;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.details summary::-webkit-details-marker{display:none}
+.details summary:after{content:"＋";color:var(--aqua);font-size:1.1rem}
+.details[open] summary:after{content:"−"}
+.detailtext{color:var(--muted);font-size:.83rem;padding-top:10px}
+.detailtext p{margin:7px 0}
+.links{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+.linkbtn{display:inline-flex;align-items:center;gap:7px;padding:9px 12px;border-radius:11px;border:1px solid rgba(121,216,220,.32);background:rgba(121,216,220,.08);color:#d9f9f7;font-size:.78rem;font-weight:700}
+.linkbtn:hover{background:rgba(121,216,220,.16);color:white}
+.linkbtn.secondary{border-color:var(--line);background:rgba(255,255,255,.035);color:#d3dbef}
+.empty{display:none;grid-column:1/-1;text-align:center;padding:38px;color:var(--muted);border:1px dashed var(--line);border-radius:18px}
+.mapsection{margin:8px 0 50px;padding:26px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(130deg,rgba(32,52,78,.66),rgba(29,33,62,.7))}
+.mapgrid{display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center}
+.mapart{width:100%;height:auto;max-height:300px}
+.maplegend{display:grid;gap:12px}
+.mapitem{display:flex;align-items:flex-start;gap:11px;color:var(--muted);font-size:.86rem}
+.mapitem b{display:block;color:var(--ink);font-size:.94rem}
+.pin{width:12px;height:12px;border-radius:50%;background:var(--aqua);margin-top:7px;box-shadow:0 0 0 5px rgba(121,216,220,.1);flex:none}
+.pin.purple{background:var(--lav);box-shadow:0 0 0 5px rgba(182,165,255,.1)}
+.pin.pink{background:var(--pink);box-shadow:0 0 0 5px rgba(245,166,202,.1)}
+.notice{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:20px;border-radius:18px;background:rgba(245,214,155,.07);border:1px solid rgba(245,214,155,.2);margin:20px 0 0}
+.notice .icon{font-size:1.25rem}
+.notice p{margin:0;color:#d5d9e8;font-size:.85rem}
+.notice b{color:#ffe4ad}
+.sources{margin:50px 0 54px}
+.sourcegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:20px}
+.source{display:block;border:1px solid var(--line);border-radius:14px;padding:14px;background:rgba(255,255,255,.03);color:#dbe6fa;font-size:.85rem}
+.source:hover{border-color:rgba(121,216,220,.4);background:rgba(255,255,255,.055)}
+.source small{display:block;color:var(--soft);font-size:.74rem;margin-top:4px}
+.footer{border-top:1px solid var(--line);padding:24px 0 35px;color:var(--soft);font-size:.78rem}
+.footerrow{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.footer a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.back{color:var(--aqua)!important}
+@media(max-width:760px){
+ .hero{padding:54px 0 39px}.navlinks{gap:12px;font-size:.8rem}.navlinks a:first-child{display:none}
+ .grid{grid-template-columns:1fr}.mapgrid{grid-template-columns:1fr}.mapart{max-height:230px}
+ .sectionhead{display:block}.sourcegrid{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+ .wrap{width:min(100% - 24px,1120px)}.topinner{height:58px}.navlinks{gap:10px}
+ .stats{gap:7px}.stat{padding:10px}.stat b{font-size:1.2rem}.stat small{font-size:.69rem}
+ .controls{align-items:stretch}.search{min-width:100%}.filter{padding:8px 12px}
+ .cardtop{height:108px}.cardbody{padding:17px}.mapsection{padding:17px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="wrap topinner">
+  <a class="brand" href="./"><span class="brandmark">✦</span><span>MIKU LOCATION GUIDE</span></a>
+  <nav class="navlinks" aria-label="メインメニュー">
+   <a href="#locations">ロケ地一覧</a><a href="#map">エリアマップ</a><a href="#sources">出典</a><a href="../">推し活ノートへ ↗</a>
+  </nav>
+ </div>
+</header>
+<main>
+ <section class="hero">
+  <div class="wrap">
+   <div class="eyebrow">Unofficial fan guide</div>
+   <h1>作品から、<br><span>景色に会いに行こう。</span></h1>
+   <p>伊藤美来さんのミュージックビデオ・ジャケット・写真集に関係する場所を、作品ごとに整理した聖地ガイドです。場所の根拠とアクセス情報を確認しながら、安心して巡れるようにまとめています。</p>
+   <div class="hero-note"><span class="dot"></span><span>公開情報で確認できたロケーションのみ掲載</span></div>
+   <div class="stats">
+    <div class="stat"><b id="count">5</b><small>掲載エリア</small></div>
+    <div class="stat"><b>3</b><small>作品ジャンル</small></div>
+    <div class="stat"><b>0</b><small>ファン個人情報の掲載</small></div>
+   </div>
+  </div>
+ </section>
+
+ <section class="section wrap" id="locations">
+  <div class="sectionhead">
+   <div><div class="kicker">LOCATIONS</div><h2>ロケ地を探す</h2><p class="sub">作品名や地域名で検索できます。カードを開くと、確認できた情報・アクセス・出典を見られます。</p></div>
+  </div>
+  <div class="controls">
+   <div class="filters" role="group" aria-label="作品ジャンルで絞り込む">
+    <button class="filter" type="button" data-filter="all" aria-pressed="true">すべて</button>
+    <button class="filter" type="button" data-filter="mv" aria-pressed="false">MV</button>
+    <button class="filter" type="button" data-filter="book" aria-pressed="false">写真集</button>
+    <button class="filter" type="button" data-filter="jacket" aria-pressed="false">ジャケット</button>
+   </div>
+   <label class="search"><input id="search" type="search" placeholder="作品名・地名で検索" aria-label="作品名・地名で検索"></label>
+  </div>
+
+  <div class="grid" id="cards">
+   <article class="card" data-id="kamishima" data-tags="mv jacket" data-search="神島 三重県 鳥羽市 ワタシイロ 水彩 aquaveil ジャケット MV">
+    <div class="cardtop"><span class="region">MIE · TOBA</span><span class="symbol" aria-hidden="true">🏝</span></div>
+    <div class="cardbody">
+     <div class="tagrow"><span class="tag mv">MV</span><span class="tag">ジャケット</span><span class="tag">2017</span></div>
+     <h3>神島</h3><p class="work">「ワタシイロ」MV ／ 1st Album『水彩～aquaveil～』</p>
+     <p class="desc">伊藤美来さんの「ワタシイロ」MV撮影で訪れた島。1stアルバムのジャケット写真も、この神島で撮影されたことが紹介されています。</p>
+     <p class="level"><b>確認範囲：</b>島全体（個別の撮影地点は未特定）</p>
+     <details class="details">
+      <summary>アクセス・出典を見る</summary>
+      <div class="detailtext">
+       <p><b>所在地：</b>三重県鳥羽市神島町</p>
+       <p><b>アクセス：</b>鳥羽マリンターミナル（佐田浜）から鳥羽市営定期船。所要時間の目安は約40分。運航日・時刻は天候や季節で変わるため、出発前に鳥羽市の最新情報を確認してください。</p>
+       <p><b>巡るとき：</b>島内は坂道や階段が多い集落です。住民の生活道路や私有地に立ち入らず、船の最終便を必ず確認しましょう。</p>
+       <div class="links">
+        <a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E9%87%8D%E7%9C%8C%E9%B3%A5%E7%BE%BD%E5%B8%82%E7%A5%9E%E5%B3%B6%E7%94%BA" target="_blank" rel="noopener noreferrer">地図で見る ↗</a>
+        <a class="linkbtn secondary" href="https://www.city.toba.mie.jp/kurashi/kotsu/kokyo_kotsu/5531.html" target="_blank" rel="noopener noreferrer">鳥羽市・定期船 ↗</a>
+        <a class="linkbtn secondary" href="https://www.animatetimes.com/news/details.php?id=1505806298" target="_blank" rel="noopener noreferrer">撮影地の紹介記事 ↗</a>
+       </div>
+      </div>
+     </details>
+    </div>
+   </article>
+
+   <article class="card" data-id="miura" data-tags="mv" data-search="三浦海岸 神奈川県 三浦市 泡とベルベーヌ デビューシングル MV">
+    <div class="cardtop"><span class="region">KANAGAWA · MIURA</span><span class="symbol" aria-hidden="true">🌊</span></div>
+    <div class="cardbody">
+     <div class="tagrow"><span class="tag mv">MV</span><span class="tag">2016</span></div>
+     <h3>三浦海岸</h3><p class="work">デビューシングル「泡とベルベーヌ」MV</p>
+     <p class="desc">伊藤美来さん本人がインタビューで、デビューシングル「泡とベルベーヌ」のMVを撮影した場所として三浦海岸を挙げています。</p>
+     <p class="level"><b>確認範囲：</b>三浦海岸（海岸エリア）</p>
+     <details class="details">
+      <summary>アクセス・出典を見る</summary>
+      <div class="detailtext">
+       <p><b>所在地：</b>神奈川県三浦市南下浦町上宮田</p>
+       <p><b>アクセス：</b>京急線「三浦海岸駅」から徒歩約5分。</p>
+       <p><b>巡るとき：</b>海水浴場の開設期間・駐車場・イベント時の規制は年度によって変わります。現地の案内に従い、海岸利用者の迷惑にならないようにしましょう。</p>
+       <div class="links">
+        <a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=%E4%B8%89%E6%B5%A6%E6%B5%B7%E5%B2%B8+%E7%A5%9E%E5%A5%88%E5%B7%9D%E7%9C%8C%E4%B8%89%E6%B5%A6%E5%B8%82" target="_blank" rel="noopener noreferrer">地図で見る ↗</a>
+        <a class="linkbtn secondary" href="https://miura-info.ne.jp/sightseeing/beach-1/" target="_blank" rel="noopener noreferrer">三浦市観光協会 ↗</a>
+        <a class="linkbtn secondary" href="https://voisjp.me/news/100993/3/" target="_blank" rel="noopener noreferrer">本人インタビュー ↗</a>
+       </div>
+      </div>
+     </details>
+    </div>
+   </article>
+
+   <article class="card" data-id="daikeien" data-tags="mv" data-search="大慶園 千葉県 市川市 恋はMovie MV アミューズメントパーク">
+    <div class="cardtop"><span class="region">CHIBA · ICHIKAWA</span><span class="symbol" aria-hidden="true">🎮</span></div>
+    <div class="cardbody">
+     <div class="tagrow"><span class="tag mv">MV</span><span class="tag">2018</span></div>
+     <h3>大慶園</h3><p class="work">4th Single「恋はMovie」MV</p>
+     <p class="desc">本人インタビューで、「恋はMovie」のMVを千葉県のアミューズメントパーク「大慶園」で撮影したと語られています。</p>
+     <p class="level"><b>確認範囲：</b>施設（撮影に使われた個別エリアは未特定）</p>
+     <details class="details">
+      <summary>アクセス・出典を見る</summary>
+      <div class="detailtext">
+       <p><b>所在地：</b>千葉県市川市大町エリア（施設の所在地は訪問前に地図・施設案内で再確認してください）</p>
+       <p><b>アクセス：</b>公共交通機関の場合は、最寄り駅からのバス・徒歩経路を事前に確認するのがおすすめです。敷地内の施設ごとに利用条件や営業時間が異なる場合があります。</p>
+       <p><b>巡るとき：</b>営業施設です。撮影目的であっても、利用者やスタッフの妨げにならないようにし、立入禁止区域・撮影禁止表示を守ってください。</p>
+       <div class="links">
+        <a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=%E5%A4%A7%E6%85%B6%E5%9C%92+%E5%8D%83%E8%91%89%E7%9C%8C%E5%B8%82%E5%B7%9D%E5%B8%82" target="_blank" rel="noopener noreferrer">地図で見る ↗</a>
+        <a class="linkbtn secondary" href="https://voisjp.me/news/100993/" target="_blank" rel="noopener noreferrer">本人インタビュー ↗</a>
+        <a class="linkbtn secondary" href="https://www.youtube.com/watch?v=4pfRvwdco3Y" target="_blank" rel="noopener noreferrer">公式MV ↗</a>
+       </div>
+      </div>
+     </details>
+    </div>
+   </article>
+
+   <article class="card" data-id="tane" data-tags="book" data-search="種子島 鹿児島県 西之表市 写真集 Sheer">
+    <div class="cardtop"><span class="region">KAGOSHIMA · TANEGASHIMA</span><span class="symbol" aria-hidden="true">☀️</span></div>
+    <div class="cardbody">
+     <div class="tagrow"><span class="tag book">写真集</span><span class="tag">2021</span></div>
+     <h3>種子島</h3><p class="work">写真集『Sheer』</p>
+     <p class="desc">小学館の写真集紹介ページで、『Sheer』のロケ地として種子島が明記されています。島の自然や景色を楽しみながら巡れるエリアです。</p>
+     <p class="level"><b>確認範囲：</b>種子島（島全体／個別地点は未特定）</p>
+     <details class="details">
+      <summary>アクセス・出典を見る</summary>
+      <div class="detailtext">
+       <p><b>所在地：</b>鹿児島県・種子島（西之表市／中種子町／南種子町）</p>
+       <p><b>アクセス：</b>鹿児島空港から種子島空港へ飛行機、または鹿児島港から西之表港へ高速船・フェリー。島内移動はレンタカーや路線バスなどを事前に調べておきましょう。</p>
+       <p><b>巡るとき：</b>撮影地点は公表資料で特定できていません。写真集の写真だけを根拠に、私有地や立入制限エリアへ入らないようにしてください。</p>
+       <div class="links">
+        <a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=%E7%A8%AE%E5%AD%90%E5%B3%B6+%E9%B9%BF%E5%85%90%E5%B3%B6%E7%9C%8C" target="_blank" rel="noopener noreferrer">島の地図を見る ↗</a>
+        <a class="linkbtn secondary" href="https://tanekan.jp/access01/" target="_blank" rel="noopener noreferrer">種子島観光協会・アクセス ↗</a>
+        <a class="linkbtn secondary" href="https://www.shogakukan.co.jp/books/09682379" target="_blank" rel="noopener noreferrer">小学館・写真集情報 ↗</a>
+       </div>
+      </div>
+     </details>
+    </div>
+   </article>
+
+   <article class="card" data-id="ito" data-tags="book" data-search="伊東市 静岡県 写真集 Sheer レトロ 喫茶店">
+    <div class="cardtop"><span class="region">SHIZUOKA · ITO</span><span class="symbol" aria-hidden="true">☕</span></div>
+    <div class="cardbody">
+     <div class="tagrow"><span class="tag book">写真集</span><span class="tag">2021</span></div>
+     <h3>伊東市</h3><p class="work">写真集『Sheer』</p>
+     <p class="desc">写真集発売時の本人インタビューで、種子島と伊東を訪れたロケの思い出が語られています。伊東ではレトロな喫茶店に立ち寄ったことも紹介されています。</p>
+     <p class="level"><b>確認範囲：</b>伊東市（喫茶店の店名・住所は未確認）</p>
+     <details class="details">
+      <summary>アクセス・出典を見る</summary>
+      <div class="detailtext">
+       <p><b>所在地：</b>静岡県伊東市</p>
+       <p><b>アクセス：</b>JR伊東駅が市内観光の拠点。東京方面からは特急踊り子号など、名古屋方面からは新幹線で熱海を経由して伊東線を利用できます。</p>
+       <p><b>巡るとき：</b>喫茶店名や撮影地点は確認できていません。写真集の雰囲気が似ているという理由だけで、特定のお店を撮影地として紹介することはしていません。</p>
+       <div class="links">
+        <a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=%E4%BC%8A%E6%9D%B1%E5%B8%82+%E9%9D%99%E5%B2%A1%E7%9C%8C" target="_blank" rel="noopener noreferrer">伊東市の地図を見る ↗</a>
+        <a class="linkbtn secondary" href="https://www.ito.or.jp/access/" target="_blank" rel="noopener noreferrer">伊東観光・交通案内 ↗</a>
+        <a class="linkbtn secondary" href="https://www.oricon.co.jp/news/2216982/full/" target="_blank" rel="noopener noreferrer">本人インタビュー ↗</a>
+       </div>
+      </div>
+     </details>
+    </div>
+   </article>
+   <div class="empty" id="empty">条件に一致する場所は見つかりませんでした。別の言葉で検索してみてください。</div>
+  </div>
+ </section>
+
+ <section class="wrap" id="map">
+  <div class="mapsection">
+   <div class="sectionhead">
+    <div><div class="kicker">AREA GUIDE</div><h2>ロケ地エリアマップ</h2><p class="sub">各エリアのおおまかな位置関係です。正確な撮影地点を示す地図ではありません。</p></div>
+   </div>
+   <div class="mapgrid">
+    <svg class="mapart" viewBox="0 0 600 330" role="img" aria-label="日本のロケ地エリアを示す模式図。神島、三浦海岸、大慶園、伊東市、種子島の位置は目安。">
+     <defs><linearGradient id="sea" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#285c76"/><stop offset="1" stop-color="#222b51"/></linearGradient></defs>
+     <rect x="0" y="0" width="600" height="330" rx="20" fill="url(#sea)" opacity=".45"/>
+     <g fill="none" stroke="#aec7e8" stroke-opacity=".2" stroke-width="2">
+      <path d="M60 105 Q110 55 173 75 T282 60 Q330 73 354 116 Q370 145 340 175 Q310 201 278 185 Q246 170 218 198 Q175 224 133 192 Q95 172 60 105Z"/>
+      <path d="M280 217 Q305 205 328 225 Q345 245 329 264 Q311 278 291 257Z"/>
+      <path d="M382 70 Q424 47 460 75 Q479 102 459 124 Q434 146 400 125 Q375 105 382 70Z"/>
+      <path d="M445 180 Q477 160 510 184 Q532 207 510 232 Q480 251 455 227 Q435 206 445 180Z"/>
+     </g>
+     <g stroke="#fff" stroke-width="1.5">
+      <circle cx="407" cy="105" r="8" fill="#b6a5ff"/><circle cx="421" cy="160" r="7" fill="#79d8dc"/>
+      <circle cx="394" cy="180" r="7" fill="#79d8dc"/><circle cx="355" cy="223" r="7" fill="#f5a6ca"/>
+      <circle cx="469" cy="284" r="7" fill="#b6a5ff"/>
+     </g>
+     <g fill="#f5f6ff" font-size="12" font-family="sans-serif">
+      <text x="425" y="101">大慶園</text><text x="437" y="160">三浦海岸</text>
+      <text x="410" y="183">伊東</text><text x="369" y="218">神島</text>
+      <text x="483" y="287">種子島</text>
+     </g>
+     <g fill="#d0dced" opacity=".8" font-size="10"><text x="28" y="300">※模式図・縮尺不同</text><text x="28" y="27">JAPAN / LOCATION OVERVIEW</text></g>
+    </svg>
+    <div class="maplegend">
+     <div class="mapitem"><span class="pin purple"></span><div><b>関東</b>三浦海岸・大慶園</div></div>
+     <div class="mapitem"><span class="pin"></span><div><b>東海</b>伊東市・神島</div></div>
+     <div class="mapitem"><span class="pin pink"></span><div><b>九州</b>種子島</div></div>
+     <div class="notice"><span class="icon">ⓘ</span><p><b>地図の見方</b><br>ピンはエリアの位置を示す目安です。作品に登場した正確な建物・座標・撮影アングルを断定するものではありません。詳しい場所が公式資料で確認できた場合にのみ更新します。</p></div>
+    </div>
+   </div>
+  </div>
+ </section>
+
+ <section class="sources wrap" id="sources">
+  <div class="kicker">SOURCES & POLICY</div><h2>出典と掲載ルール</h2>
+  <p class="sub">ロケ地の根拠は、本人インタビュー・出版社・レーベル・自治体や観光協会などの公開情報を優先しています。アクセス情報は各施設・地域の最新案内もあわせて確認してください。</p>
+  <div class="sourcegrid">
+   <a class="source" href="https://www.animatetimes.com/news/details.php?id=1505806298" target="_blank" rel="noopener noreferrer">神島：『水彩～aquaveil～』ジャケット撮影地の紹介<small>アニメイトタイムズ／2017年9月19日</small></a>
+   <a class="source" href="https://voisjp.me/news/100993/3/" target="_blank" rel="noopener noreferrer">三浦海岸：「泡とベルベーヌ」MV撮影地についての本人発言<small>MusicVoice インタビュー／2018年8月19日</small></a>
+   <a class="source" href="https://voisjp.me/news/100993/" target="_blank" rel="noopener noreferrer">大慶園：「恋はMovie」MV撮影地についての本人発言<small>MusicVoice インタビュー／2018年8月19日</small></a>
+   <a class="source" href="https://www.shogakukan.co.jp/books/09682379" target="_blank" rel="noopener noreferrer">種子島：写真集『Sheer』の公式書籍情報<small>小学館</small></a>
+   <a class="source" href="https://www.oricon.co.jp/news/2216982/full/" target="_blank" rel="noopener noreferrer">種子島・伊東：『Sheer』発売記念インタビュー<small>ORICON NEWS／2021年12月10日</small></a>
+   <a class="source" href="https://www.city.toba.mie.jp/kurashi/kotsu/kokyo_kotsu/5531.html" target="_blank" rel="noopener noreferrer">神島：鳥羽市営定期船の運航案内<small>鳥羽市公式サイト</small></a>
+  </div>
+  <div class="notice">
+   <span class="icon">♡</span>
+   <p><b>ファンの方のプライバシーを大切にします。</b><br>このページでは、ファン個人のアカウント名・投稿文・写真・訪問履歴・個人情報を収集・掲載していません。場所だけを参考情報として扱う場合も、投稿者が特定できる形で引用・転載しません。公開資料で裏付けられない場所は「未確認」とし、推測で聖地認定しません。</p>
+  </div>
+  <p style="color:var(--soft);font-size:.75rem;margin-top:14px">掲載内容の確認日：2026年12月7日 ／ 情報は変更される場合があります。訪問前に各公式案内をご確認ください。</p>
+ </section>
+</main>
+<footer class="footer">
+ <div class="wrap footerrow">
+  <span>伊藤美来 聖地ガイド · 非公式ファンサイト</span>
+  <span><a href="../">Ayu 推し活ノートへ戻る</a>　·　<a class="back" href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false">ページ上部へ ↑</a></span>
+ </div>
+</footer>
+<script>
+(() => {
+ const cards=[...document.querySelectorAll('.card')];
+ const filters=[...document.querySelectorAll('.filter')];
+ const search=document.getElementById('search');
+ const empty=document.getElementById('empty');
+ let active='all';
+ function update(){
+  const q=search.value.trim().toLocaleLowerCase('ja');
+  let visible=0;
+  cards.forEach(card=>{
+   const tags=card.dataset.tags.split(' ');
+   const matchesFilter=active==='all'||tags.includes(active);
+   const matchesSearch=!q||(card.dataset.search+' '+card.innerText).toLocaleLowerCase('ja').includes(q);
+   const show=matchesFilter&&matchesSearch;
+   card.hidden=!show;
+   if(show)visible++;
+  });
+  empty.style.display=visible?'none':'block';
+  document.getElementById('count').textContent=visible;
+ }
+ filters.forEach(btn=>btn.addEventListener('click',()=>{
+  active=btn.dataset.filter;
+  filters.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+  update();
+ }));
+ search.addEventListener('input',update);
+ update();
+})();
+</script>
+</body>
+</html>

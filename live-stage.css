@@ -1,0 +1,127 @@
+/* live-stage.css — ライブ会場風の背景レイヤー
+   index.html から読み込む追加テーマ。削除すれば元の背景に戻せます。
+   画像・動画・Canvas・外部ライブラリは使用せず、transform中心で動かします。 */
+
+:root {
+  --stage-cyan: rgba(76, 195, 240, .34);
+  --stage-violet: rgba(155, 140, 255, .30);
+  --stage-pink: rgba(236, 72, 153, .16);
+}
+
+body {
+  background: #030610;
+}
+
+/* 暗い会場とステージ奥の淡い照明 */
+.bg {
+  background: #030610;
+}
+
+.bg::before {
+  inset: -12% -8%;
+  background:
+    radial-gradient(ellipse 44% 30% at 50% 4%, rgba(76,195,240,.22), transparent 78%),
+    radial-gradient(ellipse 30% 44% at 12% 28%, rgba(76,195,240,.12), transparent 78%),
+    radial-gradient(ellipse 34% 46% at 88% 24%, rgba(155,140,255,.16), transparent 78%),
+    radial-gradient(ellipse 60% 34% at 50% 100%, rgba(101,70,190,.13), transparent 78%),
+    linear-gradient(180deg, #050918 0%, #080d20 48%, #030610 100%);
+  animation: stageAtmosphere 34s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* ステージ上を横切る細いレーザー光 */
+.bg::after {
+  inset: -8% -20% 18%;
+  background:
+    linear-gradient(108deg, transparent 0 22%, rgba(76,195,240,.12) 22.15%, transparent 22.5% 47%, rgba(155,140,255,.13) 47.2%, transparent 47.55% 72%, rgba(76,195,240,.10) 72.2%, transparent 72.55%),
+    repeating-linear-gradient(100deg, transparent 0 155px, rgba(120,185,255,.035) 157px, transparent 160px 290px);
+  -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 74%, transparent 100%);
+  animation: stageLaser 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* 3本のスポットライト。大きな円ではなく細長い光の帯に置き換え */
+.orbs i {
+  top: -12vh;
+  bottom: auto;
+  height: 112vh;
+  border-radius: 0;
+  opacity: .62;
+  will-change: transform;
+  clip-path: polygon(43% 0, 57% 0, 100% 100%, 0 100%);
+}
+
+.orbs i:nth-child(1) {
+  left: 5%;
+  right: auto;
+  width: 28vw;
+  background: linear-gradient(180deg, rgba(76,195,240,.30), rgba(76,195,240,.08) 48%, transparent 100%);
+  animation: stageBeamLeft 19s ease-in-out infinite alternate;
+}
+
+.orbs i:nth-child(2) {
+  left: 36%;
+  right: auto;
+  top: -18vh;
+  width: 34vw;
+  height: 105vh;
+  background: linear-gradient(180deg, rgba(155,140,255,.25), rgba(155,140,255,.07) 55%, transparent 100%);
+  animation: stageBeamCenter 23s ease-in-out infinite alternate;
+}
+
+.orbs i:nth-child(3) {
+  left: auto;
+  right: 4%;
+  width: 27vw;
+  background: linear-gradient(180deg, rgba(236,72,153,.19), rgba(155,140,255,.07) 52%, transparent 100%);
+  animation: stageBeamRight 21s ease-in-out infinite alternate;
+}
+
+/* 星空は主役を邪魔しない程度に残す */
+.stars {
+  opacity: .10;
+}
+
+@keyframes stageAtmosphere {
+  from { transform: translate3d(-.7%, 0, 0) scale(1); }
+  to   { transform: translate3d(.7%, 1.2%, 0) scale(1.025); }
+}
+
+@keyframes stageLaser {
+  from { transform: translate3d(-1.4%, 0, 0) skewX(-1deg); }
+  to   { transform: translate3d(1.4%, 0, 0) skewX(1deg); }
+}
+
+@keyframes stageBeamLeft {
+  from { transform: translate3d(-2vw, 0, 0) rotate(-2deg); }
+  to   { transform: translate3d(5vw, 0, 0) rotate(4deg); }
+}
+
+@keyframes stageBeamCenter {
+  from { transform: translate3d(3vw, 0, 0) rotate(2deg); }
+  to   { transform: translate3d(-4vw, 0, 0) rotate(-3deg); }
+}
+
+@keyframes stageBeamRight {
+  from { transform: translate3d(3vw, 0, 0) rotate(3deg); }
+  to   { transform: translate3d(-5vw, 0, 0) rotate(-4deg); }
+}
+
+@media (max-width: 640px) {
+  .orbs i { opacity: .38; }
+  .orbs i:nth-child(1) { width: 42vw; }
+  .orbs i:nth-child(2) { width: 46vw; }
+  .orbs i:nth-child(3) { width: 40vw; }
+  .bg::after { opacity: .65; }
+  .stars { opacity: .08; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bg::before,
+  .bg::after,
+  .orbs i {
+    animation: none !important;
+    transform: none !important;
+  }
+}

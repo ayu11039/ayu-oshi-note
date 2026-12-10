@@ -25,7 +25,7 @@ body {
     radial-gradient(ellipse 34% 46% at 88% 24%, rgba(155,140,255,.16), transparent 78%),
     radial-gradient(ellipse 60% 34% at 50% 100%, rgba(101,70,190,.13), transparent 78%),
     linear-gradient(180deg, #050918 0%, #080d20 48%, #030610 100%);
-  animation: stageAtmosphere 34s ease-in-out infinite alternate;
+  animation: stageAtmosphere 22s ease-in-out infinite alternate;
   will-change: transform;
 }
 
@@ -37,7 +37,7 @@ body {
     repeating-linear-gradient(100deg, transparent 0 155px, rgba(120,185,255,.035) 157px, transparent 160px 290px);
   -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 74%, transparent 100%);
   mask-image: linear-gradient(180deg, transparent 0, #000 18%, #000 74%, transparent 100%);
-  animation: stageLaser 30s ease-in-out infinite alternate;
+  animation: stageLaser 17s ease-in-out infinite alternate;
   will-change: transform;
 }
 
@@ -57,7 +57,7 @@ body {
   right: auto;
   width: 28vw;
   background: linear-gradient(180deg, rgba(76,195,240,.48), rgba(76,195,240,.16) 48%, transparent 100%);
-  animation: stageBeamLeft 19s ease-in-out infinite alternate;
+  animation: stageBeamLeft 13s ease-in-out infinite alternate;
 }
 
 .orbs i:nth-child(2) {
@@ -67,7 +67,7 @@ body {
   width: 34vw;
   height: 105vh;
   background: linear-gradient(180deg, rgba(155,140,255,.42), rgba(155,140,255,.14) 55%, transparent 100%);
-  animation: stageBeamCenter 23s ease-in-out infinite alternate;
+  animation: stageBeamCenter 16s ease-in-out infinite alternate;
 }
 
 .orbs i:nth-child(3) {
@@ -75,37 +75,38 @@ body {
   right: 4%;
   width: 27vw;
   background: linear-gradient(180deg, rgba(236,72,153,.32), rgba(155,140,255,.13) 52%, transparent 100%);
-  animation: stageBeamRight 21s ease-in-out infinite alternate;
+  animation: stageBeamRight 14s ease-in-out infinite alternate;
 }
 
 /* 星空は主役を邪魔しない程度に残す */
 .stars {
-  opacity: .10;
+  opacity: .18;
+  animation: starDrift 28s ease-in-out infinite alternate;
 }
 
 @keyframes stageAtmosphere {
-  from { transform: translate3d(-.7%, 0, 0) scale(1); }
-  to   { transform: translate3d(.7%, 1.2%, 0) scale(1.025); }
+  from { transform: translate3d(-1.5%, -.5%, 0) scale(1); }
+  to   { transform: translate3d(1.5%, 1.8%, 0) scale(1.045); }
 }
 
 @keyframes stageLaser {
-  from { transform: translate3d(-1.4%, 0, 0) skewX(-1deg); }
-  to   { transform: translate3d(1.4%, 0, 0) skewX(1deg); }
+  from { transform: translate3d(-3%, 0, 0) skewX(-2deg); }
+  to   { transform: translate3d(3%, 0, 0) skewX(2deg); }
 }
 
 @keyframes stageBeamLeft {
-  from { transform: translate3d(-2vw, 0, 0) rotate(-2deg); }
-  to   { transform: translate3d(5vw, 0, 0) rotate(4deg); }
+  from { transform: translate3d(-4vw, 0, 0) rotate(-3deg); }
+  to   { transform: translate3d(8vw, 0, 0) rotate(5deg); }
 }
 
 @keyframes stageBeamCenter {
-  from { transform: translate3d(3vw, 0, 0) rotate(2deg); }
-  to   { transform: translate3d(-4vw, 0, 0) rotate(-3deg); }
+  from { transform: translate3d(5vw, 0, 0) rotate(3deg); }
+  to   { transform: translate3d(-7vw, 0, 0) rotate(-4deg); }
 }
 
 @keyframes stageBeamRight {
-  from { transform: translate3d(3vw, 0, 0) rotate(3deg); }
-  to   { transform: translate3d(-5vw, 0, 0) rotate(-4deg); }
+  from { transform: translate3d(5vw, 0, 0) rotate(4deg); }
+  to   { transform: translate3d(-8vw, 0, 0) rotate(-5deg); }
 }
 
 @media (max-width: 640px) {

@@ -135,7 +135,7 @@ select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9
     <div class="trip-box" id="tripBox"></div>
   </section>
   <section>
-    <div class="section-heading"><h2>記憶に残るイベント</h2><span>年の最初・最後の開催済みイベントなど</span></div>
+    <div class="section-heading"><h2>今年参加したイベント</h2><span>開催済みイベントから最大5件を表示</span></div>
     <div class="panel"><div class="event-list" id="eventList"></div></div>
   </section>
   <div class="footnote"><span>DATA: Eventernoteの公開イベント記録をもとに集計。公開ページの情報のみを使用します。</span><span>取得データはこのブラウザに保存されます。<a href="../">推し活ノート</a></span></div>
@@ -164,10 +164,10 @@ function getReport(){
   const plannedMonths=Array.from({length:12},(_,i)=>planned.filter(e=>Number(e.date.slice(5,7))===i+1).length);
   const months=doneMonths.map((n,i)=>n+plannedMonths[i]);
   const actorCounts={};
-  all.forEach(e=>[...new Set(e.who)].forEach(name=>{if(name)actorCounts[name]=(actorCounts[name]||0)+1;}));
-  const topActors=Object.entries(actorCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5);
+  done.forEach(e=>[...new Set(e.who)].forEach(name=>{if(name)actorCounts[name]=(actorCounts[name]||0)+1;}));
+  const topActors=Object.entries(actorCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,1);
   const byVenue={};
-  all.forEach(e=>{if(e.venue&&e.venue!=="会場未登録")byVenue[e.venue]=(byVenue[e.venue]||0)+1;});
+  done.forEach(e=>{if(e.venue&&e.venue!=="会場未登録")byVenue[e.venue]=(byVenue[e.venue]||0)+1;});
   const venues=Object.entries(byVenue).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3);
   const sorted=sortedAsc(done);
   const max=Math.max(0,...months);
@@ -197,9 +197,10 @@ $("highlights").innerHTML=[
 {l:"MOST VISITED VENUE",v:uniquePlaces,n:uniqueNote}
 ].map(x=>'<article class="highlight"><div class="hl-label">'+x.l+'</div><div class="hl-value">'+escapeHtml(x.v)+'</div><div class="hl-note">'+escapeHtml(x.n)+'</div></article>').join("");
 const completedTrips=r.overseas.filter(e=>e.date<=TODAY);const plannedTrips=r.overseas.filter(e=>e.date>TODAY);
-$("tripBox").innerHTML='<div><div class="trip-title">OVERSEAS MOMENTS</div><div class="trip-main">'+completedTrips.length+'<small style="font-size:13px;margin-left:4px">開催済み</small></div><div style="font-size:11px;color:#bdc9c1">海外開催と判定した記録</div></div><div><div style="font-size:13px;font-weight:700">旅先のイベント</div><div class="trip-items">'+(r.overseas.length?r.overseas.map(e=>'<span class="trip-pill">'+(e.date<=TODAY?"開催済み":"予定")+' · '+( /(台北|台湾|臺灣|taipei|taiwan)/i.test(e.title+" "+e.venue)?"台北・台湾":"香港")+' · '+fmtDate(e.date)+'</span>').join(""):'<span class="trip-pill">該当する記録はありません</span>')+'</div><div style="font-size:11px;color:#bdc9c1;margin-top:12px">今後の予定 '+plannedTrips.length+'件を含みます。地域名の自動判定なので、該当しない場合は表示対象外です。</div></div>';
+const completedTripTags=completedTrips.map(e=>'<span class="trip-pill">開催済み · '+( /(台北|台湾|臺灣|taipei|taiwan)/i.test(e.title+" "+e.venue)?"台北・台湾":"香港")+' · '+fmtDate(e.date)+'</span>').join("");
+$("tripBox").innerHTML='<div><div class="trip-title">OVERSEAS MOMENTS</div><div class="trip-main">'+completedTrips.length+'<small style="font-size:13px;margin-left:4px">開催済み</small></div><div style="font-size:11px;color:#bdc9c1">実際に参加した海外イベント</div></div><div><div style="font-size:13px;font-weight:700">海外遠征の記録</div><div class="trip-items">'+(completedTripTags||'<span class="trip-pill">開催済みの海外イベントはありません</span>')+'</div><div style="font-size:11px;color:#bdc9c1;margin-top:12px">この年の今後の海外予定：'+plannedTrips.length+'件（件数のみ集計）</div></div>';
 const recent=sortedAsc(r.done).slice(-5).reverse();$("eventList").innerHTML=(recent.length?recent.map(e=>'<div class="event-row"><div class="event-date">'+fmtDate(e.date)+'</div><div><div class="event-title">'+escapeHtml(e.title)+'</div><div class="event-venue">'+escapeHtml(e.venue)+'</div></div><span class="event-tag">開催済み</span></div>').join(""):'<div class="empty">この年の開催済みイベントはまだ登録されていません。</div>');
-if(r.planned.length){const p=r.planned.slice().sort((a,b)=>a.date.localeCompare(b.date));$("eventList").innerHTML+='<div style="font-size:11px;color:var(--muted);padding:14px 0 5px;font-weight:700">UPCOMING · 今後の予定</div>'+p.slice(0,3).map(e=>'<div class="event-row"><div class="event-date">'+fmtDate(e.date)+'</div><div><div class="event-title">'+escapeHtml(e.title)+'</div><div class="event-venue">'+escapeHtml(e.venue)+'</div></div><span class="event-tag planned">予定</span></div>').join("");}
+
 }
 function setStatus(msg,error){$("status").textContent=msg;$("status").classList.toggle("error",!!error);}
 function storageKeyFor(id){return STORAGE_PREFIX+id;}

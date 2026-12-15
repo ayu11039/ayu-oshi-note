@@ -172,7 +172,7 @@ function getReport(){
   const sorted=sortedAsc(done);
   const max=Math.max(0,...months);
   const busy=max?months.indexOf(max)+1:0;
-  const overseas=all.filter(e=>/(台北|台湾|臺灣|taipei|taiwan|香港|hong\\s*kong)/i.test(e.title+" "+e.venue));
+  const overseas=all.filter(e=>/(台北|台湾|臺灣|taipei|taiwan|香港|hong\s*kong)/i.test(e.title+" "+e.venue));
   return {all,done,planned,doneMonths,plannedMonths,months,topActors,venues,first:sorted[0]||null,last:sorted[sorted.length-1]||null,max,busy,overseas};
 }
 function fmtDate(s){const d=new Date(s+"T00:00:00");return d.getFullYear()+"."+String(d.getMonth()+1).padStart(2,"0")+"."+String(d.getDate()).padStart(2,"0");}

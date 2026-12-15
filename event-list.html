@@ -1132,7 +1132,6 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
     }
     rule(1058,694,1500,694);
     draw('これからの予定：'+upcoming.length+'件',1058,730,420,18,orange,'700');
-    draw('具体的な予定イベント名は掲載していません。',1058,753,420,12,muted,'500');
 
     const visitedPrefs=new Set(rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='国内').map(x=>x.code)).size;
     const visitedCountries=new Set(overseas.map(x=>x.id)).size;

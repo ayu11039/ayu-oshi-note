@@ -123,7 +123,7 @@ select{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9
     <div class="section-heading"><h2>月ごとの推し活</h2><span>開催済み・今後の予定を含む年間集計</span></div>
     <div class="grid-two">
       <div class="panel"><h3>MONTHLY ACTIVITY</h3><p class="sub">青：開催済み ／ オレンジ：これからの予定</p><div class="month-bars" id="monthBars"></div><p class="month-summary" id="monthSummary"></p></div>
-      <div class="panel"><h3>TOP PERFORMERS</h3><p class="sub">開催済み・今後の予定を含む出演者記録</p><div class="fav-list" id="favList"></div><p class="fav-foot">※開催済みイベントと今後の予定の両方を集計します。同じイベント内の重複出演者は1件として数えます。</p></div>
+      <div class="panel"><h3>TOP PERFORMERS</h3><p class="sub">参加が決まっている今後の予定も含めた出演者記録</p><div class="fav-list" id="favList"></div><p class="fav-foot">※開催済みイベントと今後の予定の両方を集計します。同じイベント内の重複出演者は1件として数えます。</p></div>
     </div>
   </section>
   <section>
@@ -164,10 +164,10 @@ function getReport(){
   const plannedMonths=Array.from({length:12},(_,i)=>planned.filter(e=>Number(e.date.slice(5,7))===i+1).length);
   const months=doneMonths.map((n,i)=>n+plannedMonths[i]);
   const actorCounts={};
-  done.forEach(e=>[...new Set(e.who)].forEach(name=>{if(name)actorCounts[name]=(actorCounts[name]||0)+1;}));
+  all.forEach(e=>[...new Set(e.who)].forEach(name=>{if(name)actorCounts[name]=(actorCounts[name]||0)+1;}));
   const topActors=Object.entries(actorCounts).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,1);
   const byVenue={};
-  done.forEach(e=>{if(e.venue&&e.venue!=="会場未登録")byVenue[e.venue]=(byVenue[e.venue]||0)+1;});
+  all.forEach(e=>{if(e.venue&&e.venue!=="会場未登録")byVenue[e.venue]=(byVenue[e.venue]||0)+1;});
   const venues=Object.entries(byVenue).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,3);
   const sorted=sortedAsc(done);
   const max=Math.max(0,...months);

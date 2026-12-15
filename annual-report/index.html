@@ -348,18 +348,15 @@ function downloadPng(){
     label("出演者情報はまだ登録されていません。",1058,477,13,muted,"500");
   }
   line(1057,614,1500,614,"#dedbd2",1);
-  label("COMING UP",1057,643,14,orange,"800");
-  label("これからのイベント",1057,670,19,ink,"800");
-  const upcoming=sortedAsc(r.planned).slice(0,3);
-  if(upcoming.length){
-    upcoming.forEach((event,i)=>{
-      const y=704+i*30;
-      const date=fmtDate(event.date).replace(/\\./g,".");
-      fitted(date+"  "+event.title,1058,y,435,13,ink,"600");
-    });
+  label("MOST ATTENDED PERFORMER",1057,651,14,teal,"800");
+  label("今年、最も多く参加した出演者",1057,682,18,ink,"800");
+  if(r.topActors.length){
+    fitted(r.topActors[0][0],1058,737,430,32,ink,"800");
+    label(r.topActors[0][1]+"件のイベントに出演",1058,766,14,muted,"600");
   }else{
-    label("今後の予定は登録されていません。",1058,705,13,muted,"500");
+    label("出演者情報はまだ登録されていません。",1058,729,13,muted,"500");
   }
+  label("開催済み＋参加が決まっている予定を集計",1058,746,12,muted,"500");
 
   // 下部の3つのハイライト
   const highlights=[

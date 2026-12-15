@@ -1046,7 +1046,7 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
       [...new Set(event.who||[])].forEach(name=>{if(name)artistMap.set(name,(artistMap.get(name)||0)+1);});
       if(event.venue)venueMap.set(event.venue,(venueMap.get(event.venue)||0)+1);
     });
-    const artists=[...artistMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).slice(0,4);
+    const artists=[...artistMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).slice(0,1);
     const venues=[...venueMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));
     const overseas=rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='海外');
     const overseasDone=done.filter(e=>{const loc=getEventLocation(e);return loc&&loc.group==='海外';}).length;
@@ -1119,25 +1119,20 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
     draw('月ごとの棒グラフは合計件数。色で開催済みと今後の予定を区別しています。',92,740,860,12,muted,'500');
 
     rounded(1030,372,504,385,18,'rgba(255,255,255,.075)');
-    draw('YOUR FAVORITES',1058,413,400,16,teal,'800');
-    draw('よく出演している推し',1058,444,420,22,white,'800');
+    draw('MOST ATTENDED PERFORMER',1058,413,440,16,teal,'800');
+    draw('今年、最も多く参加した出演者',1058,454,420,21,white,'800');
     if(artists.length){
-      artists.forEach(([name,count],i)=>{
-        const y=485+i*34;
-        draw(name,1059,y,330,15,white,'700');
-        ctx.textAlign='right';font('800',14);ctx.fillStyle=teal;ctx.fillText(count+'件',1498,y);ctx.textAlign='left';
-        rule(1058,y+10,1500,y+10);
-      });
-    }else draw('出演者情報が登録されていません。',1059,485,420,14,muted,'500');
-    rule(1058,624,1500,624);
-    draw('COMING UP  /  これからの予定',1058,655,430,16,orange,'800');
-    if(upcoming.length){
-      upcoming.slice(0,3).forEach((event,i)=>{
-        const y=690+i*24;
-        draw(event.date.replace(/-/g,'.')+'  '+event.title,1059,y,435,13,white,'600');
-      });
-      if(upcoming.length>3)draw('ほか '+(upcoming.length-3)+'件の予定',1059,749,420,12,muted,'500');
-    }else draw('この年の今後の予定はありません。',1059,690,420,13,muted,'500');
+      draw(artists[0][0],1058,535,430,38,white,'800');
+      rounded(1058,570,442,2,2,teal);
+      draw(artists[0][1]+'件のイベントに出演',1058,610,420,17,muted,'600');
+      draw('開催済み＋参加が決まっている予定を集計',1058,648,420,13,muted,'500');
+    }else{
+      draw('出演者情報が登録されていません。',1058,500,420,14,muted,'500');
+      draw('開催済み・今後の予定を含む年間記録',1058,535,420,13,muted,'500');
+    }
+    rule(1058,694,1500,694);
+    draw('これからの予定：'+upcoming.length+'件',1058,730,420,18,orange,'700');
+    draw('具体的な予定イベント名は掲載していません。',1058,753,420,12,muted,'500');
 
     const visitedPrefs=new Set(rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='国内').map(x=>x.code)).size;
     const visitedCountries=new Set(overseas.map(x=>x.id)).size;

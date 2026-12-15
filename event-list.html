@@ -258,8 +258,9 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
       <div><h2>イベント参加レポート</h2><p class="lead" style="margin:3px 0 0">1年間の思い出と、これまでの参加傾向を可視化。</p></div>
       <div class="insights-actions">
         <select class="report-select" id="reportYear" aria-label="集計する年"></select>
+        <a class="btn soft" href="annual-report/">1枚の年間レポートを作成</a>
         <button type="button" class="btn soft" id="copyReport">レポートをコピー</button>
-        <button type="button" class="btn soft" id="saveShareCard">X用画像を保存</button>
+        <button type="button" class="btn soft" id="saveShareCard">X用画像を保存（開催済み＋予定）</button>
         <button type="button" class="btn soft" id="shareToX">X投稿文を作成</button>
         <button type="button" class="btn soft" id="calendarExport">予定をカレンダー出力</button>
         <button type="button" class="btn soft" id="csvExport">CSV出力</button>
@@ -1031,36 +1032,129 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
     downloadBlob(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}),'event-archive-'+state.currentId+'.ics');
   };
   const buildShareCard = async () => {
-    const year=$('#reportYear').value,rows=state.events.filter(e=>e.date.startsWith(year));
-    const months=Array.from({length:12},(_,i)=>rows.filter(e=>Number(e.date.slice(5,7))===i+1).length);
-    const max=Math.max(1,...months),artists=countBy(rows,e=>e.who).slice(0,3);
-    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=675;
-    const ctx=canvas.getContext('2d');
-    const bg=ctx.createLinearGradient(0,0,1200,675);bg.addColorStop(0,'#10172d');bg.addColorStop(1,'#25204c');
-    ctx.fillStyle=bg;ctx.fillRect(0,0,1200,675);
-    ctx.fillStyle='rgba(255,255,255,.055)';ctx.beginPath();ctx.arc(1080,80,260,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#a99bff';ctx.font='bold 25px sans-serif';ctx.fillText('EVENT ARCHIVE  /  YEAR IN REVIEW',70,78);
-    ctx.fillStyle='#ffffff';ctx.font='bold 62px sans-serif';ctx.fillText(year+'年の参戦記録',70,160);
-    ctx.fillStyle='#b9c5df';ctx.font='24px sans-serif';ctx.fillText('@'+state.currentId,74,205);
-    const stats=[['参加イベント',rows.length+'件'],['参戦済み',rows.filter(e=>!isFuture(e)).length+'件'],['最多参加月',months.every(x=>!x)?'—':(months.indexOf(Math.max(...months))+1)+'月']];
-    stats.forEach((item,i)=>{
-      const x=70+i*355;ctx.fillStyle='rgba(255,255,255,.085)';ctx.fillRect(x,250,315,115);
-      ctx.fillStyle='#b9c5df';ctx.font='22px sans-serif';ctx.fillText(item[0],x+22,290);
-      ctx.fillStyle='#ffffff';ctx.font='bold 42px sans-serif';ctx.fillText(item[1],x+22,343);
+    const year=$('#reportYear').value;
+    const rows=state.events.filter(e=>e.date.startsWith(year));
+    const done=rows.filter(e=>!isFuture(e));
+    const upcoming=rows.filter(isFuture).sort((a,b)=>a.date.localeCompare(b.date));
+    const doneMonths=Array.from({length:12},(_,i)=>done.filter(e=>Number(e.date.slice(5,7))===i+1).length);
+    const upcomingMonths=Array.from({length:12},(_,i)=>upcoming.filter(e=>Number(e.date.slice(5,7))===i+1).length);
+    const months=doneMonths.map((n,i)=>n+upcomingMonths[i]);
+    const peak=Math.max(0,...months);
+    const peakMonth=peak?months.indexOf(peak)+1:0;
+    const artistMap=new Map(),venueMap=new Map();
+    rows.forEach(event=>{
+      [...new Set(event.who||[])].forEach(name=>{if(name)artistMap.set(name,(artistMap.get(name)||0)+1);});
+      if(event.venue)venueMap.set(event.venue,(venueMap.get(event.venue)||0)+1);
     });
-    ctx.fillStyle='#ffffff';ctx.font='bold 24px sans-serif';ctx.fillText('月別イベント数',70,425);
-    const chartX=80,chartY=570,barW=48,gap=38;
-    months.forEach((count,i)=>{
-      const h=Math.round(count/max*105);
-      ctx.fillStyle='#9c8cff';ctx.fillRect(chartX+i*(barW+gap),chartY-h,barW,h);
-      ctx.fillStyle='#cbd5e1';ctx.font='17px sans-serif';ctx.textAlign='center';ctx.fillText(String(i+1),chartX+i*(barW+gap)+barW/2,600);
-      if(count){ctx.fillStyle='#fff';ctx.font='16px sans-serif';ctx.fillText(String(count),chartX+i*(barW+gap)+barW/2,chartY-h-9);}
+    const artists=[...artistMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja')).slice(0,4);
+    const venues=[...venueMap.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],'ja'));
+    const overseas=rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='海外');
+    const overseasDone=done.filter(e=>{const loc=getEventLocation(e);return loc&&loc.group==='海外';}).length;
+    const overseasUpcoming=upcoming.filter(e=>{const loc=getEventLocation(e);return loc&&loc.group==='海外';}).length;
+
+    const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=900;
+    const ctx=canvas.getContext('2d');if(!ctx)return null;
+    const ink='#20263a',muted='#aebbd4',white='#ffffff',teal='#83d3d0',orange='#ffb27f';
+    const fontStack="'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";
+    const font=(weight,size)=>{ctx.font=weight+' '+size+'px '+fontStack;};
+    const rounded=(x,y,w,h,r,color)=>{
+      ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();
+    };
+    const fit=(value,maxWidth,size,weight='700')=>{
+      let n=size;const text=String(value??'');
+      while(n>12){font(weight,n);if(ctx.measureText(text).width<=maxWidth)break;n--;}
+      return n;
+    };
+    const draw=(value,x,y,maxWidth,size=18,color=white,weight='600')=>{
+      font(weight,fit(value,maxWidth,size,weight));ctx.fillStyle=color;ctx.textAlign='left';ctx.fillText(String(value??''),x,y);
+    };
+    const rule=(x1,y1,x2,y2)=>{ctx.strokeStyle='rgba(255,255,255,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
+
+    const bg=ctx.createLinearGradient(0,0,1600,900);
+    bg.addColorStop(0,'#111a34');bg.addColorStop(1,'#2b244c');
+    ctx.fillStyle=bg;ctx.fillRect(0,0,1600,900);
+    ctx.fillStyle='rgba(139,129,255,.10)';ctx.beginPath();ctx.arc(1510,30,300,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(81,196,192,.07)';ctx.beginPath();ctx.arc(30,900,260,0,Math.PI*2);ctx.fill();
+
+    draw('EVENT ARCHIVE  /  YEAR IN REVIEW',68,62,700,18,teal,'800');
+    ctx.textAlign='right';font('600',14);ctx.fillStyle=muted;ctx.fillText('@'+state.currentId,1530,62);ctx.textAlign='left';
+    draw(year+'年の参戦記録',66,158,1000,66,white,'800');
+    draw('開催済みの思い出も、これからの楽しみも。',72,202,1100,22,muted,'500');
+
+    const statCards=[
+      ['年間イベント合計',rows.length+'件','開催済み＋今後の予定',teal],
+      ['開催済み',done.length+'件','参戦したイベント',teal],
+      ['これからの予定',upcoming.length+'件','これから開催されるイベント',orange],
+      ['活動した月',months.filter(n=>n>0).length+'か月','予定を含む',teal]
+    ];
+    statCards.forEach((item,i)=>{
+      const x=66+i*374;
+      rounded(x,230,354,118,14,'rgba(255,255,255,.085)');
+      rounded(x,230,6,118,4,item[3]);
+      draw(item[0],x+22,266,300,16,muted,'700');
+      draw(item[1],x+22,314,300,40,white,'800');
+      draw(item[2],x+22,336,300,12,muted,'500');
     });
-    ctx.textAlign='left';ctx.fillStyle='#cbd5e1';ctx.font='19px sans-serif';
-    const visitedPrefCount=new Set(rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='国内').map(x=>x.code)).size;
-    const visitedCountryCount=new Set(rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='海外').map(x=>x.id)).size;
-    ctx.fillText('参戦エリア：国内 '+visitedPrefCount+' 都道府県 ／ 海外 '+visitedCountryCount+' か国・地域',70,642);
-    ctx.fillStyle='rgba(255,255,255,.45)';ctx.font='14px sans-serif';ctx.fillText('非公式ツール Event Archive',930,642);
+
+    rounded(66,372,946,385,18,'rgba(255,255,255,.075)');
+    draw('MONTHLY ACTIVITY',92,413,400,16,teal,'800');
+    draw('月別イベント数',92,444,440,22,white,'800');
+    ctx.fillStyle=teal;ctx.beginPath();ctx.arc(735,408,7,0,Math.PI*2);ctx.fill();
+    draw('開催済み',750,414,100,13,muted,'600');
+    ctx.fillStyle=orange;ctx.beginPath();ctx.arc(872,408,7,0,Math.PI*2);ctx.fill();
+    draw('今後の予定',887,414,115,13,muted,'600');
+
+    const baseY=699,chartHeight=205,maxMonth=Math.max(1,...months),chartX=100,step=73,barWidth=38;
+    for(let i=0;i<12;i++){
+      const total=months[i],past=doneMonths[i],future=upcomingMonths[i],x=chartX+i*step;
+      const totalH=total?Math.max(5,total/maxMonth*chartHeight):0;
+      const doneH=total?totalH*past/total:0;
+      const futureH=Math.max(0,totalH-doneH);
+      if(futureH>0)rounded(x,baseY-totalH,barWidth,futureH,6,orange);
+      if(doneH>0)rounded(x,baseY-doneH,barWidth,doneH,6,teal);
+      if(total){ctx.textAlign='center';font('800',14);ctx.fillStyle=white;ctx.fillText(String(total),x+barWidth/2,baseY-totalH-10);}
+      ctx.textAlign='center';font('600',13);ctx.fillStyle=muted;ctx.fillText((i+1)+'月',x+barWidth/2,baseY+27);
+    }
+    ctx.textAlign='left';
+    draw('月ごとの棒グラフは合計件数。色で開催済みと今後の予定を区別しています。',92,740,860,12,muted,'500');
+
+    rounded(1030,372,504,385,18,'rgba(255,255,255,.075)');
+    draw('YOUR FAVORITES',1058,413,400,16,teal,'800');
+    draw('よく出演している推し',1058,444,420,22,white,'800');
+    if(artists.length){
+      artists.forEach(([name,count],i)=>{
+        const y=485+i*34;
+        draw(name,1059,y,330,15,white,'700');
+        ctx.textAlign='right';font('800',14);ctx.fillStyle=teal;ctx.fillText(count+'件',1498,y);ctx.textAlign='left';
+        rule(1058,y+10,1500,y+10);
+      });
+    }else draw('出演者情報が登録されていません。',1059,485,420,14,muted,'500');
+    rule(1058,624,1500,624);
+    draw('COMING UP  /  これからの予定',1058,655,430,16,orange,'800');
+    if(upcoming.length){
+      upcoming.slice(0,3).forEach((event,i)=>{
+        const y=690+i*24;
+        draw(event.date.replace(/-/g,'.')+'  '+event.title,1059,y,435,13,white,'600');
+      });
+      if(upcoming.length>3)draw('ほか '+(upcoming.length-3)+'件の予定',1059,749,420,12,muted,'500');
+    }else draw('この年の今後の予定はありません。',1059,690,420,13,muted,'500');
+
+    const visitedPrefs=new Set(rows.map(e=>getEventLocation(e)).filter(x=>x&&x.group==='国内').map(x=>x.code)).size;
+    const visitedCountries=new Set(overseas.map(x=>x.id)).size;
+    const bottom=[
+      ['MOST ACTIVE MONTH',peakMonth?peakMonth+'月 · '+peak+'件':'—',peakMonth?'開催済み '+doneMonths[peakMonth-1]+' ／ 予定 '+upcomingMonths[peakMonth-1]:'記録なし'],
+      ['TOP VENUE',venues[0]?venues[0][0]:'—',venues[0]?venues[0][1]+'件':'会場情報なし'],
+      ['TRAVEL MEMORIES','国内 '+visitedPrefs+' ／ 海外 '+visitedCountries,'海外イベント：開催済み '+overseasDone+'・予定 '+overseasUpcoming]
+    ];
+    bottom.forEach((item,i)=>{
+      const x=66+i*496;
+      rounded(x,780,476,78,13,'rgba(255,255,255,.09)');
+      draw(item[0],x+18,804,430,11,teal,'800');
+      draw(item[1],x+18,835,220,18,white,'800');
+      draw(item[2],x+245,835,210,12,muted,'600');
+    });
+    ctx.textAlign='right';font('500',11);ctx.fillStyle='rgba(255,255,255,.48)';
+    ctx.fillText('Event Archive  ·  Public Eventernote Records',1530,884);ctx.textAlign='left';
     return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   };
   const saveShareCard = async () => {
@@ -1069,7 +1163,11 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
   };
   const shareToX = () => {
     const year=$('#reportYear').value,rows=state.events.filter(e=>e.date.startsWith(year));
-    const text='【'+year+'年の参戦記録】\n参加イベント：'+rows.length+'件\n'+reportText(year,rows).split('\n').slice(2,4).join('\n')+'\n\n#EventArchive #イベンターノート';
+    const done=rows.filter(e=>!isFuture(e)).length;
+    const upcoming=rows.length-done;
+    const monthCounts=Array.from({length:12},(_,i)=>rows.filter(e=>Number(e.date.slice(5,7))===i+1).length);
+    const peak=Math.max(0,...monthCounts),peakMonth=peak?monthCounts.indexOf(peak)+1:0;
+    const text='【'+year+'年の参戦記録】\n年間イベント：'+rows.length+'件（開催済み '+done+'件／これからの予定 '+upcoming+'件）\n最多イベント月：'+(peakMonth?peakMonth+'月（'+peak+'件）':'なし')+'\n\n#EventArchive #イベンターノート';
     const url=location.origin+location.pathname+'?id='+encodeURIComponent(state.currentId)+'&year='+encodeURIComponent(state.currentYear||year);
     window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(url),'_blank','noopener,noreferrer');
   };

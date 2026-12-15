@@ -5,6 +5,8 @@ SNS（X、Instagram、noteなど）のプロフィールリンク（Link-in-bio�
 
 公開URL: [https://ayu11039.github.io/ayu-oshi-note/](https://ayu11039.github.io/ayu-oshi-note/)
 
+年間レポート（X投稿用の1枚画像）：[https://ayu11039.github.io/ayu-oshi-note/annual-report/](https://ayu11039.github.io/ayu-oshi-note/annual-report/)
+
 ---
 
 ## 🛠 今回の最大限の修正・強化内容 (2026-10-15)

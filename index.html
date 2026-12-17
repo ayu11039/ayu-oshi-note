@@ -202,6 +202,14 @@ a.now-title:hover{color:var(--cyan)}
 .tile-record button:hover{border-color:var(--c,var(--violet));background:rgba(255,255,255,.08)}
 .oshi-note{margin-top:14px;color:var(--dim);font-size:.84rem}
 
+/* このノートについて */
+.about-card{display:grid;grid-template-columns:110px 1fr;gap:28px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:36px;background:linear-gradient(135deg,rgba(84,209,245,.10),rgba(167,139,250,.08) 55%,rgba(247,143,184,.10)),var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.about-face{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));color:#10182e;box-shadow:0 18px 44px rgba(124,119,246,.4)}
+.about-face svg{width:72px;height:72px;fill:currentColor}
+.about-text{color:#cfdbf0;margin-top:12px;line-height:2;max-width:44em}
+.about-sign{margin-top:14px;color:var(--muted);font-weight:900}
+@media(max-width:640px){.about-card{grid-template-columns:1fr;padding:26px;gap:18px}.about-face{width:76px;height:76px}.about-face svg{width:50px;height:50px}}
+
 /* 節目 */
 .miles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(238px,1fr);gap:14px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none;scroll-snap-type:x proximity}
 .miles::-webkit-scrollbar{display:none}
@@ -393,7 +401,7 @@ footer a:hover{color:#fff}
         <p class="eyebrow">Oshi-Katsu Note</p>
         <h1 id="siteTitle">Ayu<span class="face" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></h1>
         <p class="handle">@ayu_11039</p>
-        <p class="lead-copy"><b class="c-ito">伊藤美来さん</b>を中心に、<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b>の現場へ。好きな人のいる場所へ通った日を、半券のように残しているノートです。</p>
+        <p class="lead-copy"><b class="c-ito">伊藤美来さん</b>を中心に、<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b>の現場へ。好きな人のいる場所へ通った日を、半券のように残している、私のノートです。</p>
         <p class="sub-copy" id="subCopy">通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。</p>
         <div class="hero-cta">
           <a class="btn primary" href="#events">参戦記録を見る</a>
@@ -503,6 +511,21 @@ footer a:hover{color:#fff}
       <div class="more-area" id="moreArea" hidden>
         <button type="button" class="more-btn" id="moreBtn">もっと見る</button>
         <p class="more-note" id="moreNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- このノートについて -->
+  <section class="block" id="about-note" aria-labelledby="aboutNoteTitle">
+    <div class="wrap">
+      <div class="about-card reveal">
+        <div class="about-face" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
+        <div>
+          <p class="sec-eyebrow">About This Note</p>
+          <h2 id="aboutNoteTitle">このノート<span class="u">について</span></h2>
+          <p class="about-text" id="aboutText">Ayuの推し活の記録です。</p>
+          <p class="about-sign">— Ayu（@ayu_11039）</p>
+        </div>
       </div>
     </div>
   </section>
@@ -716,6 +739,12 @@ footer a:hover{color:#fff}
       const past = mine.filter(e => e.date < todayStr).length;
       const future = mine.filter(e => e.date >= todayStr).length;
       const first = mine.length ? mine[mine.length - 1] : null;
+      const venueCount = {};
+      mine.filter(e => e.date < todayStr).forEach(e => {
+        const v = cleanVenue(e.venue);
+        if (v && !/某所|各所/.test(v)) venueCount[v] = (venueCount[v] || 0) + 1;
+      });
+      const topVenue = Object.entries(venueCount).sort((a, b) => b[1] - a[1])[0];
       return h('article', { class: 'tile reveal', style: '--c:' + o.color },
         h('span', { class: 'glyph', 'aria-hidden': 'true', text: o.glyph }),
         h('h3', { text: o.name }),
@@ -726,7 +755,8 @@ footer a:hover{color:#fff}
             : h('span', { text: '記録を読み込み中…' }),
           future ? h('span', {}, '予定 ', h('b', { text: future + '件' })) : null
         ),
-        first ? h('p', { class: 'first', text: '最初の記録：' + fmtDate(first) }) : null,
+        first ? h('p', { class: 'first', text: '最初に会えた日：' + fmtDate(first) + (cleanVenue(first.venue) ? '（' + cleanVenue(first.venue) + '）' : '') }) : null,
+        topVenue && topVenue[1] > 1 ? h('p', { class: 'first', text: 'よく会えた会場：' + topVenue[0] + '（' + topVenue[1] + '回）' }) : null,
         h('p', { class: 'memo', text: o.memo }),
         h('div', { class: 'tile-links' }, o.links.map(l => h('a', {
           href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0]
@@ -765,11 +795,11 @@ footer a:hover{color:#fff}
     const next = upcoming[0];
     if (next) {
       const days = daysUntil(next);
-      $('#passNext').replaceChildren(
+      $('#passNext').replaceChildren(...[
         h('small', { text: 'NEXT — ' + fmtShort(next) + (days === 0 ? '（今日）' : '（あと' + days + '日）') }),
         h('span', { class: 't', text: next.title }),
         cleanVenue(next.venue) ? h('span', { class: 'm', text: cleanVenue(next.venue) }) : null
-      );
+      ].filter(Boolean));
     } else {
       $('#passNext').replaceChildren(h('small', { text: 'NEXT' }), h('span', { class: 't', text: '次の発表を楽しみに' }));
     }
@@ -930,7 +960,7 @@ footer a:hover{color:#fff}
     const tagsBox = h('div', { class: 'tags' });
     const renderTags = expanded => {
       const shown = expanded ? ordered : ordered.slice(0, 6);
-      tagsBox.replaceChildren(...shown.map(tagButton),
+      tagsBox.replaceChildren(...[...shown.map(tagButton),
         ordered.length > 6
           ? h('button', {
               type: 'button', class: 'tag more',
@@ -938,7 +968,7 @@ footer a:hover{color:#fff}
               'aria-expanded': String(expanded),
               onclick: () => renderTags(!expanded)
             })
-          : null);
+          : null].filter(Boolean));
     };
     if (ordered.length) renderTags(false);
 
@@ -1054,6 +1084,12 @@ footer a:hover{color:#fff}
       const lastYear = events[0].date.slice(0, 4);
       $('#passSince').textContent = firstYear + ' — ' + lastYear;
       $('#subCopy').textContent = firstYear + '年から通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。';
+      const firstEv = events[events.length - 1];
+      const venueSet = new Set(events.filter(e => e.date < todayStr).map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
+      $('#aboutText').textContent =
+        'はじまりは' + fmtDate(firstEv) + '、' + (cleanVenue(firstEv.venue) || '最初の現場') + 'でした。' +
+        'それから伊藤美来さんを中心に、豊田萌絵さん・Pyxisの現場へ通い続けて、参戦済みは' + past + '件、通った会場は' + venueSet.size + 'か所になりました。' +
+        'このページは、その半券を年ごとに束ねた私の記録です。新しい現場に行くたび、イベンターノートから自動で増えていきます。';
     }
     $('#dataInfo').textContent = '最終更新：' + (updatedAt || '—') + ' ／ イベンターノートと毎日同期（全' + events.length + '件）';
     renderOshi(); renderNow(); renderStory(); syncControls(); renderList();

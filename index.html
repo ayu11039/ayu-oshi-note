@@ -21,7 +21,7 @@
 <meta name="twitter:site" content="@ayu_11039">
 <meta name="twitter:creator" content="@ayu_11039">
 <meta name="twitter:title" content="Ayu (@ayu_11039)｜推し活ノート">
-<meta name="twitter:description" content="好きな人のいる場所へ通った記録。参戦済みのイベントも、これからの予定もまとめています。">
+<meta name="twitter:description" content="好きな人のいる場所へ通った記録。伊藤美来さん・豊田萌絵さん・Pyxisの現場を年ごとに残しています。">
 <meta name="twitter:image" content="https://ayu11039.github.io/ayu-oshi-note/og.png">
 <meta name="theme-color" content="#050714">
 <meta name="color-scheme" content="dark">
@@ -174,6 +174,7 @@ a.now-title:hover{color:var(--cyan)}
 .trail-item::after{content:"";position:absolute;top:3px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--cyan)}
 .trail-item.future::after{border-color:var(--amber)}
 .trail-item .d{font-weight:900;color:var(--cyan);font-size:.86rem;letter-spacing:.05em}
+.trail-item .lab{color:var(--pink);font-size:.74rem;font-weight:900;letter-spacing:.12em;margin-top:2px}
 .trail-item.future .d{color:var(--amber)}
 .trail-item .t{display:block;margin-top:2px;font-weight:700;line-height:1.55;font-size:.92rem;color:var(--ink)}
 .trail-item .v{color:var(--dim);font-size:.8rem;line-height:1.5}
@@ -393,7 +394,7 @@ footer a:hover{color:#fff}
         <h1 id="siteTitle">Ayu<span class="face" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></h1>
         <p class="handle">@ayu_11039</p>
         <p class="lead-copy"><b class="c-ito">伊藤美来さん</b>を中心に、<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b>の現場へ。好きな人のいる場所へ通った日を、半券のように残しているノートです。</p>
-        <p class="sub-copy">参戦したライブやイベントの記録と、これからの予定。イベンターノートと毎日同期しています。</p>
+        <p class="sub-copy" id="subCopy">通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。</p>
         <div class="hero-cta">
           <a class="btn primary" href="#events">参戦記録を見る</a>
           <a class="btn ghost" href="#oshi">推しのこと</a>
@@ -412,7 +413,7 @@ footer a:hover{color:#fff}
           </div>
           <div class="pass-stats">
             <div><b id="statPast">—</b><small>参戦済み</small></div>
-            <div><b id="statFuture">—</b><small>これからの予定</small></div>
+            <div><b id="statDays">—</b><small>現場に行った日</small></div>
             <div><b id="statVenues">—</b><small>通った会場</small></div>
           </div>
           <div class="pass-next" id="passNext">
@@ -425,22 +426,6 @@ footer a:hover{color:#fff}
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- いま -->
-  <section class="block" id="now" aria-labelledby="nowTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="sec-eyebrow">Now &amp; Next</p>
-        <h2 id="nowTitle">いまの<span class="u">現場</span></h2>
-        <p class="sec-lead">直近の参戦と、次に会いに行く日。</p>
-      </div>
-      <div class="now-grid">
-        <article class="now-card next reveal" id="nextCard" aria-live="polite"></article>
-        <article class="now-card recent reveal" id="recentCard"></article>
-      </div>
-      <p class="memo-today" id="memoToday" hidden></p>
     </div>
   </section>
 
@@ -463,14 +448,10 @@ footer a:hover{color:#fff}
       <div class="sec-head reveal">
         <p class="sec-eyebrow">The Trail</p>
         <h2 id="storyTitle">通ってきた<span class="u">軌跡</span></h2>
-        <p class="sec-lead" id="trailLead">直近の現場から、これからの予定まで。</p>
+        <p class="sec-lead" id="trailLead">記録のはじまりから、節目をたどる年表です。</p>
       </div>
-      <div class="trail" id="trail" aria-label="直近とこれからのイベントの流れ"></div>
-      <div class="sec-head reveal" style="margin-top:38px">
-        <p class="sec-eyebrow">Milestones</p>
-        <h2>記録の<span class="u">節目</span></h2>
-      </div>
-      <div class="miles" id="miles"></div>
+      <div class="trail" id="trail" aria-label="記録の節目の年表"></div>
+      <p class="memo-today" id="memoToday" hidden></p>
       <div class="insights">
         <div class="panel reveal">
           <h3>年ごとのイベント数</h3>
@@ -537,8 +518,8 @@ footer a:hover{color:#fff}
         <a class="link-card reveal" href="annual-report/">
           <p class="k">ANNUAL REPORT</p>
           <h3>年間レポート</h3>
-          <p>1年間の参戦を、Xに投稿できる1枚の画像にまとめられます。</p>
-          <p class="go">レポートを作る →</p>
+          <p>年ごとに参戦を振り返れるレポート。X投稿用の1枚画像も作れます。</p>
+          <p class="go">レポートを見る →</p>
         </a>
         <a class="link-card reveal" href="event-list.html">
           <p class="k">EVENT ARCHIVE</p>
@@ -781,46 +762,16 @@ footer a:hover{color:#fff}
   }
   function renderNow() {
     const upcoming = events.filter(e => e.date >= todayStr).slice().reverse();
-    const past = events.filter(e => e.date < todayStr);
-    const next = upcoming[0], recent = past[0];
-
-    const nextCard = $('#nextCard');
+    const next = upcoming[0];
     if (next) {
       const days = daysUntil(next);
-      const sameDay = upcoming.filter(e => e.date === next.date).length;
-      nextCard.replaceChildren(
-        h('p', { class: 'now-label', text: 'NEXT — 次の参戦' }),
-        h('p', { class: 'count' }, days === 0 ? '今日' : 'あと' + days, h('small', { text: days === 0 ? 'です' : '日' })),
-        eventLink(next, 'now-title'),
-        h('p', { class: 'now-meta', text: metaText(next) }),
-        h('p', { class: 'now-more', text: [
-          sameDay > 1 ? 'この日は' + sameDay + '件の予定があります' : '',
-          upcoming.length > sameDay ? 'その後も' + (upcoming.length - sameDay) + '件の予定が続いています' : ''
-        ].filter(Boolean).join('。') })
-      );
       $('#passNext').replaceChildren(
-        h('small', { text: 'NEXT — ' + (days === 0 ? '今日' : 'あと' + days + '日') }),
+        h('small', { text: 'NEXT — ' + fmtShort(next) + (days === 0 ? '（今日）' : '（あと' + days + '日）') }),
         h('span', { class: 't', text: next.title }),
-        h('span', { class: 'm', text: fmtShort(next) + (cleanVenue(next.venue) ? '　' + cleanVenue(next.venue) : '') })
+        cleanVenue(next.venue) ? h('span', { class: 'm', text: cleanVenue(next.venue) }) : null
       );
     } else {
-      nextCard.replaceChildren(
-        h('p', { class: 'now-label', text: 'NEXT — 次の参戦' }),
-        h('p', { class: 'count', text: '—' }),
-        h('p', { class: 'now-meta', text: 'いま登録されている予定はありません。次の発表を楽しみに。' })
-      );
       $('#passNext').replaceChildren(h('small', { text: 'NEXT' }), h('span', { class: 't', text: '次の発表を楽しみに' }));
-    }
-
-    const recentCard = $('#recentCard');
-    if (recent) {
-      const ago = -daysUntil(recent);
-      recentCard.replaceChildren(
-        h('p', { class: 'now-label', text: 'RECENT — 直近の参戦' }),
-        h('p', { class: 'count' }, ago === 1 ? '昨日' : ago + '', h('small', { text: ago === 1 ? 'の現場' : '日前の現場' })),
-        eventLink(recent, 'now-title'),
-        h('p', { class: 'now-meta', text: metaText(recent) })
-      );
     }
 
     /* ◯年前の今日 */
@@ -835,22 +786,6 @@ footer a:hover{color:#fff}
       ].filter(Boolean)));
       memo.hidden = false;
     } else memo.hidden = true;
-
-    /* 軌跡: 直近2件 → これから全部（最大8件） */
-    const trailEvents = past.slice(0, 2).reverse().concat(upcoming).slice(0, 8);
-    $('#trail').replaceChildren(...trailEvents.map(e => h('div', { class: 'trail-item' + (e.date >= todayStr ? ' future' : '') },
-      h('p', { class: 'd', text: e.date.replace(/-/g, '.') + (e.date >= todayStr ? '　予定' : '') }),
-      eventLink(e, 't'),
-      cleanVenue(e.venue) ? h('p', { class: 'v', text: cleanVenue(e.venue) }) : null
-    )));
-    const overseas = past.filter(e => /Taipei|台北|香港|Hong Kong/i.test(e.title + e.venue));
-    if (overseas.length) {
-      $('#trailLead').replaceChildren(
-        '海を越えた現場もありました。',
-        h('b', { text: overseas.slice().reverse().map(e => /香港/.test(e.title + e.venue) ? '香港' : 'Taipei').filter((v, i, a) => a.indexOf(v) === i).join('・') }),
-        'から、次の予定へ続いていきます。'
-      );
-    }
   }
 
   /* ---------- 節目・グラフ・会場 ---------- */
@@ -861,17 +796,20 @@ footer a:hover{color:#fff}
     const add = (label, e) => { if (e && !picks.some(p => p.e === e)) picks.push({ label, e }); };
     add('記録のはじまり', pastChrono[0]);
     [10, 25, 50, 75, 100].forEach(n => { if (pastChrono[n - 1]) add(n + '回目の参戦', pastChrono[n - 1]); });
-    pastChrono.filter(e => /Taipei|台北/i.test(e.title + e.venue)).forEach(e => add('海外公演 Taipei', e));
-    pastChrono.filter(e => /香港/.test(e.title + e.venue)).forEach(e => add('海外公演 香港', e));
-    add('直近の参戦', pastChrono[pastChrono.length - 1]);
+    pastChrono.filter(e => /Taipei|台北/i.test(e.title + e.venue)).forEach(e => add('海外の現場 Taipei', e));
+    pastChrono.filter(e => /香港/.test(e.title + e.venue)).forEach(e => add('海外の現場 香港', e));
     picks.sort((a, b) => a.e.date.localeCompare(b.e.date));
-    $('#miles').replaceChildren(...picks.map(p => h('article', { class: 'mile' },
-      h('p', { class: 'lab', text: p.label }),
-      h('p', { class: 'd', text: p.e.date.replace(/-/g, '.') }),
-      eventLink(p.e, 't'),
-      cleanVenue(p.e.venue) ? h('p', { class: 'v', text: cleanVenue(p.e.venue) }) : null
+    /* 年表: 節目だけを時系列に（時期に左右されない構成） */
+    $('#trail').replaceChildren(...picks.map(pick => h('div', { class: 'trail-item' },
+      h('p', { class: 'd', text: pick.e.date.replace(/-/g, '.') }),
+      h('p', { class: 'lab', text: pick.label }),
+      eventLink(pick.e, 't'),
+      cleanVenue(pick.e.venue) ? h('p', { class: 'v', text: cleanVenue(pick.e.venue) }) : null
     )));
-
+    if (pastChrono.length) {
+      const y1 = pastChrono[0].date.slice(0, 4);
+      $('#trailLead').textContent = y1 + '年のはじまりから、節目をたどる年表です。海外の現場も、記録のひとつとして残しています。';
+    }
     const byYear = {};
     events.forEach(e => { const y = e.date.slice(0, 4); byYear[y] = (byYear[y] || 0) + 1; });
     const years = Object.keys(byYear).sort();
@@ -1106,15 +1044,16 @@ footer a:hover{color:#fff}
   }
   function renderAll() {
     const past = events.filter(e => e.date < todayStr).length;
-    const future = events.filter(e => e.date >= todayStr).length;
+    const days = new Set(events.filter(e => e.date < todayStr).map(e => e.date)).size;
     const venues = new Set(events.filter(e => e.date < todayStr).map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
     countUp($('#statPast'), past);
-    countUp($('#statFuture'), future);
+    countUp($('#statDays'), days);
     countUp($('#statVenues'), venues.size);
     if (events.length) {
       const firstYear = events[events.length - 1].date.slice(0, 4);
       const lastYear = events[0].date.slice(0, 4);
       $('#passSince').textContent = firstYear + ' — ' + lastYear;
+      $('#subCopy').textContent = firstYear + '年から通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。';
     }
     $('#dataInfo').textContent = '最終更新：' + (updatedAt || '—') + ' ／ イベンターノートと毎日同期（全' + events.length + '件）';
     renderOshi(); renderNow(); renderStory(); syncControls(); renderList();

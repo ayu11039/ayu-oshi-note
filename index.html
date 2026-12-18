@@ -121,6 +121,20 @@ h1 .face{display:inline-grid;place-items:center;width:.56em;height:.56em;margin-
 .accounts a:hover{color:#fff;border-color:var(--line2);transform:translateY(-1px)}
 .accounts svg{width:16px;height:16px;fill:currentColor;flex:none}
 .fc-note{margin-top:14px;color:var(--muted);font-size:.86rem;font-weight:700;letter-spacing:.03em}
+
+.profile-card{border:1px solid var(--line);border-radius:26px;padding:30px 30px 26px;background:linear-gradient(165deg,rgba(255,255,255,.055),transparent 55%),rgba(13,19,42,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 24px 60px rgba(0,0,0,.42)}
+.profile-head{display:flex;align-items:center;gap:18px}
+.avatar{display:grid;place-items:center;width:84px;height:84px;flex:none;border-radius:50%;background:var(--grad);color:#10142e;box-shadow:0 12px 36px rgba(167,139,250,.45)}
+.avatar svg{width:72%;height:72%;fill:currentColor}
+.profile-name{font-family:var(--serif);font-weight:800;font-size:clamp(2.2rem,6vw,3.2rem);line-height:1.15;letter-spacing:.02em;margin:0}
+.profile-handle{font-size:1.08rem;font-weight:900;color:var(--cyan);margin-top:2px}
+.bio{margin-top:22px;display:grid;gap:7px;font-size:1.04rem;line-height:1.75;color:#e6eefc}
+.bio .who{font-weight:900}
+.bio b{font-weight:900}
+.bio .c-ito{color:var(--cyan)} .bio .c-toyota{color:var(--pink)} .bio .c-pyxis{color:var(--violet)}
+.bio .fc{color:var(--muted);font-weight:700;font-size:.95rem}
+.site-line{margin-top:16px;padding-top:16px;border-top:1px dashed var(--line2);color:#dbe6f7;line-height:1.85}
+@media(max-width:640px){.profile-card{padding:24px 20px 22px}.avatar{width:68px;height:68px}.profile-head{gap:14px}}
 .pass-wrap{perspective:1100px}
 .pass-wrap{position:relative}
 .pass-wrap::before{content:"";position:absolute;inset:6% -4%;background:radial-gradient(55% 55% at 50% 45%,rgba(124,119,246,.34),transparent 72%);filter:blur(28px);pointer-events:none}
@@ -360,18 +374,26 @@ footer a:hover{color:#fff}
   <!-- ヒーロー -->
   <section class="hero" id="about" aria-labelledby="siteTitle">
     <div class="wrap hero-grid">
-      <div>
-        <p class="eyebrow">Oshi-Katsu Note</p>
-        <h1 id="siteTitle">Ayu<span class="face" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></h1>
-        <p class="handle">@ayu_11039</p>
-        <p class="lead-copy">みっくみん☺︎ <b class="c-ito">伊藤美来さん</b>を中心に、<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b>の現場へ通うAyuです。ここは、参戦の記録を年ごとにまとめたノートです。</p>
-        <p class="sub-copy" id="subCopy">通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。</p>
+      <div class="profile-card">
+        <div class="profile-head">
+          <span class="avatar" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+          <div>
+            <h1 class="profile-name" id="siteTitle">Ayu☺︎</h1>
+            <p class="profile-handle">@ayu_11039</p>
+          </div>
+        </div>
+        <div class="bio">
+          <p class="who">みっくみん☺︎</p>
+          <p>推し▶ <b class="c-ito">伊藤美来さん</b>・<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b></p>
+          <p class="fc">【FC】allyours ／ HiBIKi StYle＋</p>
+        </div>
+        <p class="site-line">参戦の記録を年ごとにまとめたノートです。</p>
+        <p class="sub-copy" id="subCopy">記録はイベンターノートと毎日同期して、自動で増えていきます。</p>
         <div class="hero-cta">
           <a class="btn primary" href="#events">参戦記録を見る</a>
           <a class="btn ghost" href="#oshi">推しのこと</a>
         </div>
         <div class="accounts" id="acc" aria-label="Ayuのリンク"></div>
-        <p class="fc-note">【FC】allyours ／ HiBIKi StYle＋</p>
       </div>
       <div class="pass-wrap">
         <div class="pass" id="pass" aria-label="参戦記録のまとめ">

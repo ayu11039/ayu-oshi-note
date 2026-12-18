@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>年間レポート｜Ayu (@ayu_11039) 推し活ノート</title>
-<meta name="description" content="Ayuの推し活を年ごと・全期間で振り返るレポート。参戦数・月ごとの活動・推しごとの記録・よく通った会場をまとめています。">
+<title>年間レポート｜@ayu_11039</title>
+<meta name="description" content="参戦を年ごと・全期間で振り返るレポート。参戦数・月ごとの活動・推しごとの記録・よく通った会場をまとめています。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="年間レポート｜Ayu 推し活ノート">
+<meta property="og:title" content="年間レポート｜@ayu_11039">
 <meta property="og:description" content="1年間の参戦を振り返るレポート。">
 <meta property="og:url" content="https://ayu11039.github.io/ayu-oshi-note/annual-report/">
 <meta property="og:image" content="https://ayu11039.github.io/ayu-oshi-note/og.png">
@@ -438,7 +438,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
 
 <header class="nav">
   <div class="wrap nav-in">
-    <a class="brand" href="../" aria-label="推し活ノートのトップへ">
+    <a class="brand" href="../" aria-label="トップへ">
       <span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <span class="name" id="brandName">Ayu</span>
     </a>
@@ -454,7 +454,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   <div class="wrap">
     <p class="eyebrow">Annual Report</p>
     <h1><span id="titleYear">—</span>の<span class="u">振り返り</span></h1>
-    <p class="lead" id="leadText">Ayu（@ayu_11039）の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。</p>
+    <p class="lead" id="leadText">@ayu_11039 の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。</p>
 
     <div class="years"><label for="yearSelect">振り返る年</label><select class="year-select" id="yearSelect" aria-label="振り返る年を選ぶ"></select></div>
     <form class="id-form" id="idForm">
@@ -467,6 +467,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
       <button class="btn primary" id="saveImage" type="button">X投稿用画像を保存</button>
       <button class="btn" id="shareBtn" type="button">このページのリンクを共有</button>
       <span class="data-note" id="dataNote">データを読み込んでいます…</span>
+      <button class="btn" id="retryFetch" type="button" hidden>もう一度取得する</button>
     </div>
 
     <div id="report" aria-live="polite"></div>
@@ -476,7 +477,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
 <footer>
   <div class="wrap foot-in">
     <p id="footCopy">© Ayu (@ayu_11039) ・ 非公式ファンサイト</p>
-    <p><a href="../">推し活ノートへ戻る</a>　／　<a id="footEventernote" href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">イベンターノートの全記録 ↗</a></p>
+    <p><a href="../">トップへ戻る</a>　／　<a id="footEventernote" href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">イベンターノートの全記録 ↗</a></p>
   </div>
 </footer>
 
@@ -577,7 +578,7 @@ function render() {
   const label = scopeLabel(year);
   const isAll = year === 'all';
   $('#titleYear').textContent = label;
-  document.title = label + 'の振り返り｜' + (isAyu() ? 'Ayu (@ayu_11039) 推し活ノート' : '@' + currentId + ' の参戦記録');
+  document.title = label + 'の振り返り｜@' + currentId;
   const prev = isAll ? null : summarize(year - 1);
   const diff = prev ? s.past.length - prev.past.length : 0;
   const hasPrev = !!(prev && prev.rows.length > 0);
@@ -754,12 +755,12 @@ function saveImage() {
   // header (baselines spaced by font size, no overlap)
   c.textAlign = 'left'; c.textBaseline = 'alphabetic';
   c.fillStyle = '#38bdf8'; F(900, 27);
-  c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', PAD, 86);
+  c.fillText('A N N U A L   R E P O R T', PAD, 86);
   const title = label + 'の振り返り';
   c.fillStyle = '#f2f7ff'; fit(title, 900, 82, W);
   c.fillText(title, PAD, 178);
   c.fillStyle = '#b9c9e2'; F(700, 32);
-  c.fillText(isAyu() ? 'Ayu（@ayu_11039）の推し活ノート' : '@' + currentId + ' の参戦記録', PAD, 232);
+  c.fillText('@' + currentId, PAD, 232);
 
   // stat cards: label / big value / sub-line, each on its own line with clear gaps
   const top = isAyu()
@@ -863,9 +864,15 @@ async function requestHtml(url) {
       const res = await fetch(PROXY + url, { credentials: 'omit', cache: 'no-store' });
       if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
       return await res.text();
-    } catch (e) { lastError = e; if (attempt < 2) await sleep(700 * (attempt + 1)); }
+    } catch (e) {
+      lastError = e;
+      if (e && (e.status === 404 || e.status === 410)) throw e;
+      if (attempt < 2) await sleep(700 * (attempt + 1));
+    }
   }
-  throw new Error('公開ページの取得に失敗しました。' + (lastError ? lastError.message : ''));
+  const err = new Error('公開ページの取得に失敗しました。' + (lastError ? lastError.message : ''));
+  if (lastError && lastError.status) err.status = lastError.status;
+  throw err;
 }
 function parsePage(html, baseUrl) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -874,7 +881,8 @@ function parsePage(html, baseUrl) {
     const link = heading.querySelector('a[href]');
     if (!link) return;
     const title = safeText(link.textContent);
-    const absoluteUrl = new URL(link.getAttribute('href'), baseUrl).href;
+    let absoluteUrl;
+    try { absoluteUrl = new URL(link.getAttribute('href'), baseUrl).href; } catch (_) { return; }
     const eventId = eventIdFromUrl(absoluteUrl);
     if (!title || !eventId) return;
     let node = heading, blockNode = null, block = '';
@@ -897,15 +905,16 @@ function parsePage(html, baseUrl) {
     rows.push({
       date: dateMatch[1] + '-' + dateMatch[2] + '-' + dateMatch[3],
       title, venue: venueMatch ? venueMatch[1].trim() : '',
-      start: timeMatch ? timeMatch[2] : '', who,
-      url: EVENTERNOTE + '/events/' + eventId, key: eventId
+      open: timeMatch ? timeMatch[1] : '', start: timeMatch ? timeMatch[2] : '', end: timeMatch ? timeMatch[3] : '',
+      who, url: EVENTERNOTE + '/events/' + eventId, key: eventId
     });
   });
   return { doc, rows };
 }
 function getTotal(html) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  const text = safeText(doc.body ? doc.body.innerText : doc.documentElement.textContent);
+  if (doc.title) doc.title = '';
+  const text = safeText(doc.body ? doc.body.textContent : doc.documentElement.textContent);
   const m = text.match(/参加イベント一覧\s*[（(]\s*(\d+)/);
   return m ? Number(m[1]) : null;
 }
@@ -924,8 +933,24 @@ function getMonths(doc, id) {
   months.forEach(item => unique.set(item.year + '-' + item.month, item));
   return [...unique.values()].sort((a, b) => b.year - a.year || b.month - a.month);
 }
-async function readListing(startUrl, pool, onlyMonth, id) {
-  const queue = [startUrl], visited = new Set();
+function getYears(doc, id, months) {
+  const years = new Set(months.map(m => m.year));
+  const basePath = '/users/' + id + '/events';
+  doc.querySelectorAll('a[href]').forEach(a => {
+    try {
+      const url = new URL(a.getAttribute('href'), EVENTERNOTE);
+      if (!url.pathname.includes(basePath) || url.searchParams.has('page') || url.searchParams.has('month')) return;
+      const y = Number(url.searchParams.get('year'));
+      if (y >= 2000 && y <= 2100) years.add(y);
+    } catch (_) {}
+  });
+  return [...years].sort((a, b) => b - a);
+}
+/* 一覧を最後まで読んで pool へ合体する。戻り値は「読んだ行すべて（重複含む）」。
+   イベンターノート側の不具合で同じイベントが重複表示され別イベントが欠けることがあるため、
+   重複行の検出（duplicateKeys）も返す。 */
+async function readListing(startUrl, pool, onlyPrefix, id) {
+  const queue = [startUrl], visited = new Set(), seenRows = [];
   const pageNumber = u => Number(new URL(u).searchParams.get('page') || 1);
   while (queue.length && visited.size < 30) {
     const url = queue.shift(), num = pageNumber(url);
@@ -933,7 +958,11 @@ async function readListing(startUrl, pool, onlyMonth, id) {
     visited.add(num);
     const html = await requestHtml(url);
     const parsed = parsePage(html, url);
-    parsed.rows.forEach(r => { if ((!onlyMonth || r.date.startsWith(onlyMonth)) && !pool.has(r.key)) pool.set(r.key, r); });
+    parsed.rows.forEach(r => {
+      if (onlyPrefix && !r.date.startsWith(onlyPrefix)) return;
+      seenRows.push(r);
+      if (!pool.has(r.key)) pool.set(r.key, r);
+    });
     parsed.doc.querySelectorAll('a[href]').forEach(a => {
       const href = a.getAttribute('href') || '';
       if (!href.includes('/users/' + id + '/events') || !/[?&]page=\d+/.test(href)) return;
@@ -945,27 +974,53 @@ async function readListing(startUrl, pool, onlyMonth, id) {
       next.searchParams.set('page', String(Math.max(...visited) + 1));
       if (!visited.has(pageNumber(next.href))) queue.push(next.href);
     }
-    if (queue.length) await sleep(140);
+    if (queue.length) await sleep(160);
   }
+  return seenRows;
 }
-const CACHE_PREFIX = 'annualReportCache:v1:';
+const CACHE_PREFIX = 'annualReportCache:v2:';
 function readCache(id) {
   try {
     const item = JSON.parse(localStorage.getItem(CACHE_PREFIX + id) || 'null');
-    if (item && Array.isArray(item.rows) && Date.now() - item.savedAt < 6 * 3600 * 1000) return item;
+    // 完全な取得（表示総数と一致）だけをキャッシュとして使う
+    if (item && Array.isArray(item.rows) && item.complete === true
+        && Date.now() - item.savedAt < 6 * 3600 * 1000) return item;
   } catch (_) {}
   return null;
 }
-async function fetchOtherUser(id, onProgress) {
-  const cached = readCache(id);
-  if (cached) return { rows: cached.rows, total: cached.total, cached: true };
+function clearCache(id) {
+  try {
+    localStorage.removeItem(CACHE_PREFIX + id);
+    localStorage.removeItem('annualReportCache:v1:' + id);
+  } catch (_) {}
+}
+/* 候補イベントにそのユーザーが参加登録しているか、参加者ページで確認する */
+async function isParticipant(eventId, id) {
+  const html = await requestHtml(EVENTERNOTE + '/events/' + eventId + '/users');
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const target = '/users/' + id;
+  return [...doc.querySelectorAll('a[href]')].some(a => {
+    try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === target; } catch (_) { return false; }
+  });
+}
+/* 取りこぼしゼロを目指す取得（sync_events.py の方式を移植＋日別・出演者検索の回復）:
+   1. 表示総数Nと月カレンダーを読む
+   2. 月別ページを全部読んでイベント番号で合体
+   3. 足りない月は読み直し → 年別 → 全件ページ送り（新しい順・古い順）を合体
+   4. それでも足りない月は日別ページを1日ずつ読む（月一覧で欠ける記録が日別では出る）
+   5. 同日重複でまだ欠ける場合は、その日の出演者名で全体検索し、参加者確認できたものだけ加える
+   6. N件に一致したときだけ完全としてキャッシュする */
+async function fetchOtherUser(id, onProgress, forceFresh) {
+  if (forceFresh) clearCache(id);
+  const cached = forceFresh ? null : readCache(id);
+  if (cached) return { rows: cached.rows, total: cached.total, cached: true, complete: true };
   requestCount = 0;
   const base = EVENTERNOTE + '/users/' + encodeURIComponent(id) + '/events';
-  onProgress('@' + id + ' の公開プロフィールを確認中…');
+  onProgress('@' + id + ' の記録を取得中…');
   let html;
   try { html = await requestHtml(base); }
   catch (e) {
-    if (e && e.status === 404) {
+    if (e && (e.status === 404 || e.status === 410)) {
       const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
       err.notFound = true; throw err;
     }
@@ -978,27 +1033,133 @@ async function fetchOtherUser(id, onProgress) {
   }
   const parsed = parsePage(html, base);
   const months = getMonths(parsed.doc, id);
+  const years = getYears(parsed.doc, id, months);
   const pool = new Map();
-  parsed.rows.forEach(r => pool.set(r.key, r));
-  if (!months.length) {
-    if (total > parsed.rows.length) await readListing(base, pool, null, id);
-  } else {
+  const monthSeen = new Map();       // 'YYYY-MM' -> Set(eventId)
+  const duplicateDates = new Map();  // date -> Set(eventId) 重複表示されたイベント
+  const noteRows = rows => {
+    const seenHere = new Set();
+    rows.forEach(r => {
+      const mk = r.date.slice(0, 7);
+      if (!monthSeen.has(mk)) monthSeen.set(mk, new Set());
+      monthSeen.get(mk).add(r.key);
+      if (seenHere.has(r.key)) {
+        if (!duplicateDates.has(r.date)) duplicateDates.set(r.date, new Set());
+        duplicateDates.get(r.date).add(r.key);
+      }
+      seenHere.add(r.key);
+    });
+  };
+  const addFirst = rows => rows.forEach(r => { if (!pool.has(r.key)) pool.set(r.key, r); });
+  addFirst(parsed.rows); noteRows(parsed.rows);
+  const complete = () => pool.size >= total;
+  const progress = msg => onProgress('@' + id + ' の記録を取得中… ' + pool.size + ' / ' + total + '件' + (msg ? '（' + msg + '）' : ''));
+  const monthKeyOf = item => item.year + '-' + String(item.month).padStart(2, '0');
+  const shortMonths = () => months.filter(item => item.count !== null
+    && (monthSeen.get(monthKeyOf(item)) || new Set()).size < item.count);
+  const readMonths = async targets => {
     let done = 0;
-    for (let i = 0; i < months.length; i += 3) {
-      const batch = months.slice(i, i + 3);
-      await Promise.allSettled(batch.map(item => {
-        const mk = item.year + '-' + String(item.month).padStart(2, '0');
-        return readListing(base + '/?year=' + item.year + '&month=' + item.month, pool, mk, id);
+    for (let i = 0; i < targets.length; i += 3) {
+      if (complete()) break;
+      const batch = targets.slice(i, i + 3);
+      await Promise.allSettled(batch.map(async item => {
+        const mk = monthKeyOf(item);
+        const rows = await readListing(base + '/?year=' + item.year + '&month=' + item.month, pool, mk, id);
+        noteRows(rows);
       }));
       done += batch.length;
-      onProgress('@' + id + ' の記録を取得中… ' + done + ' / ' + months.length + 'か月（' + pool.size + '件）');
+      progress(done + ' / ' + targets.length + 'か月');
+      if (i + 3 < targets.length) await sleep(200);
+    }
+  };
+
+  if (!months.length) {
+    if (!complete()) { try { noteRows(await readListing(base, pool, null, id)); } catch (_) {} }
+  } else {
+    await readMonths(months);
+  }
+
+  for (let round = 2; round <= 5 && !complete(); round++) {
+    progress('足りない分を読み直しています');
+    await sleep(400);
+    const short = shortMonths();
+    if (short.length) await readMonths(short);
+    if (complete()) break;
+    // 年別ページ
+    for (const y of years) {
+      if (complete()) break;
+      try { noteRows(await readListing(base + '/?year=' + y, pool, String(y) + '-', id)); } catch (_) {}
+      progress(y + '年');
+    }
+    if (complete()) break;
+    // 全件ページ送り（新しい順／古い順で抜ける場所が変わる）
+    for (const order of ['DESC', 'ASC']) {
+      if (complete()) break;
+      try { noteRows(await readListing(base + '?sort=event_date&order=' + order, pool, null, id)); } catch (_) {}
+      progress('全件確認');
+    }
+    if (complete() || round >= 2) break; // 年別・全件は1周で十分。次は日別へ
+  }
+
+  // 日別ページで回復（月一覧で欠ける記録も、日で絞ると表示されることがある）
+  if (!complete()) {
+    for (const item of shortMonths()) {
+      if (complete()) break;
+      const mk = monthKeyOf(item);
+      const daysInMonth = new Date(item.year, item.month, 0).getDate();
+      for (let d = 1; d <= daysInMonth; d += 3) {
+        if ((monthSeen.get(mk) || new Set()).size >= item.count || complete()) break;
+        const batch = [d, d + 1, d + 2].filter(x => x <= daysInMonth);
+        await Promise.allSettled(batch.map(async day => {
+          const rows = await readListing(
+            base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
+            pool, mk + '-' + String(day).padStart(2, '0'), id);
+          noteRows(rows);
+        }));
+        progress(mk + ' を日ごとに確認中');
+        await sleep(160);
+      }
     }
   }
-  // 月別ページに載らない記録があるため、全件リストのページ送りも合わせて読む（失敗しても月別分で表示）
-  try { await readListing(base, pool, null, id); } catch (_) {}
+
+  // 同日重複でまだ欠ける分：重複した日の出演者名で全体検索し、参加者確認できたものだけ加える
+  if (!complete() && duplicateDates.size) {
+    progress('欠けている記録を探しています');
+    const checked = new Set();
+    for (const [date, dupKeys] of [...duplicateDates.entries()].sort().reverse()) {
+      if (complete()) break;
+      const actors = new Set();
+      dupKeys.forEach(k => { const r = pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
+      const [y, m, d] = date.split('-').map(Number);
+      for (const actor of [...actors].slice(0, 6)) {
+        if (complete()) break;
+        let candidates = [];
+        try {
+          const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
+            + '&year=' + y + '&month=' + m + '&day=' + d;
+          candidates = parsePage(await requestHtml(url), url).rows
+            .filter(r => r.date === date && !pool.has(r.key) && !checked.has(r.key));
+        } catch (_) { continue; }
+        for (const cand of candidates) {
+          if (complete()) break;
+          checked.add(cand.key);
+          try {
+            if (await isParticipant(cand.key, id)) {
+              pool.set(cand.key, cand); noteRows([cand]); progress('見つけました');
+            }
+          } catch (_) {}
+          await sleep(160);
+        }
+      }
+    }
+  }
+
   const rows = [...pool.values()].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'));
-  try { localStorage.setItem(CACHE_PREFIX + id, JSON.stringify({ savedAt: Date.now(), total, rows })); } catch (_) {}
-  return { rows, total, cached: false };
+  const isComplete = rows.length >= total;
+  if (isComplete) {
+    try { localStorage.setItem(CACHE_PREFIX + id, JSON.stringify({ savedAt: Date.now(), total, rows, complete: true })); } catch (_) {}
+  }
+  return { rows, total, cached: false, complete: isComplete, requests: requestCount };
 }
 async function fetchAyu() {
   const r = await fetch('../events.json', { cache: 'no-cache' });
@@ -1012,10 +1173,10 @@ async function fetchAyu() {
 }
 function setChrome() {
   $('#leadText').textContent = isAyu()
-    ? 'Ayu（@ayu_11039）の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。'
+    ? '@ayu_11039 の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。'
     : '@' + currentId + ' の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。';
   $('#backAyu').hidden = isAyu();
-  $('#brandName').textContent = isAyu() ? 'Ayu' : '推し活ノート';
+  $('#brandName').textContent = isAyu() ? 'Ayu' : '@' + currentId;
   $('#idInput').value = isAyu() ? '' : currentId;
   $('#footCopy').textContent = isAyu() ? '© Ayu (@ayu_11039) ・ 非公式ファンサイト' : '非公式ファンページ（イベンターノートの公開情報から集計）';
   const fe = $('#footEventernote');
@@ -1027,9 +1188,12 @@ function showError(msg) {
     h('p', { text: msg }),
     h('p', { style: 'margin-top:14px' }, h('a', { class: 'btn', href: './', text: 'Ayuの記録に戻る' }))));
 }
-async function loadUser(id, yearParam, forceProxy) {
+let lastLoad = null;
+async function loadUser(id, yearParam, forceProxy, forceFresh) {
   currentId = id;
+  lastLoad = { id, yearParam, forceProxy };
   setChrome();
+  $('#retryFetch').hidden = true;
   $('#report').replaceChildren(h('div', { class: 'empty', text: 'データを読み込んでいます…' }));
   $('#dataNote').textContent = 'データを読み込んでいます…';
   try {
@@ -1039,11 +1203,15 @@ async function loadUser(id, yearParam, forceProxy) {
       rows = data.rows; updatedAt = data.updatedAt;
       note = '最終更新：' + (updatedAt || '—') + ' ／ 全' + rows.length + '件の記録から集計';
     } else {
-      const data = await fetchOtherUser(id, msg => { $('#dataNote').textContent = msg; });
+      const data = await fetchOtherUser(id, msg => { $('#dataNote').textContent = msg; }, !!forceFresh);
       rows = data.rows;
       note = '@' + id + ' ／ 全' + rows.length + '件の記録から集計'
-        + (data.total !== null && data.total !== rows.length ? '（イベンターノート表示は' + data.total + '件）' : '')
         + (data.cached ? '（前回取得分）' : '');
+      if (!data.complete) {
+        note = '⚠ @' + id + ' ／ ' + rows.length + ' / ' + data.total + '件しか取得できませんでした。'
+          + (data.total - rows.length) + '件足りない状態で集計しています。時間をおいて「もう一度取得する」を押してください。';
+        $('#retryFetch').hidden = false;
+      }
     }
     events = rows;
     if (!events.length) { showError('@' + id + ' の記録はまだありませんでした。'); return; }
@@ -1059,6 +1227,9 @@ async function loadUser(id, yearParam, forceProxy) {
       : 'データを読み込めませんでした。時間をおいて再読み込みしてください。' + (err && err.message ? '（' + err.message + '）' : ''));
   }
 }
+$('#retryFetch').addEventListener('click', () => {
+  if (lastLoad) loadUser(lastLoad.id, lastLoad.yearParam, lastLoad.forceProxy, true);
+});
 $('#idForm').addEventListener('submit', ev => {
   ev.preventDefault();
   const id = $('#idInput').value.trim().replace(/^@/, '');

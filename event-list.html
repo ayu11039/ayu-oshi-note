@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1526">
 <meta name="color-scheme" content="dark">
-<title>詳しい分析｜Ayu (@ayu_11039) 推し活ノート</title>
+<title>詳しい分析｜@ayu_11039</title>
 <meta name="description" content="Ayuの参戦記録を詳しく振り返るページ。参戦マップ、年ごとのレポート、年間カレンダー、記録一覧。伊藤美来さん・豊田萌絵さん・Pyxisを中心とした現場の記録です。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="詳しい分析｜Ayu (@ayu_11039) 推し活ノート">
+<meta property="og:title" content="詳しい分析｜@ayu_11039">
 <meta property="og:description" content="参戦マップと年ごとのレポートで、通ってきた現場の記録を詳しく振り返ります。">
 <meta property="og:url" content="https://ayu11039.github.io/ayu-oshi-note/event-list.html">
 <meta property="og:image" content="https://ayu11039.github.io/ayu-oshi-note/og.png">
@@ -616,7 +616,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
 <div class="bg" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
 <a class="skip" href="#map">参戦マップへ</a>
 <header class="nav"><div class="wrap nav-in">
-  <a class="brand" href="./"><span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.6 8.6 21 9.3 16.2 13.7 17.6 20 12 16.7 6.4 20 7.8 13.7 3 9.3 9.4 8.6Z"/></svg></span><span class="brand-name">Ayu 推し活ノート</span></a>
+  <a class="brand" href="./"><span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.6 8.6 21 9.3 16.2 13.7 17.6 20 12 16.7 6.4 20 7.8 13.7 3 9.3 9.4 8.6Z"/></svg></span><span class="brand-name">Ayu</span></a>
   <nav class="nav-links" aria-label="サイト内">
     <a href="./">トップ</a>
     <a href="./annual-report/">年間レポート</a>
@@ -824,11 +824,11 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
 
 <footer><div class="wrap">
   <div class="foot-links">
-    <a href="./">推し活ノート トップ</a>
+    <a href="./">トップ</a>
     <a href="./annual-report/">年間レポート</a>
     <a href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">イベンターノート ↗</a>
   </div>
-  Ayu 推し活ノート ・ イベンターノートの公開情報を表示する非公式ファンページです。<br>
+  Ayu (@ayu_11039) ・ イベンターノートの公開情報を表示する非公式ファンページです。<br>
   Eventernoteおよびその運営者とは関係ありません。
 </div></footer>
 <script>
@@ -1247,6 +1247,90 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
         report('month', true);
         if (state.requests >= MAX_REQUESTS - 3) break;
       }
+    }
+
+    /* 取りこぼし回復: 月一覧で同じイベントが重複表示され別イベントが欠ける不具合があるため、
+       足りない月は 年別・全件（新旧両順）→ 日別 → 出演者検索＋参加者確認 の順に合体する */
+    if (yearTotal !== null && pool.size < yearTotal && monthItems.length) {
+      const duplicateDates = new Map();
+      const noteDuplicates = rows => {
+        const seenHere = new Set();
+        (rows || []).forEach(row => {
+          if (seenHere.has(row.key)) {
+            if (!duplicateDates.has(row.date)) duplicateDates.set(row.date, new Set());
+            duplicateDates.get(row.date).add(row.key);
+          }
+          seenHere.add(row.key);
+        });
+      };
+      const monthCountInPool = item => {
+        const mk = yearText + '-' + String(item.month).padStart(2,'0');
+        return [...pool.values()].filter(r => r.date.startsWith(mk)).length;
+      };
+      const shortItems = () => monthItems.filter(item => item.count !== null && monthCountInPool(item) < item.count);
+      const done = () => pool.size >= yearTotal;
+      try {
+        noteDuplicates(await readListing(base + '/?year=' + yearText, pool, prefix, id));
+        for (const order of ['DESC','ASC']) {
+          if (done()) break;
+          noteDuplicates(await readListing(base + '?sort=event_date&order=' + order, pool, prefix, id));
+        }
+      } catch (_) {}
+      for (const item of shortItems()) {
+        if (done()) break;
+        const mk = yearText + '-' + String(item.month).padStart(2,'0');
+        const daysInMonth = new Date(Number(yearText), item.month, 0).getDate();
+        for (let d = 1; d <= daysInMonth; d += MONTH_CONCURRENCY) {
+          if (monthCountInPool(item) >= item.count || done()) break;
+          const batch = [d, d+1, d+2].filter(x => x <= daysInMonth);
+          const results = await Promise.allSettled(batch.map(day =>
+            readListing(base + '/?year=' + yearText + '&month=' + item.month + '&day=' + day,
+              pool, mk + '-' + String(day).padStart(2,'0'), id)));
+          results.forEach(r => { if (r.status === 'fulfilled') noteDuplicates(r.value); });
+          setStatus('@' + id + '：' + mk + ' の欠けている記録を日ごとに確認中… ' + pool.size + ' / ' + yearTotal + '件', 'loading', 90);
+          report('recover', true);
+          await sleep(WAIT_MS);
+        }
+        if (monthCountInPool(item) >= item.count) completedMonths.add(mk);
+      }
+      if (!done() && duplicateDates.size) {
+        const checked = new Set();
+        for (const [date, dupKeys] of [...duplicateDates.entries()].sort().reverse()) {
+          if (done() || !date.startsWith(prefix)) continue;
+          const actors = new Set();
+          dupKeys.forEach(k => { const r = pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
+          const [y, m, d] = date.split('-').map(Number);
+          for (const actor of [...actors].slice(0, 6)) {
+            if (done()) break;
+            let candidates = [];
+            try {
+              const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
+                + '&year=' + y + '&month=' + m + '&day=' + d;
+              candidates = parsePage(await requestHtml(url), url).rows
+                .filter(r => r.date === date && !pool.has(r.key) && !checked.has(r.key));
+            } catch (_) { continue; }
+            for (const cand of candidates) {
+              if (done()) break;
+              checked.add(cand.key);
+              try {
+                const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users');
+                const doc = new DOMParser().parseFromString(html, 'text/html');
+                const isParticipant = [...doc.querySelectorAll('a[href]')].some(a => {
+                  try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === '/users/' + id; }
+                  catch (_) { return false; }
+                });
+                if (isParticipant) { pool.set(cand.key, cand); report('recover', true); }
+              } catch (_) {}
+              await sleep(WAIT_MS);
+            }
+          }
+        }
+        monthItems.forEach(item => {
+          const mk = yearText + '-' + String(item.month).padStart(2,'0');
+          if (item.count !== null && monthCountInPool(item) >= item.count) completedMonths.add(mk);
+        });
+      }
+      if (done()) failedMonths = 0;
     }
 
     const rows = sortedRows();

@@ -3,293 +3,398 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#060817">
+<meta name="theme-color" content="#050714">
 <meta name="color-scheme" content="dark">
-<title>参戦イベント一覧｜Event Archive</title>
-<meta name="description" content="イベンターノートの参加履歴を一覧・分析・比較。年間レポート、カレンダー、共通参戦イベントを確認できます。">
+<title>詳しい分析｜Ayu (@ayu_11039) 推し活ノート</title>
+<meta name="description" content="Ayuの参戦記録を詳しく振り返るページ。参戦マップ、年ごとのレポート、年間カレンダー、記録一覧。伊藤美来さん・豊田萌絵さん・Pyxisを中心とした現場の記録です。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Event Archive｜参戦イベントを振り返る">
-<meta property="og:description" content="イベンターノートの参加履歴を見やすく整理。年間分析・カレンダー・ユーザー比較に対応した非公式ツールです。">
+<meta property="og:title" content="詳しい分析｜Ayu (@ayu_11039) 推し活ノート">
+<meta property="og:description" content="参戦マップと年ごとのレポートで、通ってきた現場の記録を詳しく振り返ります。">
 <meta property="og:url" content="https://ayu11039.github.io/ayu-oshi-note/event-list.html">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://ayu11039.github.io/ayu-oshi-note/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2354d1f5'/%3E%3Cstop offset='55%25' stop-color='%23a78bfa'/%3E%3Cstop offset='100%25' stop-color='%23f78fb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='26' fill='%23050714'/%3E%3Cpath d='M50 16 L58 40 L83 40 L63 55 L70 80 L50 65 L30 80 L37 55 L17 40 L42 40 Z' fill='url(%23g)'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#edf5ff;--muted:#b4c3d8;--dim:#7d93b3;--bg:#060817;--card:rgba(20,31,53,.82);--panel:#18243b;--line:rgba(205,222,255,.16);--accent:#9b8cff;--accent2:#4cc3f0;--accent-ink:#c5bdff;--ok:#75e0ba;--future:#ffb078;--font:"Zen Maru Gothic",-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic UI",sans-serif}
+:root{
+  --bg:#050714; --ink:#f2f6ff; --muted:#b3c1da; --dim:#8496b5;
+  --card:rgba(19,27,52,.72); --card2:rgba(13,19,40,.66);
+  --line:rgba(196,216,255,.16); --line2:rgba(196,216,255,.30);
+  --cyan:#54d1f5; --violet:#a78bfa; --pink:#f78fb8; --amber:#ffb078; --mint:#6fe3bb;
+  --grad:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));
+  --r:22px; --font:"Zen Maru Gothic",-apple-system,BlinkMacSystemFont,"Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic UI",sans-serif;
+  --serif:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;
+  color-scheme:dark;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%}
-body{font:500 1rem/1.8 var(--font);min-height:100vh;overflow-x:hidden;background:radial-gradient(ellipse at 12% 5%,rgba(56,189,248,.18),transparent 38%),radial-gradient(ellipse at 90% 12%,rgba(139,92,246,.22),transparent 38%),radial-gradient(ellipse at 65% 95%,rgba(236,72,153,.12),transparent 34%),linear-gradient(180deg,#05071a,#0a1033 52%,#0c0a26);color:var(--ink)}
-a{color:var(--accent-ink);text-decoration:none}a:hover{color:#fff}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer}
-.wrap{width:min(1040px,100%);margin:auto;padding-inline:clamp(16px,4vw,30px)}
-.nav{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.86);border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
-.nav .wrap{min-height:58px;display:flex;align-items:center;gap:10px}
-.brand{font-weight:700;letter-spacing:.03em;white-space:nowrap;color:#fff}
-.brand-dot{display:inline-block;width:8px;height:8px;margin-right:8px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
-.nav-note{margin-left:auto;color:var(--dim);font-size:.8rem}
-.hero{position:relative;text-align:center;padding:clamp(58px,10vw,100px) 0 62px;overflow:hidden}
-.hero:after{content:"";position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(180deg,transparent,rgba(155,140,255,.12));clip-path:ellipse(60% 55% at 50% 100%);pointer-events:none}
-.kicker{display:inline-flex;padding:4px 14px;border-radius:999px;background:rgba(155,140,255,.14);border:1px solid rgba(155,140,255,.35);color:var(--accent-ink);font-size:.82rem;font-weight:700}
-h1{font-size:clamp(2.2rem,8vw,4.1rem);line-height:1.2;letter-spacing:.035em;margin:16px 0 8px;background:linear-gradient(135deg,#fff 36%,#c2d9ff);-webkit-background-clip:text;background-clip:text;color:transparent}
-.subtitle{color:var(--muted);max-width:600px;margin:0 auto 24px}
-.id-form{max-width:670px;margin:0 auto;padding:16px;background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 44px rgba(0,0,0,.2);display:grid;grid-template-columns:1fr auto;gap:10px;text-align:left}
-.id-form label{grid-column:1/-1;color:var(--dim);font-size:.82rem;font-weight:700}
-.id-form input{min-width:0;width:100%;height:48px;border:1px solid var(--line);border-radius:12px;background:rgba(4,9,26,.72);padding:0 14px;outline:none}
-.id-form input:focus,.search-box:focus{border-color:var(--accent2);box-shadow:0 0 0 3px rgba(76,195,240,.13)}
-.btn{display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--accent);background:var(--accent);color:#0b0f24;font-size:.9rem;font-weight:700;transition:.2s}
-.btn:hover{transform:translateY(-1px);filter:brightness(1.08)}
-.btn.soft{background:var(--card);border-color:var(--line);color:var(--ink)}
-.shareline{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;color:var(--dim);font-size:.78rem}
-.block{padding:32px 0 74px}
-.block h2{display:flex;align-items:center;gap:12px;font-size:clamp(1.5rem,4vw,2rem);margin-bottom:8px}
-.block h2:after{content:"";width:44px;height:3px;margin-top:7px;border-radius:3px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
-.lead{color:var(--muted);margin-bottom:20px;font-size:.94rem}
-.statusline{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0;color:var(--muted);font-size:.86rem}
-.dot{width:8px;height:8px;display:inline-block;border-radius:50%;background:var(--accent2);box-shadow:0 0 9px var(--accent2)}
-.dot.good{background:var(--ok);box-shadow:0 0 9px var(--ok)}
-.dot.warn{background:var(--future);box-shadow:0 0 9px var(--future)}
-.progress{height:4px;overflow:hidden;border-radius:9px;background:rgba(255,255,255,.08);margin:8px 0 20px}
-.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent2),var(--accent));transition:width .25s}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}
-.stat{padding:15px;background:var(--card);border:1px solid var(--line);border-radius:17px;text-align:center}
-.stat b{display:block;font-size:clamp(1.5rem,4vw,2rem);line-height:1.2;background:linear-gradient(135deg,#fff,var(--accent-ink));-webkit-background-clip:text;background-clip:text;color:transparent}
-.stat small{display:block;margin-top:5px;color:var(--muted);font-size:.8rem}
-.search-wrap{position:relative;margin:22px 0 16px}
-.search-icon{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:20px;opacity:.6}
-.search-box{width:100%;height:50px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 16px 0 46px;outline:none}
-.filter-title{font-size:.82rem;font-weight:700;color:var(--dim);margin:14px 0 8px}
-.pills{display:flex;gap:8px;flex-wrap:wrap}
-.pill{display:inline-flex;align-items:center;gap:5px;min-height:37px;padding:0 13px;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--muted);font-size:.82rem}
-.pill[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#0b0f24;font-weight:700}
-.pill small{opacity:.8}
-.countline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 8px;color:var(--muted);font-size:.9rem}
-.year-group{margin-top:30px}
-.year-head{display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:12px}
-.year-head h3{font-size:1.38rem;color:#fff}.year-head small{color:var(--dim)}
-.tickets{list-style:none;display:grid;gap:10px}
-.ticket{display:grid;grid-template-columns:96px minmax(0,1fr);overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--card);backdrop-filter:blur(10px);transition:.2s}
-.ticket:hover{border-color:rgba(155,140,255,.55);transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.2)}
-.datebox{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px 7px;background:rgba(76,195,240,.08);border-right:1px dashed var(--line);text-align:center}
-.datebox .month{font-size:.8rem;color:var(--accent-ink);font-weight:700}.datebox .day{font-size:2rem;line-height:1.25;font-weight:700;color:#fff}.datebox .weekday{font-size:.76rem;color:var(--dim)}
-.ticket-body{min-width:0;padding:14px 16px}
-.ticket-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:5px}
-.status{font-size:.7rem;font-weight:700;border-radius:999px;padding:2px 9px}
-.status.past{color:var(--ok);background:rgba(117,224,186,.12);border:1px solid rgba(117,224,186,.24)}
-.status.future{color:var(--future);background:rgba(255,176,120,.12);border:1px solid rgba(255,176,120,.24)}
-.ticket-title{display:block;color:#fff;font-weight:700;font-size:1.02rem;line-height:1.5;overflow-wrap:anywhere}
-.ticket-title:hover{color:var(--accent-ink)}
-.venue{color:var(--muted);font-size:.84rem;margin-top:5px}
-.times{color:var(--dim);font-size:.78rem;margin-top:2px}
-.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
-.tag{font-size:.72rem;padding:2px 9px;border-radius:999px;background:rgba(255,255,255,.055);border:1px solid var(--line);color:var(--muted)}
-.event-action{margin-top:8px;font-size:.77rem}
-.empty,.error{padding:24px;border:1px dashed var(--line);border-radius:16px;background:rgba(20,31,53,.45);color:var(--muted);text-align:center}
-.error{border-color:rgba(255,176,120,.35);color:#ffd0ad}
-footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;color:var(--dim);font-size:.8rem}
-@media(max-width:560px){.id-form{grid-template-columns:1fr}.id-form label{grid-column:auto}.shareline{grid-column:auto}.stats{gap:7px}.stat{padding:12px 5px}.ticket{grid-template-columns:76px minmax(0,1fr)}.ticket-body{padding:12px}.datebox .day{font-size:1.7rem}.nav-note{font-size:.72rem}}
+html{scroll-behavior:smooth;scroll-padding-top:132px;-webkit-text-size-adjust:100%;background:var(--bg)}
+html,body{overflow-x:clip}
+body{font:500 1rem/1.8 var(--font);color:var(--ink);min-height:100vh;
+  background:
+  radial-gradient(60% 42% at 50% -6%,rgba(84,209,245,.16),transparent 70%),
+  radial-gradient(46% 38% at 88% 14%,rgba(167,139,250,.15),transparent 72%),
+  radial-gradient(52% 40% at 8% 82%,rgba(247,143,184,.09),transparent 72%),
+  linear-gradient(180deg,#050714 0%,#080c22 52%,#04050f 100%)}
+a{color:#c9c2ff;text-decoration:none}
+a:hover{color:#fff}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+input,select{font:inherit;color:inherit}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:6px}
+::selection{background:rgba(167,139,250,.55);color:#fff}
+.skip{position:fixed;left:16px;top:-60px;z-index:100;background:#fff;color:#111;padding:10px 18px;border-radius:999px;font-weight:700;transition:top .2s}
+.skip:focus{top:12px;color:#111}
+.wrap{width:min(1100px,100% - 40px);margin-inline:auto}
+.wrap>*{min-width:0}
 
-/* Annual insights */
-.insights{margin:28px 0 34px;padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(24,36,59,.92),rgba(18,24,48,.86));box-shadow:0 18px 45px rgba(0,0,0,.16)}
-.insights-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}
-.insights-head h2{margin:0;font-size:1.45rem}.insights-head h2:after{display:none}
-.insights-actions{display:flex;gap:8px;flex-wrap:wrap}
-.insights-actions .btn{min-height:38px;padding:0 13px;font-size:.78rem}
-.report-select{min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#111b32;color:var(--ink)}
-.report-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin:16px 0}
-.report-stat{padding:13px 8px;border:1px solid var(--line);border-radius:13px;background:rgba(4,9,26,.34);text-align:center}
-.report-stat b{display:block;font-size:1.55rem;line-height:1.3;color:#fff}.report-stat small{color:var(--muted);font-size:.75rem}
-.chart-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:12px}
-.chart-panel{min-width:0;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(4,9,26,.28)}
-.chart-panel h3{font-size:.96rem;margin-bottom:13px;color:#fff}
-.month-chart{height:150px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));align-items:end;gap:5px;padding-top:8px}
-.month-col{height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px;min-width:0}
-.month-bar-wrap{height:112px;width:100%;display:flex;align-items:end;justify-content:center}
-.month-bar{width:min(100%,22px);min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--accent2),var(--accent));position:relative}
-.month-bar[data-count="0"]{opacity:.18}
-.month-label{font-size:.65rem;color:var(--dim)}
-.month-value{font-size:.65rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.rank-list{display:grid;gap:9px}
-.travel-map-panel{grid-column:1/-1;min-width:0;margin-top:2px;padding:16px;border:1px solid var(--line);border-radius:15px;background:rgba(4,9,26,.28)}
-.travel-map-heading,.map-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.travel-map-heading h3{margin:0 0 3px;font-size:1rem;color:#fff}.travel-map-heading p,.map-help{font-size:.76rem;color:var(--dim);line-height:1.65}
-.travel-map-summary{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}
-.travel-summary-chip{padding:7px 11px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.045);font-size:.77rem;color:var(--muted)}
-.travel-summary-chip b{color:#fff;font-variant-numeric:tabular-nums}
-.travel-map-layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:12px}
-.travel-map-card{min-width:0;padding:13px;border:1px solid var(--line);border-radius:14px;background:rgba(4,9,26,.35)}
-.map-section-heading{margin-bottom:10px;color:#fff;font-size:.9rem}
-.map-section-heading span{font-size:.75rem;color:var(--muted)}
-.japan-map-shell{width:100%;max-width:600px;margin:0 auto;aspect-ratio:1/1;display:grid;place-items:center}
-.japan-map-shell svg{display:block;width:100%;height:100%;overflow:visible}
-.prefecture-shape{fill:#26344d;stroke:#7385a4;stroke-width:5;stroke-linejoin:round;vector-effect:non-scaling-stroke;cursor:default;transition:fill .16s,stroke .16s,opacity .16s;outline:none}
-.prefecture-shape.level1{fill:#42628f;cursor:pointer}.prefecture-shape.level2{fill:#6276c1;cursor:pointer}.prefecture-shape.level3{fill:#a18be8;cursor:pointer}
-.prefecture-shape:hover,.prefecture-shape:focus-visible{stroke:#fff;stroke-width:12;filter:brightness(1.2)}
-.prefecture-shape.is-selected{stroke:#fff;stroke-width:15;filter:drop-shadow(0 0 7px rgba(255,255,255,.5))}
-.map-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:2px 0 10px;color:var(--dim);font-size:.68rem}
-.map-legend span{display:flex;align-items:center;gap:5px}.legend-swatch{display:inline-block;width:10px;height:10px;border-radius:3px;background:#26344d}.legend-swatch.level1{background:#42628f}.legend-swatch.level2{background:#6276c1}.legend-swatch.level3{background:#a18be8}
-.map-selected-note{min-height:34px;padding:8px 10px;border-radius:9px;background:rgba(255,255,255,.04);color:var(--muted);font-size:.73rem}
-.prefecture-ranking{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-.prefecture-chip,.destination-card{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);cursor:pointer;transition:.15s}
-.prefecture-chip{padding:5px 9px;border-radius:8px;font-size:.72rem}.prefecture-chip:hover,.destination-card:hover{border-color:var(--accent);background:rgba(155,140,255,.1)}
-.overseas-destinations{display:grid;gap:8px}
-.destination-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 12px;border-radius:11px;text-align:left}
-.destination-main{display:flex;align-items:center;gap:10px;min-width:0}.destination-flag{font-size:1.45rem;line-height:1}.destination-name{display:grid;min-width:0}.destination-name strong{font-size:.82rem}.destination-name small{font-size:.69rem;color:var(--dim);overflow-wrap:anywhere}
-.destination-count{white-space:nowrap;font-size:.78rem;color:var(--accent-ink);font-weight:700}
-.destination-card.is-selected{border-color:#fff;background:rgba(155,140,255,.17)}
-.map-help{margin-top:10px}
-.location-editor{margin-top:13px;border-top:1px solid var(--line);padding-top:11px}
-.location-editor summary{cursor:pointer;color:var(--accent-ink);font-size:.8rem;font-weight:700}
-.location-editor summary span{margin-left:5px;color:var(--dim);font-weight:500}
-.unknown-venue-list{display:grid;gap:7px;margin-top:10px}
-.unknown-venue-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,.8fr);gap:10px;align-items:center;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.025)}
-.unknown-venue-row strong{display:block;font-size:.77rem;overflow-wrap:anywhere}.unknown-venue-row small{color:var(--dim);font-size:.68rem}
-.unknown-venue-row select{min-width:0;width:100%;height:38px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:#111b31;color:var(--ink);font-size:.74rem}
-.map-credit{margin-top:11px;color:var(--dim);font-size:.65rem}.map-credit a{color:var(--accent-ink)}
-@media(max-width:760px){.travel-map-layout{grid-template-columns:1fr}.japan-map-shell{max-width:500px}}
-@media(max-width:560px){.unknown-venue-row{grid-template-columns:1fr}.map-legend{gap:8px}.travel-map-panel{padding:12px}}
+/* nav */
+.nav{position:fixed;inset:0 0 auto 0;z-index:70;background:rgba(5,7,20,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav-in{display:flex;align-items:center;gap:14px;height:62px}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--serif);font-weight:800;font-size:1.14rem;color:var(--ink);letter-spacing:.04em;white-space:nowrap}
+.brand .face{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#10142e;flex:none}
+.face svg{width:72%;height:72%;fill:currentColor}
+.nav-links{display:flex;gap:4px;margin-left:auto}
+.nav-links a{padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:.92rem;transition:.2s;white-space:nowrap}
+.nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-links a[aria-current="page"]{background:var(--violet);color:#14102e}
+.share-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px;border:1px solid var(--line2);border-radius:999px;font-weight:700;font-size:.9rem;color:var(--ink);transition:.2s;white-space:nowrap}
+.share-btn:hover{border-color:var(--cyan);background:rgba(84,209,245,.12)}
+.share-btn svg{width:16px;height:16px;fill:currentColor}
 
-.rank-row{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:8px;font-size:.82rem}
-.rank-no{color:var(--accent-ink);font-weight:700;text-align:center}
-.rank-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)}
-.rank-count{color:#fff;font-weight:700;font-variant-numeric:tabular-nums}
-.rank-track{grid-column:2/4;height:5px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden;margin-top:-5px}
-.rank-track span{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--accent2),var(--accent))}
-.weekday-chart{display:grid;gap:8px}
-.weekday-row{display:grid;grid-template-columns:26px 1fr 28px;gap:8px;align-items:center;font-size:.78rem;color:var(--muted)}
-.weekday-track{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden}
-.weekday-track span{display:block;height:100%;background:linear-gradient(90deg,#4cc3f0,#9b8cff);border-radius:8px}
-.insight-note{color:var(--dim);font-size:.76rem;margin-top:12px}
-@media(max-width:650px){.chart-grid{grid-template-columns:1fr}.report-stats{grid-template-columns:repeat(2,1fr)}.month-chart{gap:2px}.month-label{font-size:.58rem}}
+/* hero */
+.hero{padding:104px 0 8px}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.78rem;font-weight:900;letter-spacing:.24em;color:var(--cyan);text-transform:uppercase}
+.eyebrow::before{content:"";width:30px;height:2px;background:var(--grad);border-radius:2px}
+h1{font-family:var(--serif);font-weight:800;font-size:clamp(2.3rem,6vw,3.4rem);line-height:1.2;letter-spacing:.03em;margin:10px 0 6px}
+.hero-lead{color:#dbe6f7;font-size:clamp(1rem,2.4vw,1.12rem);max-width:38em}
+.hero-panel{margin-top:26px;padding:clamp(18px,3.4vw,28px);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.hero-panel h2{font-family:var(--serif);font-size:clamp(1.25rem,3.4vw,1.6rem);letter-spacing:.02em}
+.lead{color:var(--muted);font-size:.94rem;margin-top:2px}
+.year-switcher{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:18px}
+.year-switcher label{font-weight:900;font-size:.92rem}
+select{min-height:44px;padding:8px 38px 8px 14px;border:1px solid var(--line2);border-radius:12px;background:rgba(4,9,26,.72);font-weight:700;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23b3c1da' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;background-size:20px}
+select:hover{border-color:var(--cyan)}
+#yearScopeNote{color:var(--dim);font-size:.84rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
+.stat{padding:16px 10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--card2);text-align:center}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.15;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat small{color:var(--muted);font-weight:700;font-size:.84rem;white-space:nowrap}
+.statusline{display:flex;align-items:center;gap:9px;margin-top:16px;color:var(--dim);font-size:.86rem;min-height:1.6em}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--amber);flex:none;box-shadow:0 0 10px rgba(255,176,120,.8)}
+.dot.good{background:var(--mint);box-shadow:0 0 10px rgba(111,227,187,.8)}
+.dot.warn{background:var(--pink);box-shadow:0 0 10px rgba(247,143,184,.8)}
+.progress{height:4px;border-radius:99px;background:rgba(196,216,255,.12);margin-top:8px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .4s ease}
 
+/* anchor chips */
+.chips{position:sticky;top:62px;z-index:60;padding:12px 0;background:linear-gradient(180deg,rgba(5,7,20,.92),rgba(5,7,20,.75) 75%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.chips-in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips-in::-webkit-scrollbar{display:none}
+.chips a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--muted);font-weight:700;font-size:.9rem;transition:.2s}
+.chips a:hover{color:#fff;border-color:var(--cyan)}
 
-/* Calendar and personal event tools */
-.calendar-section,.personal-panel{margin:28px 0;padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:20px;background:rgba(20,31,53,.72)}
-.section-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.section-head h2,.personal-copy h2{font-size:1.35rem;margin-bottom:3px}
-.section-head p,.personal-copy p{color:var(--muted);font-size:.82rem}
-.annual-calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.month-card{padding:10px;border:1px solid var(--line);border-radius:13px;background:rgba(4,9,26,.25)}
-.month-card h3{font-size:.88rem;margin-bottom:8px}
-.month-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
-.month-weekday{font-size:.62rem;color:var(--dim)}
+/* sections */
+section.block{padding:34px 0 6px}
+.sec-head{margin-bottom:18px}
+.sec-head h2{font-family:var(--serif);font-weight:800;font-size:clamp(1.55rem,4vw,2rem);letter-spacing:.03em;display:flex;align-items:center;gap:12px}
+.sec-head h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.sec-head p{color:var(--muted);font-size:.94rem;margin-top:4px;max-width:44em}
+.panel{padding:clamp(18px,3.4vw,28px);border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.panel>*{min-width:0}
+.insight-note{color:var(--dim);font-size:.88rem}
+.empty,.error{padding:26px 18px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);text-align:center}
+.error{color:#ffb9d2;border-color:rgba(247,143,184,.45)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 20px;border-radius:999px;font-weight:900;font-size:.92rem;background:var(--grad);color:#11142e;transition:transform .18s,border-color .18s,background .18s}
+.btn:hover{color:#11142e;transform:translateY(-1px)}
+.btn.soft{background:rgba(255,255,255,.04);border:1px solid var(--line2);color:var(--ink);font-weight:700}
+.btn.soft:hover{border-color:var(--cyan);color:#fff;background:rgba(84,209,245,.10)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+
+/* map */
+.travel-summary{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.travel-summary-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--muted);font-size:.86rem;font-weight:700}
+.travel-summary-chip b{color:var(--ink)}
+.map-actions{margin-left:auto}
+.travel-map-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
+.travel-map-layout>*{min-width:0}
+.travel-map-card{padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.map-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.map-section-heading strong{font-size:1.05rem}
+.map-section-heading span{color:var(--cyan);font-weight:900;font-size:.9rem;white-space:nowrap}
+.japan-map-shell{max-width:520px;margin-inline:auto}
+#japanPrefectureMap{width:100%;height:auto;display:block}
+.prefecture-shape{fill:rgba(196,216,255,.10);stroke:rgba(5,7,20,.85);stroke-width:6;transition:fill .2s}
+.prefecture-shape.level1{fill:rgba(84,209,245,.55)}
+.prefecture-shape.level2{fill:rgba(167,139,250,.78)}
+.prefecture-shape.level3{fill:var(--pink)}
+.prefecture-shape[data-count]:not([data-count="0"]){cursor:pointer}
+.prefecture-shape[data-count]:not([data-count="0"]):hover{fill:#fff}
+.prefecture-shape.is-selected{stroke:#fff;stroke-width:14}
+.map-legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;color:var(--muted);font-size:.82rem}
+.legend-swatch{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.legend-swatch.level1{background:rgba(84,209,245,.55)}
+.legend-swatch.level2{background:rgba(167,139,250,.78)}
+.legend-swatch.level3{background:var(--pink)}
+.legend-swatch.none{background:rgba(196,216,255,.10)}
+.map-selected-note{margin-top:10px;color:var(--dim);font-size:.86rem}
+.prefecture-ranking{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.prefecture-chip{min-height:40px;padding:7px 14px;border:1px solid var(--line2);border-radius:999px;font-weight:700;font-size:.88rem;color:var(--ink);background:rgba(255,255,255,.04);transition:.2s}
+.prefecture-chip:hover{border-color:var(--cyan)}
+.overseas-destinations{display:grid;gap:10px}
+.destination-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);text-align:left;transition:.2s}
+.destination-card:hover{border-color:var(--cyan)}
+.destination-card.is-selected{border-color:var(--pink);background:rgba(247,143,184,.10)}
+.destination-main{display:flex;align-items:center;gap:12px;min-width:0}
+.destination-flag{font-size:1.7rem;line-height:1}
+.destination-name strong{display:block;font-size:1.05rem}
+.destination-name small{display:block;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
+.destination-count{flex:none;font-weight:900;color:var(--cyan)}
+.map-help{margin-top:12px;color:var(--dim);font-size:.86rem}
+details.location-editor{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--card2);padding:6px 18px}
+details.location-editor summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+details.location-editor summary span{color:var(--cyan);font-weight:900}
+.unknown-venue-list{display:grid;gap:10px;padding:6px 0 14px}
+.unknown-venue-row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.03)}
+.unknown-venue-row strong{display:block;overflow-wrap:anywhere}
+.unknown-venue-row small{color:var(--dim);font-size:.82rem}
+.unknown-venue-row select{max-width:100%}
+.map-credit{margin-top:14px;color:var(--dim);font-size:.8rem}
+
+/* report */
+.report-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.report-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.report-actions .btn{min-height:42px;padding:8px 16px;font-size:.86rem}
+.report-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}
+.report-stat{padding:14px 8px 10px;border:1px solid var(--line);border-radius:16px;background:var(--card2);text-align:center}
+.report-stat b{display:block;font-family:var(--serif);font-size:1.9rem;line-height:1.2;color:#fff}
+.report-stat small{color:var(--muted);font-weight:700;font-size:.82rem}
+.chart-grid{display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:16px}
+.chart-grid>*{min-width:0}
+.chart-panel{padding:18px;border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.chart-panel h3{font-size:.98rem;margin-bottom:14px}
+.month-chart{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;align-items:end;min-height:170px}
+.month-col{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.month-value{font-size:.78rem;font-weight:900;color:var(--muted)}
+.month-bar-wrap{display:flex;align-items:flex-end;width:100%;height:118px}
+.month-bar{width:100%;border-radius:6px 6px 2px 2px;background:var(--grad);min-height:3px}
+.month-bar[data-count="0"]{background:rgba(196,216,255,.16)}
+.month-label{font-size:.72rem;color:var(--dim);white-space:nowrap}
+.rank-list{display:grid;gap:12px}
+.rank-row{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:4px 10px}
+.rank-no{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(167,139,250,.22);color:#d9ccff;font-weight:900;font-size:.8rem}
+.rank-name{font-weight:700;overflow-wrap:anywhere;line-height:1.45}
+.rank-count{color:var(--cyan);font-weight:900;font-size:.9rem;white-space:nowrap}
+.rank-track{grid-column:2/4;height:6px;border-radius:99px;background:rgba(196,216,255,.12);overflow:hidden}
+.rank-track span{display:block;height:100%;background:var(--grad);border-radius:99px}
+#reportNote{margin-top:16px}
+
+/* calendar */
+.annual-calendar{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.annual-calendar>*{min-width:0}
+.month-card{padding:16px;border:1px solid var(--line);border-radius:18px;background:var(--card2)}
+.month-card h3{font-family:var(--serif);font-size:1.05rem;margin-bottom:10px}
+.month-days{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.month-weekday{text-align:center;font-size:.7rem;color:var(--dim);font-weight:700;padding:2px 0}
 .calendar-blank{aspect-ratio:1}
-.calendar-day{aspect-ratio:1;border:0;border-radius:6px;background:transparent;color:var(--muted);font-size:.68rem;position:relative}
-.calendar-day.has-events{background:rgba(76,195,240,.18);color:#fff;font-weight:700;outline:1px solid rgba(76,195,240,.25)}
-.calendar-day.has-events:after{content:"";position:absolute;width:4px;height:4px;left:50%;bottom:2px;transform:translateX(-50%);border-radius:50%;background:var(--accent2)}
-.calendar-day.selected{background:var(--accent);color:#080d20}
-.calendar-day:disabled{opacity:.28}
-.calendar-selection{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;padding:10px;border-radius:10px;background:rgba(155,140,255,.1);font-size:.82rem;color:var(--accent-ink)}
-.calendar-selection[hidden]{display:none}
-.personal-panel{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
-.personal-copy{flex:1;min-width:220px}
-.personal-copy p{line-height:1.6}
-.personal-summary{margin-top:7px;font-size:.78rem;color:var(--accent-ink)}
-.personal-actions,.event-tools{display:flex;gap:7px;flex-wrap:wrap}
-.personal-actions .btn{min-height:36px;padding:0 12px;font-size:.75rem}
-.event-tools{margin-top:10px}
-.mini-btn{min-height:31px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.045);color:var(--muted);font-size:.74rem}
-.mini-btn.is-favorite{background:rgba(255,176,120,.13);border-color:rgba(255,176,120,.4);color:#ffd0ad}
-.event-memo-preview{margin-top:8px;padding:8px 10px;border-left:2px solid var(--accent);background:rgba(155,140,255,.08);color:var(--muted);font-size:.76rem;white-space:pre-wrap;overflow-wrap:anywhere}
-.filter-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:.8rem}
-.filter-toolbar #activeFilters{margin-left:auto;color:var(--dim)}
-@media(max-width:760px){.annual-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:480px){.annual-calendar{gap:7px}.month-card{padding:7px}.calendar-day{font-size:.62rem}.personal-actions{width:100%}.personal-actions .btn{flex:1}.filter-toolbar #activeFilters{width:100%;margin-left:0}}
-.year-switcher{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:rgba(20,31,53,.55)}
-.year-switcher label{font-size:.82rem;color:var(--muted);font-weight:700}
-.year-switcher select{min-height:38px;min-width:120px;border:1px solid var(--line);border-radius:9px;background:#111b31;color:var(--ink);padding:0 30px 0 10px}
-.year-switcher span{font-size:.76rem;color:var(--dim)}
-.data-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
-.data-actions .btn{min-height:36px;font-size:.76rem;padding:0 12px}
-.compare-panel{margin:26px 0;padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,rgba(24,36,59,.94),rgba(18,24,48,.86))}
-.compare-panel h2{font-size:1.4rem;margin-bottom:4px}
-.compare-lead{font-size:.82rem;color:var(--muted);margin-bottom:14px}
-.compare-form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
-.compare-form input{min-width:0;height:44px;border:1px solid var(--line);border-radius:11px;background:rgba(4,9,26,.72);padding:0 12px;outline:none}
-.compare-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}
-.compare-stat{padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:rgba(4,9,26,.3);text-align:center}
-.compare-stat b{display:block;font-size:1.5rem;color:#fff}
-.compare-stat small{font-size:.72rem;color:var(--muted)}
+.calendar-day{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:.72rem;letter-spacing:-.02em;color:var(--dim);min-width:0;padding:0}
+.calendar-day.has-events{background:rgba(167,139,250,.30);color:#fff;font-weight:900;cursor:pointer;border:1px solid rgba(167,139,250,.55)}
+.calendar-day.has-events:hover{background:rgba(167,139,250,.5)}
+.calendar-day.selected{background:var(--pink);color:#2a0f1e;border-color:var(--pink)}
+.calendar-day[disabled]{cursor:default}
+.calendar-selection{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;padding:12px 16px;border:1px solid rgba(247,143,184,.45);border-radius:14px;background:rgba(247,143,184,.08);font-weight:700}
+.calendar-legend{color:var(--muted);font-size:.86rem}
+.calendar-legend i{display:inline-block;width:12px;height:12px;border-radius:4px;background:rgba(167,139,250,.55);margin-right:6px;vertical-align:-1px}
+
+/* records */
+.filter-box{padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:18px;background:var(--card2);margin-bottom:8px}
+.filter-title{font-weight:900;font-size:.88rem;color:var(--muted);margin:16px 0 8px}
+.filter-title:first-child{margin-top:0}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:7px 15px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.03);color:var(--muted);font-weight:700;font-size:.88rem;transition:.2s}
+.pill small{color:var(--dim);font-weight:700}
+.pill:hover{border-color:var(--cyan);color:#fff}
+.pill[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#14102e}
+.pill[aria-pressed="true"] small{color:#3d2f7a}
+.search-wrap{position:relative;margin-top:4px}
+.search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--dim);pointer-events:none}
+.search-box{width:100%;min-height:52px;padding:12px 18px 12px 46px;border:1px solid var(--line2);border-radius:999px;background:rgba(4,9,26,.72);font-size:1rem;outline:none}
+.search-box::placeholder{color:var(--dim)}
+.search-box:focus{border-color:var(--cyan)}
+.filter-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px;margin-top:16px}
+.filter-toolbar label{font-weight:900;font-size:.88rem;color:var(--muted)}
+#activeFilters{color:var(--dim);font-size:.86rem;margin-left:auto}
+.countline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:20px 2px 6px}
+#eventCount{font-weight:900}
+.year-group{margin-top:26px}
+.year-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-bottom:14px}
+.year-head h3{font-family:var(--serif);font-size:1.35rem}
+.year-head small{color:var(--dim)}
+.tickets{list-style:none;display:grid;gap:12px}
+.ticket{display:grid;grid-template-columns:86px 1fr;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
+.ticket>*{min-width:0}
+.datebox{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:16px 6px;border-right:1px dashed var(--line2);background:rgba(255,255,255,.03);text-align:center}
+.datebox .month{font-size:.8rem;font-weight:900;color:var(--cyan);letter-spacing:.08em}
+.datebox .day{font-family:var(--serif);font-size:2rem;font-weight:800;line-height:1.15}
+.datebox .weekday{font-size:.78rem;color:var(--dim);font-weight:700}
+.ticket-body{padding:16px 20px}
+.ticket-top{margin-bottom:6px}
+.status{display:inline-block;padding:2px 11px;border-radius:999px;font-size:.74rem;font-weight:900;letter-spacing:.06em}
+.status.past{background:rgba(111,227,187,.16);color:var(--mint);border:1px solid rgba(111,227,187,.4)}
+.status.future{background:rgba(255,176,120,.14);color:var(--amber);border:1px solid rgba(255,176,120,.45)}
+.ticket-title{display:block;font-weight:900;font-size:1.04rem;line-height:1.55;color:var(--ink);overflow-wrap:anywhere}
+.ticket-title:hover{color:var(--cyan)}
+.venue{margin-top:5px;color:var(--muted);font-size:.92rem;overflow-wrap:anywhere}
+.times{color:var(--dim);font-size:.86rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{padding:2px 11px;border:1px solid var(--line);border-radius:999px;font-size:.78rem;font-weight:700;color:var(--muted);background:rgba(255,255,255,.03)}
+.event-action{margin-top:10px;font-size:.88rem;font-weight:700}
+.event-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.mini-btn{min-height:40px;padding:7px 15px;border:1px solid var(--line);border-radius:999px;font-size:.84rem;font-weight:700;color:var(--muted);transition:.2s}
+.mini-btn:hover{border-color:var(--cyan);color:#fff}
+.mini-btn.is-favorite{border-color:rgba(255,176,120,.6);color:var(--amber);background:rgba(255,176,120,.10)}
+.event-memo-preview{margin-top:10px;padding:10px 14px;border-left:3px solid var(--violet);border-radius:0 12px 12px 0;background:rgba(167,139,250,.10);color:#e6defc;font-size:.9rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.more-events{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 4px}
+.more-events small{color:var(--dim);font-size:.84rem}
+
+/* tools */
+.tools-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.tools-grid>*{min-width:0}
+.tool-card{padding:clamp(18px,3vw,26px);border:1px solid var(--line);border-radius:18px;background:rgba(13,19,40,.5)}
+.tool-card h3{font-family:var(--serif);font-size:1.2rem;margin-bottom:6px}
+.tool-card p{color:var(--muted);font-size:.9rem}
+.tool-card .wide{grid-column:1/-1}
+.id-form,.compare-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.id-form label{width:100%;font-weight:900;font-size:.88rem;color:var(--muted)}
+.id-form input,.compare-form input{flex:1 1 200px;min-width:0;min-height:48px;padding:10px 16px;border:1px solid var(--line2);border-radius:12px;background:rgba(4,9,26,.72);outline:none}
+.id-form input:focus,.compare-form input:focus{border-color:var(--cyan)}
+.shareline{width:100%;color:var(--dim);font-size:.84rem}
+.compare-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 4px}
+.compare-stat{padding:12px 8px;border:1px solid var(--line);border-radius:14px;background:var(--card2);text-align:center}
+.compare-stat b{display:block;font-family:var(--serif);font-size:1.5rem;color:#fff}
+.compare-stat small{color:var(--muted);font-size:.78rem;font-weight:700}
+.compare-status{margin-top:10px;color:var(--dim);font-size:.86rem}
 .compare-results{display:grid;gap:8px}
-.compare-event{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(4,9,26,.25)}
-.compare-event strong{display:block;font-size:.86rem;overflow-wrap:anywhere}
-.compare-event small{display:block;color:var(--muted);font-size:.75rem}
-.compare-status{margin-top:10px;color:var(--dim);font-size:.76rem}
-.guide-panel{margin:30px 0;padding:18px;border:1px solid var(--line);border-radius:16px;background:rgba(20,31,53,.55)}
-.guide-panel summary{cursor:pointer;font-weight:700;color:#fff}
-.guide-panel h3{font-size:.9rem;margin:14px 0 4px}
-.guide-panel p,.guide-panel li{font-size:.8rem;color:var(--muted);line-height:1.75}
-.guide-panel ul{padding-left:20px}
-@media(max-width:520px){.compare-form{grid-template-columns:1fr}.compare-summary{gap:5px}.compare-stat{padding:10px 4px}.compare-stat b{font-size:1.25rem}.compare-event{align-items:flex-start;flex-direction:column}}
-.more-events{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:22px 0}.more-events small{color:var(--dim);font-size:.78rem}
+.compare-event{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.03)}
+.compare-event strong{display:block;font-size:.9rem;overflow-wrap:anywhere;line-height:1.5}
+.compare-event small{display:block;color:var(--muted);font-size:.8rem}
+.compare-event a{flex:none;font-weight:700;font-size:.86rem}
+.personal-summary{margin-top:12px;font-weight:900;color:var(--cyan)}
+.personal-actions,.data-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.cache-hint{color:var(--dim);font-size:.86rem}
+details.guide-panel{margin-top:16px;border:1px solid var(--line);border-radius:18px;background:rgba(13,19,40,.5);padding:6px 22px 14px}
+details.guide-panel summary{cursor:pointer;font-weight:900;padding:14px 0;min-height:44px}
+details.guide-panel h3{margin:14px 0 6px;font-size:1rem}
+details.guide-panel ul{padding-left:1.3em;color:var(--muted);font-size:.92rem}
+details.guide-panel p{color:var(--muted);font-size:.92rem;margin-top:10px}
+
+/* footer */
+footer{margin-top:56px;padding:34px 0 44px;border-top:1px solid var(--line);color:var(--dim);font-size:.88rem}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-bottom:14px;font-weight:700}
+
+@media (max-width:900px){
+  .travel-map-layout{grid-template-columns:1fr}
+  .chart-grid{grid-template-columns:1fr}
+  .annual-calendar{grid-template-columns:repeat(3,1fr)}
+  .tools-grid{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  html{scroll-padding-top:122px}
+  .wrap{width:calc(100% - 32px)}
+  .nav-links{gap:0}
+  .nav-links a{padding:8px 8px;font-size:.84rem}
+  .brand span.brand-name{display:none}
+  .share-btn{padding:8px 11px}
+  .share-label{display:none}
+  .hero{padding-top:92px}
+  .stats{gap:8px}
+  .stat{padding:12px 4px 9px}
+  .stat small{font-size:.76rem}
+  .report-stats{grid-template-columns:repeat(2,1fr)}
+  .annual-calendar{grid-template-columns:repeat(2,1fr);gap:10px}
+  .ticket{grid-template-columns:68px 1fr}
+  .datebox .day{font-size:1.6rem}
+  .ticket-body{padding:14px 15px}
+  .compare-summary{grid-template-columns:repeat(3,1fr);gap:6px}
+  .compare-stat b{font-size:1.2rem}
+  .id-form .btn,.compare-form .btn{flex:1 1 auto}
+  #activeFilters{margin-left:0}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
 </style>
 </head>
 <body>
-<header class="nav"><div class="wrap"><div class="brand"><span class="brand-dot"></span>EVENT ARCHIVE</div><span class="nav-note">イベンターノート参加記録ビューアー</span></div></header>
-<section class="hero">
-  <div class="wrap">
-    <span class="kicker">EVENTERNOTE ARCHIVE</span>
-    <h1>参戦イベント</h1>
-    <p class="subtitle">イベンターノートに登録された参加イベントを、見やすいチケット形式で表示します。</p>
-    <form class="id-form" id="idForm">
-      <label for="userId">イベンターノート ID</label>
-      <input id="userId" name="id" autocomplete="off" spellcheck="false" maxlength="40" pattern="[A-Za-z0-9_-]+" placeholder="例：ayu_11039" required>
-      <button class="btn" type="submit">このIDで表示</button>
-      <div class="shareline"><span>URLに ?id=ユーザーID を付けるだけでも切り替えできます。</span><button type="button" class="btn soft" id="shareBtn">この一覧を共有</button></div>
-    </form>
-  </div>
-</section>
-<main class="wrap block">
-  <h2 id="listHeading">参戦イベント一覧</h2>
-  <p class="lead" id="listLead">公開されているイベンターノートのイベント情報を取得しています。</p>
-  <div class="year-switcher"><label for="eventYearSelect">表示する年</label><select id="eventYearSelect" aria-label="イベントを表示する年" disabled><option>年度を確認中…</option></select><span id="yearScopeNote">選択した年のイベントだけを読み込みます。</span></div>
-  <div class="statusline" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">読み込み準備中…</span></div>
-  <div class="data-actions"><button type="button" class="btn soft" id="refreshData">最新データに更新</button><button type="button" class="btn soft" id="clearCache">このIDの保存データを削除</button><span class="cache-hint" id="cacheStatus">保存データを確認できます</span></div>
-  <div class="progress"><span id="progressBar"></span></div>
-  <div class="stats" id="stats">
-    <div class="stat"><b>—</b><small>登録イベント</small></div>
-    <div class="stat"><b>—</b><small>参戦済み</small></div>
-    <div class="stat"><b>—</b><small>これからの予定</small></div>
-  </div>
+<a class="skip" href="#map">参戦マップへ</a>
+<header class="nav"><div class="wrap nav-in">
+  <a class="brand" href="./"><span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.6 8.6 21 9.3 16.2 13.7 17.6 20 12 16.7 6.4 20 7.8 13.7 3 9.3 9.4 8.6Z"/></svg></span><span class="brand-name">Ayu 推し活ノート</span></a>
+  <nav class="nav-links" aria-label="サイト内">
+    <a href="./">トップ</a>
+    <a href="./annual-report/">年間レポート</a>
+    <a href="./event-list.html" aria-current="page">詳しい分析</a>
+  </nav>
+  <button type="button" class="share-btn" id="shareBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16.1a3 3 0 0 0-2 .8L8.9 12.7a3.3 3.3 0 0 0 0-1.4l7-4.1a3 3 0 1 0-.9-1.7l-7 4.1a3 3 0 1 0 0 4.8l7.1 4.2a3 3 0 1 0 3-2.5Z"/></svg><span class="share-label">共有</span></button>
+</div></header>
 
-  <section class="insights" id="insights" aria-label="イベント参加分析">
-    <div class="insights-head">
-      <div><h2>イベント参加レポート</h2><p class="lead" style="margin:3px 0 0">1年間の思い出と、これまでの参加傾向を可視化。</p></div>
-      <div class="insights-actions">
-        <select class="report-select" id="reportYear" aria-label="集計する年"></select>
-        <a class="btn soft" href="annual-report/">1枚の年間レポートを作成</a>
-        <button type="button" class="btn soft" id="copyReport">レポートをコピー</button>
-        <button type="button" class="btn soft" id="saveShareCard">X用画像を保存（開催済み＋予定）</button>
-        <button type="button" class="btn soft" id="shareToX">X投稿文を作成</button>
-        <button type="button" class="btn soft" id="calendarExport">予定をカレンダー出力</button>
-        <button type="button" class="btn soft" id="csvExport">CSV出力</button>
-      </div>
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">Event Archive</span>
+  <h1>詳しい分析</h1>
+  <p class="hero-lead">通ってきた現場の記録を、場所と年と月から振り返ります。国内も海外も、記録のひとつとして並べています。</p>
+  <div class="hero-panel">
+    <h2 id="listHeading">参戦イベント一覧</h2>
+    <p class="lead" id="listLead">公開されているイベンターノートのイベント情報を取得しています。</p>
+    <div class="year-switcher">
+      <label for="eventYearSelect">表示する年</label>
+      <select id="eventYearSelect" aria-label="イベントを表示する年" disabled><option>年度を確認中…</option></select>
+      <span id="yearScopeNote">選択した年のイベントだけを読み込みます。</span>
     </div>
-    <div class="report-stats" id="reportStats"></div>
-    <div class="chart-grid">
-      <div class="chart-panel"><h3 id="monthChartTitle">月別イベント参加数</h3><div class="month-chart" id="monthChart"></div></div>
-      <div class="chart-panel"><h3 id="performerRankTitle">よく参加している出演者</h3><div class="rank-list" id="performerRank"></div></div>
-      <div class="chart-panel"><h3 id="venueRankTitle">よく訪れている会場</h3><div class="rank-list" id="venueRank"></div></div>
+    <div class="stats" id="stats">
+      <div class="stat"><b>—</b><small>登録イベント</small></div>
+      <div class="stat"><b>—</b><small>参戦済み</small></div>
+      <div class="stat"><b>—</b><small>これからの予定</small></div>
     </div>
-    <section class="travel-map-panel" aria-label="国内・海外の参戦マップ">
-      <div class="travel-map-heading">
-        <div><h3>参戦マップ</h3><p>イベントの会場情報から参加した地域を集計します。判定できない会場は手動で設定できます。</p></div>
+    <div class="statusline" aria-live="polite"><span class="dot" id="statusDot"></span><span id="statusText">読み込み準備中…</span></div>
+    <div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+  </div>
+</div></div>
+
+<div class="chips"><div class="wrap chips-in" aria-label="ページ内">
+  <a href="#map">参戦マップ</a>
+  <a href="#report">レポート</a>
+  <a href="#calendar">カレンダー</a>
+  <a href="#records">記録一覧</a>
+  <a href="#tools">ツール</a>
+</div></div>
+
+<main class="wrap">
+  <section class="block" id="map" aria-label="国内・海外の参戦マップ">
+    <div class="sec-head">
+      <h2>参戦マップ</h2>
+      <p>会場の場所から、通った地域を集計しています。色の付いた都道府県や海外の参戦先を押すと、記録一覧がその地域だけに絞り込まれます。</p>
+    </div>
+    <div class="panel">
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start">
+        <div class="travel-summary" id="travelMapSummary" style="flex:1 1 auto;margin-bottom:0"></div>
         <button type="button" class="btn soft" id="clearLocationFilter" hidden>地域の絞り込みを解除</button>
       </div>
-      <div class="travel-map-summary" id="travelMapSummary"></div>
-      <div class="travel-map-layout">
+      <div class="travel-map-layout" style="margin-top:16px">
         <div class="travel-map-card">
           <div class="map-section-heading"><strong>🇯🇵 国内・47都道府県</strong><span id="japanMapCount">—</span></div>
           <div class="japan-map-shell"><svg id="japanPrefectureMap" viewBox="0 0 2000 2000" role="group" aria-label="参加した都道府県を選択できる日本地図"></svg></div>
           <div class="map-legend"><span><i class="legend-swatch level1"></i>1回</span><span><i class="legend-swatch level2"></i>2〜4回</span><span><i class="legend-swatch level3"></i>5回以上</span><span><i class="legend-swatch none"></i>未参加・未判定</span></div>
-          <div class="map-selected-note" id="japanMapNote">地図の色が付いた都道府県を押すと、その地域のイベントに絞り込めます。</div>
+          <p class="map-selected-note" id="japanMapNote">地図の色が付いた都道府県を押すと、その地域のイベントに絞り込めます。</p>
           <div class="prefecture-ranking" id="prefectureRanking"></div>
         </div>
-        <div class="travel-map-card overseas-card">
+        <div class="travel-map-card">
           <div class="map-section-heading"><strong>🌏 海外の参戦先</strong><span id="overseasMapCount">—</span></div>
           <div class="overseas-destinations" id="overseasDestinations"><p class="insight-note">海外公演の会場が見つかると、ここに表示されます。</p></div>
-          <p class="map-help">台湾・香港など、国や地域ごとにまとめます。都市名や会場名だけで判定できない場合は、下の手動設定をご利用ください。</p>
+          <p class="map-help">国や地域ごとにまとめます。会場名だけで判定できないときは、イベント名（「香港公演」など）からも判定します。</p>
         </div>
       </div>
       <details class="location-editor">
@@ -298,54 +403,151 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
         <div id="unknownVenueEditor"><p class="insight-note">未判定の会場はありません。</p></div>
       </details>
       <p class="map-credit">地図素材：<a href="https://github.com/lalamalink/japan-map-svg" target="_blank" rel="noopener noreferrer">lalamalink / 日本の都道府県SVG地図</a>（CC0 1.0）。会場情報からの自動判定は目安です。</p>
-    </section>
-    <p class="insight-note" id="reportNote">取得できたイベント情報をもとに集計しています。出演者・会場が未登録のイベントはランキングに含まれません。</p>
+    </div>
   </section>
 
-  <section class="calendar-section" aria-label="年間参加カレンダー">
-    <div class="section-head"><div><h2>年間カレンダー</h2><p>イベントのある日を押すと、その日のイベントだけに絞り込めます。</p></div><span class="calendar-legend"><i style="display:inline-block;width:8px;height:8px;border-radius:3px;background:var(--accent2)"></i>イベント登録あり</span></div>
+  <section class="block" id="report" aria-label="イベント参加分析">
+    <div class="sec-head">
+      <h2>レポート</h2>
+      <p>選んだ年の参加傾向をまとめます。月ごとの参加数、よく会えた出演者、よく通った会場。</p>
+    </div>
+    <div class="panel" id="insights">
+      <div class="report-head">
+        <div class="year-switcher" style="margin-top:0">
+          <label for="reportYear">集計する年</label>
+          <select class="report-select" id="reportYear" aria-label="集計する年"></select>
+        </div>
+        <div class="report-actions">
+          <a class="btn soft" href="./annual-report/">年間レポートを開く</a>
+          <button type="button" class="btn soft" id="copyReport">レポートをコピー</button>
+          <button type="button" class="btn soft" id="saveShareCard">X用画像を保存</button>
+          <button type="button" class="btn soft" id="shareToX">X投稿文を作成</button>
+          <button type="button" class="btn soft" id="calendarExport">予定をカレンダー出力</button>
+          <button type="button" class="btn soft" id="csvExport">CSV出力</button>
+        </div>
+      </div>
+      <div class="report-stats" id="reportStats"></div>
+      <div class="chart-grid">
+        <div class="chart-panel"><h3 id="monthChartTitle">月別イベント参加数</h3><div class="month-chart" id="monthChart"></div></div>
+        <div class="chart-panel"><h3 id="performerRankTitle">よく参加している出演者</h3><div class="rank-list" id="performerRank"></div></div>
+        <div class="chart-panel"><h3 id="venueRankTitle">よく訪れている会場</h3><div class="rank-list" id="venueRank"></div></div>
+      </div>
+      <p class="insight-note" id="reportNote">取得できたイベント情報をもとに集計しています。出演者・会場が未登録のイベントはランキングに含まれません。</p>
+    </div>
+  </section>
+
+  <section class="block" id="calendar" aria-label="年間参加カレンダー">
+    <div class="sec-head">
+      <h2>年間カレンダー</h2>
+      <p>レポートで選んだ年のカレンダーです。イベントのある日を押すと、その日の記録だけに絞り込めます。 <span class="calendar-legend"><i></i>イベント登録あり</span></p>
+    </div>
     <div class="annual-calendar" id="annualCalendar"><p class="empty">イベントを読み込むと表示されます。</p></div>
     <div class="calendar-selection" id="calendarSelection" hidden><span id="calendarSelectionText"></span><button type="button" class="btn soft" id="clearCalendarDay">解除</button></div>
   </section>
-  <section class="compare-panel" aria-label="他のユーザーとの参戦履歴比較">
-    <h2>参戦履歴を友達と比較</h2>
-    <p class="compare-lead">もう1人のイベンターノートIDを入力すると、同じイベントに参加した履歴や共通の出演者を確認できます。ログイン情報は不要です。</p>
-    <form class="compare-form" id="compareForm"><input id="compareId" name="compareId" maxlength="40" pattern="[A-Za-z0-9_-]+" placeholder="比較するユーザーID（例：user_123）" required><button class="btn" type="submit" id="compareButton">共通イベントを調べる</button></form>
-    <div id="compareOutput" aria-live="polite"><p class="insight-note">まず自分のイベント一覧を読み込んでから、比較したいIDを入力してください。</p></div>
+
+  <section class="block" id="records" aria-label="参戦記録の一覧">
+    <div class="sec-head">
+      <h2>記録一覧</h2>
+      <p>表示中の年の記録を、半券のように並べています。検索や絞り込みで探せます。</p>
+    </div>
+    <div class="filter-box">
+      <div class="filter-title">表示するイベント</div>
+      <div class="pills" id="eventModes"></div>
+      <div class="filter-title">検索</div>
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 9.5 5a4.5 4.5 0 0 1 0 9z"/></svg>
+        <input class="search-box" id="searchBox" type="search" placeholder="イベント名・会場名・出演者・日付で検索…" autocomplete="off" aria-label="イベント名・会場名・出演者・日付で検索">
+      </div>
+      <div class="filter-title">年で絞り込む</div>
+      <div class="pills" id="years"></div>
+      <div class="filter-title">出演者で絞り込む</div>
+      <div class="pills" id="performers"></div>
+      <div class="filter-toolbar">
+        <label for="sortOrder">並び順</label>
+        <select class="report-select" id="sortOrder"><option value="desc">新しい順</option><option value="asc">古い順</option></select>
+        <span id="activeFilters">すべて表示</span>
+      </div>
+    </div>
+    <div class="countline"><span id="eventCount">イベントを読み込んでいます。</span><a id="sourceLink" href="https://www.eventernote.com/" target="_blank" rel="noopener noreferrer">イベンターノート ↗</a></div>
+    <div id="eventList"><p class="empty">公開イベント一覧を読み込んでいます。</p></div>
   </section>
-  <section class="personal-panel" aria-label="自分用のお気に入りとメモ">
-    <div class="personal-copy"><h2>自分用のお気に入り・メモ</h2><p>感想、座席、グッズ、同行者などを記録できます。メモはこのブラウザ内だけに保存され、共有URLには含まれません。</p><div class="personal-summary" id="personalSummary">お気に入り 0件 ／ メモ 0件</div></div>
-    <div class="personal-actions"><button type="button" class="btn soft" id="backupPersonal">バックアップ</button><button type="button" class="btn soft" id="restorePersonal">復元</button><button type="button" class="btn soft" id="clearPersonal">データ削除</button><input type="file" id="restoreFile" accept="application/json,.json" hidden></div>
+
+  <section class="block" id="tools" aria-label="ツール">
+    <div class="sec-head">
+      <h2>ツール</h2>
+      <p>表示するIDの切り替え、友達との比較、自分用のメモ、データの更新。普段は使わなくて大丈夫なものは、ここにまとめています。</p>
+    </div>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <h3>表示するIDを切り替える</h3>
+        <p>別のイベンターノートIDの公開記録も表示できます。URLに ?id=ユーザーID を付けても切り替えられます。</p>
+        <form class="id-form" id="idForm">
+          <label for="userId">イベンターノート ID</label>
+          <input id="userId" name="id" autocomplete="off" spellcheck="false" maxlength="40" pattern="[A-Za-z0-9_-]+" placeholder="例：ayu_11039" required>
+          <button class="btn" type="submit">このIDで表示</button>
+        </form>
+      </div>
+      <div class="tool-card">
+        <h3>データの更新</h3>
+        <p>Ayuの記録は毎日自動で同期されるデータから表示しています。表示が古いと感じたら更新してください。</p>
+        <div class="data-actions">
+          <button type="button" class="btn soft" id="refreshData">最新データに更新</button>
+          <button type="button" class="btn soft" id="clearCache">このIDの保存データを削除</button>
+          <span class="cache-hint" id="cacheStatus">保存データを確認できます</span>
+        </div>
+      </div>
+      <div class="tool-card">
+        <h3>参戦履歴を友達と比較</h3>
+        <p>もう1人のイベンターノートIDを入力すると、同じイベントに参加した履歴や共通の出演者を確認できます。ログイン情報は不要です。</p>
+        <form class="compare-form" id="compareForm">
+          <input id="compareId" name="compareId" maxlength="40" pattern="[A-Za-z0-9_-]+" placeholder="比較するユーザーID（例：user_123）" required aria-label="比較するユーザーID">
+          <button class="btn" type="submit" id="compareButton">共通イベントを調べる</button>
+        </form>
+        <div id="compareOutput" aria-live="polite"><p class="insight-note" style="margin-top:12px">まず自分のイベント一覧を読み込んでから、比較したいIDを入力してください。</p></div>
+      </div>
+      <div class="tool-card">
+        <h3>自分用のお気に入り・メモ</h3>
+        <p>記録一覧の各チケットから、感想・座席・グッズ・同行者などを記録できます。メモはこのブラウザ内だけに保存され、共有URLには含まれません。</p>
+        <div class="personal-summary" id="personalSummary">お気に入り 0件 ／ メモ 0件</div>
+        <div class="personal-actions">
+          <button type="button" class="btn soft" id="backupPersonal">バックアップ</button>
+          <button type="button" class="btn soft" id="restorePersonal">復元</button>
+          <button type="button" class="btn soft" id="clearPersonal">データ削除</button>
+          <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+    </div>
+    <details class="guide-panel">
+      <summary>初めて使う方へ・使い方とデータの取り扱い</summary>
+      <h3>使い方</h3>
+      <ul>
+        <li>イベンターノートのプロフィールURLに含まれるユーザーIDを入力します。</li>
+        <li>公開されている参加イベントを一覧・カレンダー・年間レポートで確認できます。</li>
+        <li>友達との比較には、比較相手の公開ユーザーIDを入力します。</li>
+      </ul>
+      <h3>データとプライバシー</h3>
+      <ul>
+        <li>このツールは非公式の閲覧ツールです。Eventernoteのパスワードやログイン情報は入力しないでください。</li>
+        <li>取得対象は公開プロフィール・公開イベント情報です。取得のため外部CORS中継サービスを経由する場合があります。</li>
+        <li>取得したイベントデータ、お気に入り、メモは利用者のブラウザ内に保存されます。メモは共有URLには含まれません。ブラウザのデータ削除で消える場合があるため、必要に応じてバックアップしてください。</li>
+        <li>X用画像には年間集計値とユーザーIDが含まれます。投稿前に内容を確認してください。</li>
+        <li>公開ページの構成や通信状況によって一部のイベントが取得できない場合があります。</li>
+      </ul>
+      <p>Eventernote公式サービスではありません。元データの内容・正確性・継続利用を保証するものではありません。大量アクセスや不具合がある場合は利用を控えてください。</p>
+      <p><a href="https://www.eventernote.com/pages/termsofservice" target="_blank" rel="noopener noreferrer">Eventernote利用規約</a> ／ <a href="https://cors.dev/docs" target="_blank" rel="noopener noreferrer">CORS中継サービスの説明</a> ／ <a href="https://github.com/ayu11039/ayu-oshi-note/issues" target="_blank" rel="noopener noreferrer">不具合・改善要望を報告</a></p>
+    </details>
   </section>
-  <div class="filter-title">表示するイベント</div><div class="pills" id="eventModes"></div>
-  <div class="filter-toolbar"><label for="sortOrder">並び順</label><select class="report-select" id="sortOrder"><option value="desc">新しい順</option><option value="asc">古い順</option></select><span id="activeFilters">すべて表示</span></div>
-  <div class="search-wrap">
-    <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 9.5 5a4.5 4.5 0 0 1 0 9z"/></svg>
-    <input class="search-box" id="searchBox" type="search" placeholder="イベント名・会場名・出演者・日付で検索…" autocomplete="off">
-  </div>
-  <div class="filter-title">年で絞り込む</div><div class="pills" id="years"></div>
-  <div class="filter-title">出演者で絞り込む</div><div class="pills" id="performers"></div>
-  <div class="countline"><span id="eventCount">イベントを読み込んでいます。</span><a id="sourceLink" href="https://www.eventernote.com/" target="_blank" rel="noopener noreferrer">イベンターノート ↗</a></div>
-  <div id="eventList"><p class="empty">公開イベント一覧を読み込んでいます。</p></div>
-<details class="guide-panel">
-    <summary>初めて使う方へ・使い方とデータの取り扱い</summary>
-    <h3>使い方</h3><ul>
-      <li>イベンターノートのプロフィールURLに含まれるユーザーIDを入力します。</li>
-      <li>公開されている参加イベントを一覧・カレンダー・年間レポートで確認できます。</li>
-      <li>友達との比較には、比較相手の公開ユーザーIDを入力します。</li>
-    </ul>
-    <h3>データとプライバシー</h3><ul>
-      <li>このツールは非公式の閲覧ツールです。Eventernoteのパスワードやログイン情報は入力しないでください。</li>
-      <li>取得対象は公開プロフィール・公開イベント情報です。取得のため外部CORS中継サービスを経由します。</li>
-      <li>取得したイベントデータ、お気に入り、メモは利用者のブラウザ内に保存されます。メモは共有URLには含まれません。ブラウザのデータ削除で消える場合があるため、必要に応じてバックアップしてください。</li>
-      <li>X用画像には年間集計値とユーザーIDが含まれます。投稿前に内容を確認してください。</li>
-      <li>公開ページの構成や通信状況によって一部のイベントが取得できない場合があります。</li>
-    </ul>
-    <p>Eventernote公式サービスではありません。元データの内容・正確性・継続利用を保証するものではありません。大量アクセスや不具合がある場合は利用を控えてください。</p>
-    <p><a href="https://www.eventernote.com/pages/termsofservice" target="_blank" rel="noopener noreferrer">Eventernote利用規約</a> ／ <a href="https://cors.dev/docs" target="_blank" rel="noopener noreferrer">CORS中継サービスの説明</a> ／ <a href="https://github.com/ayu11039/ayu-oshi-note/issues" target="_blank" rel="noopener noreferrer">不具合・改善要望を報告</a></p>
-  </details>
 </main>
-<footer><div class="wrap">Event Archive ・ イベンターノートの公開情報を表示する非公式ツールです。<br>Eventernoteおよびその運営者とは関係ありません。</div></footer>
+
+<footer><div class="wrap">
+  <div class="foot-links">
+    <a href="./">推し活ノート トップ</a>
+    <a href="./annual-report/">年間レポート</a>
+    <a href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">イベンターノート ↗</a>
+  </div>
+  Ayu 推し活ノート ・ イベンターノートの公開情報を表示する非公式ファンページです。<br>
+  Eventernoteおよびその運営者とは関係ありません。
+</div></footer>
 <script>
 (() => {
   'use strict';

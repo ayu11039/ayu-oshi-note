@@ -431,6 +431,9 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
 @media(max-width:640px){.id-form input{flex:1 1 170px;min-width:0}.id-form .back-ayu{flex:1 1 100%}.id-form label{width:100%}
 .toolbar .btn{flex:1 1 42%;white-space:nowrap;justify-content:center}
 .toolbar .data-note{flex:1 1 100%}}
+[hidden]{display:none!important}
+.load-banner{border:2px solid rgba(244,114,182,.75);background:rgba(236,72,153,.16);color:#ffe4f1;border-radius:16px;padding:16px 18px;margin:24px 0 4px;font-weight:900;line-height:1.7}
+.load-banner small{display:block;font-weight:700;color:#fbcfe8}
 </style>
 </head>
 <body>
@@ -574,6 +577,20 @@ function eventTitle(e, cls) {
            : h('span', { class: cls, text: e.title });
 }
 
+function viewState() {
+  const sess = (activeSession && activeSession.id === currentId) ? activeSession : null;
+  if (!sess || sess.total === null) return { sess, state: 'complete', got: events.length, total: events.length };
+  if (year === 'all') {
+    if (sess.finished) return { sess, state: sess.complete ? 'complete' : 'incomplete', got: sess.pool.size, total: sess.total };
+    return { sess, state: 'loading', got: sess.pool.size, total: sess.total };
+  }
+  const got = sess.yearCounts.get(year) || 0;
+  const total = sess.yearTotals.get(year);
+  if (total !== undefined && got >= total) return { sess, state: 'complete', got, total };
+  if (sess.finished) return { sess, state: sess.complete ? 'complete' : 'incomplete', got, total: total ?? got };
+  if (sess.loadedYears.has(year)) return { sess, state: 'loading', got, total: total ?? got };
+  return { sess, state: 'loading', got, total: total ?? got };
+}
 function render() {
   const s = summarize(year);
   const label = scopeLabel(year);
@@ -636,15 +653,27 @@ function render() {
       }))));
   }
 
-  $('#report').replaceChildren(
+  const vs = viewState();
+  const partial = vs.state !== 'complete';
+  const banner = partial ? h('div', { class: 'load-banner', role: 'status' },
+    vs.state === 'loading'
+      ? '読み込み中です。' + vs.got + ' / ' + vs.total + '件まで取得しました（あと' + Math.max(vs.total - vs.got, 0) + '件）。'
+      : '⚠ ' + vs.got + ' / ' + vs.total + '件しか取得できませんでした（' + Math.max(vs.total - vs.got, 0) + '件足りません）。',
+    h('small', { text: vs.state === 'loading'
+      ? '下の数字と一覧は途中経過です。そろうまで少し待ってください。'
+      : '下の数字と一覧は足りない状態の集計です。「もう一度取得する」を押してください。' })) : null;
+  $('#report').replaceChildren(...[
+    banner,
     h('section', { class: 'block', 'aria-label': label + 'のサマリー' },
       h('p', { class: 'sec-eyebrow', text: 'Summary' }),
       h('h2', {}, label + 'の', h('span', { class: 'u', text: '記録' })),
-      h('p', { class: 'sec-lead', text: s.future.length
-        ? '全' + s.rows.length + '件（参戦済み' + s.past.length + '件＋これからの予定' + s.future.length + '件）の振り返りです。'
-        : '全' + s.rows.length + '件、すべて参戦済みの記録です。' }),
+      h('p', { class: 'sec-lead', text: partial
+        ? '現在' + s.rows.length + '件 / 全' + vs.total + '件を取得済みです（' + (vs.state === 'loading' ? '読み込み中' : '不足しています') + '）。'
+        : (s.future.length
+          ? '全' + s.rows.length + '件（参戦済み' + s.past.length + '件＋これからの予定' + s.future.length + '件）の振り返りです。'
+          : '全' + s.rows.length + '件、すべて参戦済みの記録です。') }),
       h('div', { class: 'stats' },
-        stat('イベント総数', s.rows.length, '件', isAll
+        stat(partial ? 'イベント総数（途中）' : 'イベント総数', partial ? s.rows.length + ' / ' + vs.total : s.rows.length, '件', isAll
           ? (s.busiestYear ? '一番多かったのは' + s.busiestYear.m + '（' + (s.busiestYear.past + s.busiestYear.future) + '件）' : '予定を含めた全件')
           : (s.busiestMonth && s.busiestMonth.past + s.busiestMonth.future > 0
             ? '一番多かったのは' + s.busiestMonth.m + '月（' + (s.busiestMonth.past + s.busiestMonth.future) + '件）' : '予定を含めた全件')),
@@ -689,9 +718,9 @@ function render() {
       highlights.length ? h('div', { class: 'highlights' }, highlights.slice(0, 6)) : null),
     h('section', { class: 'block', 'aria-label': label + 'のイベント一覧' },
       h('p', { class: 'sec-eyebrow', text: 'All Events' }),
-      h('h2', {}, label + 'の', h('span', { class: 'u', text: '全記録' })),
+      h('h2', {}, label + 'の', h('span', { class: 'u', text: partial ? '記録（途中）' : '全記録' })),
       h('p', { class: 'sec-lead', text: isAll ? '新しい順に、年月ごとに並べています。タイトルを押すとイベンターノートのページが開きます。' : '新しい順に、月ごとに並べています。タイトルを押すとイベンターノートのページが開きます。' }),
-      monthGroups.length ? monthGroups : h('div', { class: 'empty', text: '記録はまだありません。' })));
+      monthGroups.length ? monthGroups : h('div', { class: 'empty', text: '記録はまだありません。' }))].filter(Boolean));
 
   const ys = $('#yearSelect'); if (ys) ys.value = String(year);
   const url = new URL(location.href);
@@ -711,6 +740,9 @@ function renderYears() {
       .concat(sess.years.map(y => {
         if (sess.loadedYears.has(y)) {
           const sm = summarize(y);
+          const yt = sess.yearTotals.get(y);
+          if (yt !== undefined && sm.rows.length < yt)
+            return { v: String(y), t: y + '年（' + (sess.finished ? '不足 ' : '読み込み中 ') + sm.rows.length + ' / ' + yt + '件）' };
           return { v: String(y), t: y + '年（' + sm.past.length + '件' + (sm.future.length ? '＋予定' + sm.future.length : '') + '）' };
         }
         return { v: String(y), t: y + '年（' + (sess.yearTotals.get(y) || 0) + '件）' };
@@ -863,17 +895,17 @@ function saveImageNow() {
 }
 $('#saveImage').addEventListener('click', async () => {
   const sess = activeSession;
-  if (sess && sess.id === currentId && !sess.finished) {
+  if (sess && sess.id === currentId && viewState().state !== 'complete') {
+    if (sess.finished) { toast('記録が足りない状態のため、画像は保存できません。「もう一度取得する」を押してください'); return; }
     const btn = $('#saveImage');
     btn.disabled = true;
     const orig = btn.textContent;
     btn.textContent = '読み込み中…';
-    try {
-      if (year === 'all') await sess.donePromise;
-      else if (!sess.loadedYears.has(year)) await sess.ensureYear(year);
-    } finally { btn.disabled = false; btn.textContent = orig; }
+    try { await sess.donePromise; }
+    finally { btn.disabled = false; btn.textContent = orig; }
     if (sess !== activeSession) return;
     events = sess.rowsSorted();
+    if (viewState().state !== 'complete') { toast('記録が足りない状態のため、画像は保存できません。「もう一度取得する」を押してください'); return; }
   }
   saveImageNow();
 });
@@ -939,8 +971,9 @@ async function requestHtmlRaw(url) {
         first.then(v => ({ v }), e => { throw e; }),
         hedged.then(v => ({ v }), e => { throw e; })
       ]).catch(async e => {
+        // HTTPエラーは即座に再試行へ（ヘッジ待ちで数秒止まらない）
+        if (e && e.status) throw e;
         // 片方が失敗しても、もう片方が生きていればそちらを待つ
-        if (e && (e.status === 404 || e.status === 410)) throw e;
         return Promise.any([first, hedged]).then(v => ({ v }));
       });
       settled = true;
@@ -1415,7 +1448,9 @@ function sessionUiUpdate(sess, force) {
   } else {
     const elapsed = Math.floor((Date.now() - sess.startedAt) / 1000);
     let eta = '';
-    if (elapsed >= 3 && sess.pool.size > 0 && sess.total > sess.pool.size) {
+    if (sess._lastPool !== sess.pool.size) { sess._lastPool = sess.pool.size; sess._lastProgressAt = Date.now(); }
+    const stalled = sess._lastProgressAt && Date.now() - sess._lastProgressAt > 10000;
+    if (!stalled && elapsed >= 3 && sess.pool.size > 0 && sess.total > sess.pool.size) {
       const rate = sess.pool.size / elapsed;
       const remain = Math.ceil((sess.total - sess.pool.size) / rate);
       if (remain > 0 && remain < 600) eta = '・あと約' + remain + '秒';
@@ -1424,7 +1459,7 @@ function sessionUiUpdate(sess, force) {
     const prog = sess.pool.size + ' / ' + sess.total + '件（' + elapsed + '秒経過' + eta + '）' + slow;
     if (year === 'all') {
       note.textContent = '@' + sess.id + ' ／ 読み込み中… ' + prog;
-    } else if (sess.loadedYears.has(year)) {
+    } else if (sess.loadedYears.has(year) && (sess.yearTotals.get(year) === undefined || (sess.yearCounts.get(year) || 0) >= sess.yearTotals.get(year))) {
       note.textContent = '@' + sess.id + ' ／ ' + year + '年を表示中。ほかの年も読み込み中… ' + prog;
     } else {
       note.textContent = '@' + sess.id + ' ／ ' + year + '年を読み込み中… ' + prog;
@@ -1440,7 +1475,7 @@ function sessionUiUpdate(sess, force) {
     return;
   }
   if (sess.loadedYears.has(year) || sess.finished) {
-    const sig = sess.id + ':' + year + ':' + (sess.yearCounts.get(year) || 0) + ':' + sess.finished;
+    const sig = sess.id + ':' + year + ':' + (sess.yearCounts.get(year) || 0) + ':' + sess.pool.size + ':' + sess.finished + ':' + sess.complete;
     if (force || sig !== lastRenderedSig) { lastRenderedSig = sig; render(); }
   } else {
     const sig = sess.id + ':loading:' + year;

@@ -417,6 +417,20 @@ input::placeholder,textarea::placeholder{color:#93a7c4}
 footer{color:#93a7c4}footer a{color:#b9c9e2}
 .stat b,.trail-year .n b{background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#7dd3fc!important}
 @media print{body{background:#fff!important;color:#111!important}}
+
+/* ===== ID input (ほかの人の記録も見られる) ===== */
+.id-form{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.id-form label{font-weight:900;color:var(--muted);font-size:.92rem}
+.id-form input{min-height:50px;padding:11px 18px;border-radius:999px;border:1.5px solid rgba(180,210,255,.4);background:#101c31;color:#f2f7ff;font:inherit;font-weight:700;width:min(260px,100%)}
+.id-form input:focus-visible{outline:3px solid rgba(56,189,248,.7);outline-offset:2px}
+.id-form .btn{min-height:50px}
+.back-ayu{font-weight:900;color:#7dd3fc;text-decoration:underline;text-underline-offset:3px}
+.back-ayu:hover{color:#f2f7ff}
+.oshi-row{grid-template-columns:minmax(6.5em,11em) 1fr 3.2em}
+.oshi-row .name{overflow-wrap:anywhere;line-height:1.45}
+@media(max-width:640px){.id-form input{flex:1 1 170px;min-width:0}.id-form .back-ayu{flex:1 1 100%}.id-form label{width:100%}
+.toolbar .btn{flex:1 1 42%;white-space:nowrap;justify-content:center}
+.toolbar .data-note{flex:1 1 100%}}
 </style>
 </head>
 <body>
@@ -426,7 +440,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   <div class="wrap nav-in">
     <a class="brand" href="../" aria-label="推し活ノートのトップへ">
       <span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <span class="name">Ayu</span>
+      <span class="name" id="brandName">Ayu</span>
     </a>
     <nav class="nav-links" aria-label="ページ内リンク">
       <a href="../">トップ</a>
@@ -440,9 +454,15 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   <div class="wrap">
     <p class="eyebrow">Annual Report</p>
     <h1><span id="titleYear">—</span>の<span class="u">振り返り</span></h1>
-    <p class="lead">Ayu（@ayu_11039）の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。</p>
+    <p class="lead" id="leadText">Ayu（@ayu_11039）の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。</p>
 
     <div class="years"><label for="yearSelect">振り返る年</label><select class="year-select" id="yearSelect" aria-label="振り返る年を選ぶ"></select></div>
+    <form class="id-form" id="idForm">
+      <label for="idInput">イベンターノートIDを入れて、自分の振り返りを作る</label>
+      <input id="idInput" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="イベンターノートID" aria-label="イベンターノートID">
+      <button class="btn" type="submit">表示する</button>
+      <a class="back-ayu" id="backAyu" href="./" hidden>Ayuの記録に戻る</a>
+    </form>
     <div class="toolbar">
       <button class="btn primary" id="saveImage" type="button">X投稿用画像を保存</button>
       <button class="btn" id="shareBtn" type="button">このページのリンクを共有</button>
@@ -455,8 +475,8 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
 
 <footer>
   <div class="wrap foot-in">
-    <p>© Ayu (@ayu_11039) ・ 非公式ファンサイト</p>
-    <p><a href="../">推し活ノートへ戻る</a>　／　<a href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">イベンターノートの全記録 ↗</a></p>
+    <p id="footCopy">© Ayu (@ayu_11039) ・ 非公式ファンサイト</p>
+    <p><a href="../">推し活ノートへ戻る</a>　／　<a id="footEventernote" href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">イベンターノートの全記録 ↗</a></p>
   </div>
 </footer>
 
@@ -472,6 +492,9 @@ const OSHI = [
   { key: 'Pyxis', name: 'Pyxis', color: '#cbd5e1' }
 ];
 let events = [], updatedAt = '', year = null;
+const DEFAULT_ID = 'ayu_11039';
+let currentId = DEFAULT_ID;
+const isAyu = () => currentId === DEFAULT_ID;
 
 function h(tag, attrs, ...children) {
   const el = document.createElement(tag);
@@ -534,7 +557,13 @@ function summarize(y) {
     future: future.filter(e => e.date.startsWith(yy)).length
   }));
   const busiestYear = yearBars.slice().sort((a, b) => (b.past + b.future) - (a.past + a.future))[0];
-  return { rows, past, future, venues, days, months, activeMonths, topVenues, oshi, other, chrono, overseas, busiestMonth, multiDays, yearBars, busiestYear };
+  const byPerformer = {};
+  rows.forEach(e => [...new Set(e.who)].forEach(n => { if (n) byPerformer[n] = (byPerformer[n] || 0) + 1; }));
+  const perfColors = ['#38bdf8', '#f472b6', '#7dd3fc', '#f9a8d4', '#cbd5e1'];
+  const topPerformers = Object.entries(byPerformer)
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+    .slice(0, 5).map(([name, n], i) => ({ name, n, color: perfColors[i % perfColors.length] }));
+  return { rows, past, future, venues, days, months, activeMonths, topVenues, oshi, other, chrono, overseas, busiestMonth, multiDays, yearBars, busiestYear, topPerformers };
 }
 
 function eventTitle(e, cls) {
@@ -548,7 +577,7 @@ function render() {
   const label = scopeLabel(year);
   const isAll = year === 'all';
   $('#titleYear').textContent = label;
-  document.title = label + 'の振り返り｜Ayu (@ayu_11039) 推し活ノート';
+  document.title = label + 'の振り返り｜' + (isAyu() ? 'Ayu (@ayu_11039) 推し活ノート' : '@' + currentId + ' の参戦記録');
   const prev = isAll ? null : summarize(year - 1);
   const diff = prev ? s.past.length - prev.past.length : 0;
   const hasPrev = !!(prev && prev.rows.length > 0);
@@ -637,20 +666,23 @@ function render() {
             h('span', {}, h('i', { style: 'background:linear-gradient(180deg,#7dd3fc,#0284c7)' }), '参戦済み'),
             s.future.length ? h('span', {}, h('i', { style: 'background:rgba(236,72,153,.8)' }), 'これからの予定') : null)),
         h('div', { class: 'panel' },
-          h('h3', { text: '推しごとの記録' }),
-          s.oshi.map(o => h('div', { class: 'oshi-row' },
+          h('h3', { text: isAyu() ? '推しごとの記録' : '出演者ごとの記録（上位5組）' }),
+          (isAyu() ? s.oshi : s.topPerformers).map(o => h('div', { class: 'oshi-row' },
             h('span', { class: 'name', style: 'color:' + o.color, text: o.name }),
-            h('span', { class: 'track' }, h('span', { class: 'fill', style: 'display:block;width:' + Math.round(o.n / maxOshi * 100) + '%;background:' + o.color })),
+            h('span', { class: 'track' }, h('span', { class: 'fill', style: 'display:block;width:' + Math.round(o.n / Math.max(isAyu() ? maxOshi : (s.topPerformers[0] ? s.topPerformers[0].n : 1), 1) * 100) + '%;background:' + o.color })),
             h('span', { class: 'num', text: o.n + '件' }))),
-          s.other ? h('div', { class: 'oshi-row' },
+          isAyu() && s.other ? h('div', { class: 'oshi-row' },
             h('span', { class: 'name', style: 'color:var(--muted)', text: 'その他' }),
             h('span', { class: 'track' }, h('span', { class: 'fill', style: 'display:block;width:' + Math.round(s.other / maxOshi * 100) + '%;background:#93a7c4' })),
             h('span', { class: 'num', text: s.other + '件' })) : null,
-          h('p', { class: 'note', text: '※ Pyxisのイベントは個人の記録とも重なるため、合計は全体の件数とは一致しません。予定を含みます。' }))),
+          h('p', { class: 'note', text: isAyu()
+            ? '※ Pyxisのイベントは個人の記録とも重なるため、合計は全体の件数とは一致しません。予定を含みます。'
+            : '※ 1つのイベントに複数の出演者がいる場合、それぞれに数えています。予定を含みます。' }))),
       s.topVenues.length ? h('div', { class: 'panel', style: 'margin-top:16px' },
         h('h3', { text: 'よく通った会場' }),
-        h('div', { class: 'venue-list' }, s.topVenues.map(([v, n]) =>
-          h('a', { class: 'venue', href: '../?q=' + encodeURIComponent(v) + '#events', title: v + 'の記録を見る' }, v, h('b', { text: n + '回' }))))) : null,
+        h('div', { class: 'venue-list' }, s.topVenues.map(([v, n]) => isAyu()
+          ? h('a', { class: 'venue', href: '../?q=' + encodeURIComponent(v) + '#events', title: v + 'の記録を見る' }, v, h('b', { text: n + '回' }))
+          : h('span', { class: 'venue' }, v, h('b', { text: n + '回' }))))) : null,
       highlights.length ? h('div', { class: 'highlights' }, highlights.slice(0, 6)) : null),
     h('section', { class: 'block', 'aria-label': label + 'のイベント一覧' },
       h('p', { class: 'sec-eyebrow', text: 'All Events' }),
@@ -661,6 +693,7 @@ function render() {
   const ys = $('#yearSelect'); if (ys) ys.value = String(year);
   const url = new URL(location.href);
   url.searchParams.set('year', year);
+  if (isAyu()) url.searchParams.delete('id'); else url.searchParams.set('id', currentId);
   history.replaceState(null, '', url);
 }
 
@@ -694,88 +727,116 @@ function wrapText(ctx, text, maxWidth, maxLines) {
   return lines;
 }
 function saveImage() {
+  if (!events.length) { toast('保存できる記録がありません'); return; }
   const s = summarize(year);
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
   const c = cv.getContext('2d');
-  const bg = c.createLinearGradient(0, 0, 1600, 900);
+  const PAD = 90, W = 1600 - PAD * 2;
+  // background: deep navy + faint blue/pink dots only
+  const bg = c.createLinearGradient(0, 0, 0, 900);
   bg.addColorStop(0, '#0d1526'); bg.addColorStop(.55, '#12203a'); bg.addColorStop(1, '#16283f');
   c.fillStyle = bg; c.fillRect(0, 0, 1600, 900);
-  c.fillStyle = 'rgba(244,114,182,.16)'; for (let dx = 40; dx < 1600; dx += 72) for (let dy = 36; dy < 900; dy += 72) { c.beginPath(); c.arc(dx + ((dy / 72) % 2) * 36, dy, 5, 0, 7); c.fill(); }
-  const beam = (x, color, tilt) => {
-    c.save(); c.translate(x, -80); c.rotate(tilt);
-    const g = c.createLinearGradient(0, 0, 0, 900);
-    g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.globalAlpha = .30; c.fillRect(-110, 0, 220, 900); c.restore(); c.globalAlpha = 1;
+  let row = 0;
+  for (let dy = 44; dy < 900; dy += 84, row++) {
+    for (let dx = 44 + (row % 2) * 42; dx < 1600; dx += 84) {
+      c.fillStyle = (Math.round(dx / 84) + row) % 3 === 0 ? 'rgba(244,114,182,.10)' : 'rgba(56,189,248,.10)';
+      c.beginPath(); c.arc(dx, dy, 3.5, 0, 7); c.fill();
+    }
+  }
+  const F = (w, px) => { c.font = w + ' ' + px + 'px "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif'; };
+  const fit = (text, weight, px, maxW) => {
+    let size = px; F(weight, size);
+    while (size > 20 && c.measureText(text).width > maxW) { size -= 2; F(weight, size); }
+    return size;
   };
-  beam(240, 'rgba(56,189,248,.55)', .22); beam(820, 'rgba(56,189,248,.5)', -.05); beam(1400, 'rgba(219,39,119,.45)', -.24);
-  const F = (w, px, serif) => c.font = w + ' ' + px + 'px ' + (serif ? '"Zen Maru Gothic",sans-serif' : '"Zen Maru Gothic",sans-serif');
-  c.fillStyle = '#38bdf8'; F(900, 30); c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', 90, 105);
   const label = scopeLabel(year), isAll = year === 'all';
-  c.fillStyle = '#f2f7ff'; F(800, 92, true); c.fillText(label + 'の振り返り', 86, 215);
-  c.fillStyle = '#b9c9e2'; F(700, 34); c.fillText('Ayu（@ayu_11039）の推し活ノート', 90, 272);
 
-  const topOshi = s.oshi.slice().sort((a, b) => b.n - a.n)[0];
+  // header (baselines spaced by font size, no overlap)
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+  c.fillStyle = '#38bdf8'; F(900, 27);
+  c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', PAD, 86);
+  const title = label + 'の振り返り';
+  c.fillStyle = '#f2f7ff'; fit(title, 900, 82, W);
+  c.fillText(title, PAD, 178);
+  c.fillStyle = '#b9c9e2'; F(700, 32);
+  c.fillText(isAyu() ? 'Ayu（@ayu_11039）の推し活ノート' : '@' + currentId + ' の参戦記録', PAD, 232);
+
+  // stat cards: label / big value / sub-line, each on its own line with clear gaps
+  const top = isAyu()
+    ? s.oshi.slice().sort((a, b) => b.n - a.n)[0]
+    : (s.topPerformers[0] || { name: '—', n: 0, color: '#38bdf8' });
   const stats = [
-    ['計イベント数', s.rows.length + '件', '参戦済み' + s.past.length + '件' + (s.future.length ? '＋予定' + s.future.length + '件' : ''), '#f2f7ff'],
-    ['一番多かった推し', topOshi.name + ' ' + topOshi.n + '件', '予定を含む記録から', topOshi.color]
+    ['計イベント数', s.rows.length + '件',
+     '参戦済み' + s.past.length + '件' + (s.future.length ? '＋予定' + s.future.length + '件' : ''), '#f2f7ff'],
+    [isAyu() ? '一番多かった推し' : '一番多かった出演者', top.name + ' ' + top.n + '件',
+     '予定を含む記録から', top.color]
   ];
+  const cardY = 272, cardH = 200, cardW = (W - 40) / 2;
   stats.forEach(([k, v, sub, color], i) => {
-    const x = 90 + i * 730;
-    c.fillStyle = 'rgba(22,35,60,.92)';
-    c.beginPath(); c.roundRect(x, 330, 690, 190, 26); c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.22)'; c.stroke();
-    c.fillStyle = '#93a7c4'; F(900, 28); c.fillText(k, x + 40, 380);
-    c.fillStyle = color; F(800, i === 0 ? 88 : 72, true); c.fillText(v, x + 38, 472);
-    c.fillStyle = '#b9c9e2'; F(700, 26); c.fillText(sub, x + 40, 502);
+    const x = PAD + i * (cardW + 40);
+    c.fillStyle = 'rgba(22,35,60,.94)';
+    c.beginPath(); c.roundRect(x, cardY, cardW, cardH, 26); c.fill();
+    c.strokeStyle = 'rgba(180,210,255,.28)'; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#93a7c4'; F(900, 27);
+    c.fillText(k, x + 40, cardY + 54);
+    c.fillStyle = color; fit(v, 900, 74, cardW - 80);
+    c.fillText(v, x + 40, cardY + 138);
+    c.fillStyle = '#b9c9e2'; F(700, 27);
+    c.fillText(sub, x + 40, cardY + 176);
   });
 
+  // bars
   const bars = isAll ? s.yearBars : s.months.map(x => ({ m: x.m + '月', past: x.past, future: x.future }));
-  const maxMonth = Math.max(...bars.map(x => x.past + x.future), 1);
-  c.fillStyle = '#b9c9e2'; F(900, 27); c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', 90, 592);
+  const maxBar = Math.max(...bars.map(x => x.past + x.future), 1);
+  const headY = 548, baseY = 752, maxH = 140;
+  c.fillStyle = '#b9c9e2'; F(900, 27);
+  c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', PAD, headY);
   if (s.future.length) {
-    c.textAlign = 'right';
-    c.fillStyle = '#ec4899'; c.fillRect(1252, 570, 22, 22);
-    c.fillStyle = '#b9c9e2'; F(700, 25); c.fillText('これからの予定', 1510, 592);
-    const grad = c.createLinearGradient(0, 570, 0, 592);
-    grad.addColorStop(0, '#0284c7'); grad.addColorStop(1, '#38bdf8');
-    c.fillStyle = grad; c.fillRect(1062, 570, 22, 22);
-    c.fillStyle = '#b9c9e2'; c.fillText('参戦済み', 1228, 592);
+    F(700, 25); c.textAlign = 'right';
+    c.fillStyle = '#b9c9e2'; c.fillText('これからの予定', PAD + W, headY);
+    const wFut = c.measureText('これからの予定').width;
+    c.fillStyle = '#ec4899'; c.fillRect(PAD + W - wFut - 34, headY - 21, 22, 22);
+    const xPast = PAD + W - wFut - 34 - 36;
+    c.fillStyle = '#b9c9e2'; c.fillText('参戦済み', xPast, headY);
+    const wPast = c.measureText('参戦済み').width;
+    c.fillStyle = '#0284c7'; c.fillRect(xPast - wPast - 34, headY - 21, 22, 22);
     c.textAlign = 'left';
   }
-  const step = 1420 / bars.length, barW = Math.min(78, step - 34);
+  const step = W / bars.length, barW = Math.min(76, step - 36);
   bars.forEach((x, i) => {
-    const bx = 90 + i * step + (step - barW) / 2, total = x.past + x.future;
-    const bh = Math.max(Math.round(total / maxMonth * 150), total ? 12 : 4);
+    const bx = PAD + i * step + (step - barW) / 2, total = x.past + x.future;
+    const bh = total ? Math.max(Math.round(total / maxBar * maxH), 14) : 5;
     const pastH = total ? Math.round(bh * x.past / total) : 0;
     c.save();
-    c.beginPath(); c.roundRect(bx, 790 - bh, barW, bh, 10); c.clip();
-    if (!total) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(bx, 790 - bh, barW, bh); }
-    if (pastH) {
-      const g = c.createLinearGradient(0, 790 - pastH, 0, 790);
-      g.addColorStop(0, '#0284c7'); g.addColorStop(1, '#0284c7');
-      c.fillStyle = g; c.fillRect(bx, 790 - pastH, barW, pastH);
-    }
-    if (total - x.past > 0) { c.fillStyle = '#ec4899'; c.fillRect(bx, 790 - bh, barW, bh - pastH); }
+    c.beginPath(); c.roundRect(bx, baseY - bh, barW, bh, 10); c.clip();
+    if (!total) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(bx, baseY - bh, barW, bh); }
+    if (pastH) { c.fillStyle = '#0284c7'; c.fillRect(bx, baseY - pastH, barW, pastH); }
+    if (bh - pastH > 0 && total) { c.fillStyle = '#ec4899'; c.fillRect(bx, baseY - bh, barW, bh - pastH); }
     c.restore();
-    c.fillStyle = '#b9c9e2'; F(900, 25); c.textAlign = 'center';
-    if (total) c.fillText(String(total), bx + barW / 2, 790 - bh - 14);
-    c.fillStyle = '#93a7c4'; c.fillText(x.m, bx + barW / 2, 832);
+    c.textAlign = 'center';
+    if (total) { c.fillStyle = '#d7e5f7'; F(900, 25); c.fillText(String(total), bx + barW / 2, baseY - bh - 14); }
+    c.fillStyle = '#93a7c4'; F(700, 24); c.fillText(x.m, bx + barW / 2, baseY + 40);
     c.textAlign = 'left';
   });
-  const oshiLine = s.oshi.map(o => o.name + ' ' + o.n + '件').join('　・　');
-  c.fillStyle = '#f2f7ff'; F(900, 31);
-  wrapText(c, oshiLine, 1420, 1).forEach((ln, i) => c.fillText(ln, 90, 884 + i * 0));
+
+  // bottom performer line, fully inside canvas
+  const line = isAyu()
+    ? s.oshi.map(o => o.name + ' ' + o.n + '件').join('　・　')
+    : s.topPerformers.slice(0, 3).map(o => o.name + ' ' + o.n + '件').join('　・　');
+  if (line) {
+    c.fillStyle = '#f2f7ff'; fit(line, 900, 30, W);
+    c.fillText(line, PAD, 856);
+  }
   cv.toBlob(blob => {
     if (!blob) { toast('画像を作れませんでした'); return; }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = 'oshi-annual-report-' + year + '.png';
+    a.download = 'oshi-annual-report-' + (isAyu() ? '' : currentId + '-') + year + '.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     toast(label + 'のレポート画像を保存しました');
   }, 'image/png');
 }
-
 $('#saveImage').addEventListener('click', saveImage);
 $('#shareBtn').addEventListener('click', async () => {
   const url = location.href;
@@ -783,29 +844,241 @@ $('#shareBtn').addEventListener('click', async () => {
   else { try { await navigator.clipboard.writeText(url); toast('リンクをコピーしました'); } catch { toast(url); } }
 });
 
-(async () => {
+/* ---------- データ取得：Ayuはevents.json正本、ほかのIDはイベンターノート公開ページ ---------- */
+const EVENTERNOTE = 'https://www.eventernote.com';
+const PROXY = 'https://proxy.cors.dev/';
+const validateId = v => /^[A-Za-z0-9_-]{1,40}$/.test(v);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const safeText = v => String(v == null ? '' : v).trim();
+const eventIdFromUrl = v => { const m = String(v || '').match(/\/events\/(\d+)/); return m ? m[1] : ''; };
+let requestCount = 0;
+const MAX_REQUESTS = 250;
+
+async function requestHtml(url) {
+  if (requestCount >= MAX_REQUESTS) throw new Error('取得ページ数の上限に達しました。イベント数の多いIDは時間をおいてお試しください。');
+  requestCount++;
+  let lastError;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const res = await fetch(PROXY + url, { credentials: 'omit', cache: 'no-store' });
+      if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+      return await res.text();
+    } catch (e) { lastError = e; if (attempt < 2) await sleep(700 * (attempt + 1)); }
+  }
+  throw new Error('公開ページの取得に失敗しました。' + (lastError ? lastError.message : ''));
+}
+function parsePage(html, baseUrl) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const rows = [];
+  doc.querySelectorAll('h4, h3').forEach(heading => {
+    const link = heading.querySelector('a[href]');
+    if (!link) return;
+    const title = safeText(link.textContent);
+    const absoluteUrl = new URL(link.getAttribute('href'), baseUrl).href;
+    const eventId = eventIdFromUrl(absoluteUrl);
+    if (!title || !eventId) return;
+    let node = heading, blockNode = null, block = '';
+    for (let step = 0; step < 6 && node.parentElement; step++) {
+      node = node.parentElement;
+      const candidate = safeText(node.textContent).replace(/\s+/g, ' ');
+      if (/20\d{2}-\d{2}-\d{2}/.test(candidate) && (/会場/.test(candidate) || /開演/.test(candidate))) {
+        blockNode = node; block = candidate; break;
+      }
+    }
+    const dateMatch = block.match(/(20\d{2})-(\d{2})-(\d{2})/);
+    if (!dateMatch) return;
+    const venueMatch = block.match(/会場:\s*(.+?)(?=\s+開場|\s+開演|\s+出演者|$)/);
+    const timeMatch = block.match(/開場\s*([^\s]+)\s*開演\s*([^\s]+)\s*終演\s*([^\s]+)/);
+    const who = [];
+    if (blockNode) blockNode.querySelectorAll('a[href*="/actors/"], a[href*="/artists/"]').forEach(a => {
+      const name = safeText(a.textContent);
+      if (name && !who.includes(name)) who.push(name);
+    });
+    rows.push({
+      date: dateMatch[1] + '-' + dateMatch[2] + '-' + dateMatch[3],
+      title, venue: venueMatch ? venueMatch[1].trim() : '',
+      start: timeMatch ? timeMatch[2] : '', who,
+      url: EVENTERNOTE + '/events/' + eventId, key: eventId
+    });
+  });
+  return { doc, rows };
+}
+function getTotal(html) {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const text = safeText(doc.body ? doc.body.innerText : doc.documentElement.textContent);
+  const m = text.match(/参加イベント一覧\s*[（(]\s*(\d+)/);
+  return m ? Number(m[1]) : null;
+}
+function getMonths(doc, id) {
+  const months = [], basePath = '/users/' + id + '/events';
+  doc.querySelectorAll('a[href]').forEach(a => {
+    try {
+      const url = new URL(a.getAttribute('href'), EVENTERNOTE);
+      if (!url.pathname.includes(basePath)) return;
+      if (url.searchParams.has('page') || !url.searchParams.has('year') || !url.searchParams.has('month')) return;
+      const y = Number(url.searchParams.get('year')), m = Number(url.searchParams.get('month'));
+      if (y >= 2000 && m >= 1 && m <= 12) months.push({ year: y, month: m, count: /^\d+$/.test(safeText(a.textContent)) ? Number(safeText(a.textContent)) : null });
+    } catch (_) {}
+  });
+  const unique = new Map();
+  months.forEach(item => unique.set(item.year + '-' + item.month, item));
+  return [...unique.values()].sort((a, b) => b.year - a.year || b.month - a.month);
+}
+async function readListing(startUrl, pool, onlyMonth, id) {
+  const queue = [startUrl], visited = new Set();
+  const pageNumber = u => Number(new URL(u).searchParams.get('page') || 1);
+  while (queue.length && visited.size < 30) {
+    const url = queue.shift(), num = pageNumber(url);
+    if (visited.has(num)) continue;
+    visited.add(num);
+    const html = await requestHtml(url);
+    const parsed = parsePage(html, url);
+    parsed.rows.forEach(r => { if ((!onlyMonth || r.date.startsWith(onlyMonth)) && !pool.has(r.key)) pool.set(r.key, r); });
+    parsed.doc.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href') || '';
+      if (!href.includes('/users/' + id + '/events') || !/[?&]page=\d+/.test(href)) return;
+      const next = new URL(href, url).href;
+      if (!visited.has(pageNumber(next)) && !queue.some(x => pageNumber(x) === pageNumber(next))) queue.push(next);
+    });
+    if (!queue.length && parsed.rows.length >= 30) {
+      const next = new URL(startUrl);
+      next.searchParams.set('page', String(Math.max(...visited) + 1));
+      if (!visited.has(pageNumber(next.href))) queue.push(next.href);
+    }
+    if (queue.length) await sleep(140);
+  }
+}
+const CACHE_PREFIX = 'annualReportCache:v1:';
+function readCache(id) {
   try {
-    const r = await fetch('../events.json', { cache: 'no-cache' });
-    if (!r.ok) throw new Error('HTTP ' + r.status);
-    const data = await r.json();
-    events = (data.events || []).filter(e => e && e.date && e.title).map(e => ({
-      date: String(e.date), title: String(e.title), venue: String(e.venue || ''),
-      start: String(e.start ?? ''), who: Array.isArray(e.who) ? e.who.map(String) : [], url: String(e.url || '')
-    })).sort((a, b) => b.date.localeCompare(a.date));
-    updatedAt = String(data.updatedAt || '').split(' ')[0];
+    const item = JSON.parse(localStorage.getItem(CACHE_PREFIX + id) || 'null');
+    if (item && Array.isArray(item.rows) && Date.now() - item.savedAt < 6 * 3600 * 1000) return item;
+  } catch (_) {}
+  return null;
+}
+async function fetchOtherUser(id, onProgress) {
+  const cached = readCache(id);
+  if (cached) return { rows: cached.rows, total: cached.total, cached: true };
+  requestCount = 0;
+  const base = EVENTERNOTE + '/users/' + encodeURIComponent(id) + '/events';
+  onProgress('@' + id + ' の公開プロフィールを確認中…');
+  let html;
+  try { html = await requestHtml(base); }
+  catch (e) {
+    if (e && e.status === 404) {
+      const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
+      err.notFound = true; throw err;
+    }
+    throw e;
+  }
+  const total = getTotal(html);
+  if (total === null) {
+    const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
+    err.notFound = true; throw err;
+  }
+  const parsed = parsePage(html, base);
+  const months = getMonths(parsed.doc, id);
+  const pool = new Map();
+  parsed.rows.forEach(r => pool.set(r.key, r));
+  if (!months.length) {
+    if (total > parsed.rows.length) await readListing(base, pool, null, id);
+  } else {
+    let done = 0;
+    for (let i = 0; i < months.length; i += 3) {
+      const batch = months.slice(i, i + 3);
+      await Promise.allSettled(batch.map(item => {
+        const mk = item.year + '-' + String(item.month).padStart(2, '0');
+        return readListing(base + '/?year=' + item.year + '&month=' + item.month, pool, mk, id);
+      }));
+      done += batch.length;
+      onProgress('@' + id + ' の記録を取得中… ' + done + ' / ' + months.length + 'か月（' + pool.size + '件）');
+    }
+  }
+  // 月別ページに載らない記録があるため、全件リストのページ送りも合わせて読む（失敗しても月別分で表示）
+  try { await readListing(base, pool, null, id); } catch (_) {}
+  const rows = [...pool.values()].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'));
+  try { localStorage.setItem(CACHE_PREFIX + id, JSON.stringify({ savedAt: Date.now(), total, rows })); } catch (_) {}
+  return { rows, total, cached: false };
+}
+async function fetchAyu() {
+  const r = await fetch('../events.json', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const data = await r.json();
+  const rows = (data.events || []).filter(e => e && e.date && e.title).map(e => ({
+    date: String(e.date), title: String(e.title), venue: String(e.venue || ''),
+    start: String(e.start ?? ''), who: Array.isArray(e.who) ? e.who.map(String) : [], url: String(e.url || '')
+  })).sort((a, b) => b.date.localeCompare(a.date));
+  return { rows, updatedAt: String(data.updatedAt || '').split(' ')[0] };
+}
+function setChrome() {
+  $('#leadText').textContent = isAyu()
+    ? 'Ayu（@ayu_11039）の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。'
+    : '@' + currentId + ' の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。';
+  $('#backAyu').hidden = isAyu();
+  $('#brandName').textContent = isAyu() ? 'Ayu' : '推し活ノート';
+  $('#idInput').value = isAyu() ? '' : currentId;
+  $('#footCopy').textContent = isAyu() ? '© Ayu (@ayu_11039) ・ 非公式ファンサイト' : '非公式ファンページ（イベンターノートの公開情報から集計）';
+  const fe = $('#footEventernote');
+  fe.href = 'https://www.eventernote.com/users/' + encodeURIComponent(currentId) + '/events';
+}
+function showError(msg) {
+  $('#dataNote').textContent = msg;
+  $('#report').replaceChildren(h('div', { class: 'empty' },
+    h('p', { text: msg }),
+    h('p', { style: 'margin-top:14px' }, h('a', { class: 'btn', href: './', text: 'Ayuの記録に戻る' }))));
+}
+async function loadUser(id, yearParam, forceProxy) {
+  currentId = id;
+  setChrome();
+  $('#report').replaceChildren(h('div', { class: 'empty', text: 'データを読み込んでいます…' }));
+  $('#dataNote').textContent = 'データを読み込んでいます…';
+  try {
+    let rows, note;
+    if (isAyu() && !forceProxy) {
+      const data = await fetchAyu();
+      rows = data.rows; updatedAt = data.updatedAt;
+      note = '最終更新：' + (updatedAt || '—') + ' ／ 全' + rows.length + '件の記録から集計';
+    } else {
+      const data = await fetchOtherUser(id, msg => { $('#dataNote').textContent = msg; });
+      rows = data.rows;
+      note = '@' + id + ' ／ 全' + rows.length + '件の記録から集計'
+        + (data.total !== null && data.total !== rows.length ? '（イベンターノート表示は' + data.total + '件）' : '')
+        + (data.cached ? '（前回取得分）' : '');
+    }
+    events = rows;
+    if (!events.length) { showError('@' + id + ' の記録はまだありませんでした。'); return; }
     const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))];
-    const qRaw = new URLSearchParams(location.search).get('year');
-    const q = Number(qRaw);
-    const latestPastYear = Math.max(...events.filter(e => e.date < todayStr).map(e => Number(e.date.slice(0, 4))));
-    year = qRaw === 'all' ? 'all' : (years.includes(q) ? q : latestPastYear);
-    $('#dataNote').textContent = '最終更新：' + (updatedAt || '—') + ' ／ 全' + events.length + '件の記録から集計';
+    const q = Number(yearParam);
+    const pastYears = events.filter(e => e.date < todayStr).map(e => Number(e.date.slice(0, 4)));
+    const latest = pastYears.length ? Math.max(...pastYears) : Math.max(...years);
+    year = yearParam === 'all' ? 'all' : (years.includes(q) ? q : latest);
+    $('#dataNote').textContent = note;
     renderYears(); render();
   } catch (err) {
-    $('#dataNote').textContent = 'データを読み込めませんでした';
-    $('#report').replaceChildren(h('div', { class: 'empty' },
-      h('p', { text: 'イベントデータを読み込めませんでした。時間をおいて再読み込みしてください。' }),
-      h('p', { style: 'margin-top:14px' }, h('a', { class: 'btn', href: '../', text: '推し活ノートへ戻る' }))));
+    showError(err && err.notFound ? err.message
+      : 'データを読み込めませんでした。時間をおいて再読み込みしてください。' + (err && err.message ? '（' + err.message + '）' : ''));
   }
+}
+$('#idForm').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const id = $('#idInput').value.trim().replace(/^@/, '');
+  if (!validateId(id)) { toast('IDは英数字と _ - で入力してください'); return; }
+  const url = new URL(location.href);
+  if (id === DEFAULT_ID) url.searchParams.delete('id'); else url.searchParams.set('id', id);
+  url.searchParams.delete('source');
+  history.replaceState(null, '', url);
+  loadUser(id, new URLSearchParams(location.search).get('year'), false);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+(() => {
+  const params = new URLSearchParams(location.search);
+  const idParam = (params.get('id') || '').replace(/^@/, '');
+  if (idParam && !validateId(idParam)) {
+    currentId = idParam; setChrome();
+    showError('IDの形式が正しくありません。英数字と _ - のIDを入力してください。');
+    return;
+  }
+  loadUser(idParam || DEFAULT_ID, params.get('year'), params.get('source') === 'proxy');
 })();
 </script>
 </body>

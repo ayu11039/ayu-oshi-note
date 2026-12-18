@@ -1147,14 +1147,27 @@ function clearCache(id) {
     localStorage.removeItem('annualReportCache:v1:' + id);
   } catch (_) {}
 }
-/* 候補イベントにそのユーザーが参加登録しているか、参加者ページで確認する */
+/* 候補イベントにそのユーザーが参加登録しているか、参加者ページで確認する。
+   参加者リンクは末尾スラッシュ付き（/users/<id>/）で、1ページ30人までしか出ないため、
+   limit=100 で読み、参加者が100人を超える場合はページ送りまで確認する。 */
 async function isParticipant(eventId, id) {
-  const html = await requestHtml(EVENTERNOTE + '/events/' + eventId + '/users');
-  const doc = new DOMParser().parseFromString(html, 'text/html');
   const target = '/users/' + id;
-  return [...doc.querySelectorAll('a[href]')].some(a => {
-    try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === target; } catch (_) { return false; }
-  });
+  for (let page = 1; page <= 50; page++) {
+    const html = await requestHtml(EVENTERNOTE + '/events/' + eventId + '/users?limit=100'
+      + (page > 1 ? '&page=' + page : ''));
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const links = [...doc.querySelectorAll('a[href]')];
+    if (links.some(a => {
+      try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname.replace(/\/$/, '') === target; }
+      catch (_) { return false; }
+    })) return true;
+    const userLinks = links.filter(a => {
+      try { return /^\/users\/[^/]+\/?$/.test(new URL(a.getAttribute('href'), EVENTERNOTE).pathname); }
+      catch (_) { return false; }
+    }).length;
+    if (userLinks < 100) return false;
+  }
+  return false;
 }
 /* 取りこぼしゼロ＋段階表示の取得セッション:
    1. 最初の1ページで表示総数Nと月カレンダーを読む
@@ -1169,7 +1182,8 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     pool: new Map(), monthSeen: new Map(), duplicateDates: new Map(),
     loadedYears: new Set(), yearPromises: new Map(), complete: false, finished: false,
     abandoned: false, error: null, requests: 0, cached: false, startedAt: Date.now(),
-    _monthVariants: new Set(), _dayVariants: new Set(), _searchTried: new Set(), _unresolved: new Map(), phase: '',
+    _monthVariants: new Set(), _dayVariants: new Set(), _searchTried: new Set(), _unresolved: new Map(),
+    _checkedCandidates: new Set(), _dateScanTried: new Set(), phase: '',
     priorityYear: priorityYearParam === 'all' ? 'all'
       : (Number(priorityYearParam) || new Date().getFullYear()),
     metadataPromise: null, donePromise: null, onUpdate: null
@@ -1209,9 +1223,9 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
   const setPhase = phase => { if (session.phase !== phase) { session.phase = phase; notify(); } };
   const scopeDone = scopeYear => scopeYear !== undefined ? !yearShort(scopeYear) && shortMonths(scopeYear).length === 0
     : session.pool.size >= session.total;
-  const readMonths = async (targets, limit = PAGE_LIMIT) => {
+  const readMonths = async (targets, limit = PAGE_LIMIT, force = false) => {
     // 同じ月でも limit を変えると欠け方が変わるため、変種ごとに1回ずつ読む（回数上限で諦めない）
-    const todo = targets.filter(item => !session._monthVariants.has(monthKeyOf(item) + ':' + limit));
+    const todo = force ? targets : targets.filter(item => !session._monthVariants.has(monthKeyOf(item) + ':' + limit));
     todo.forEach(item => session._monthVariants.add(monthKeyOf(item) + ':' + limit));
     await mapLimit(todo, FETCH_CONCURRENCY, async item => {
       if (session.abandoned) return;
@@ -1220,7 +1234,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       notify();
     });
   };
-  const readDays = async (scopeYear, limit = PAGE_LIMIT) => {
+  const readDays = async (scopeYear, limit = PAGE_LIMIT, dupOnly = false) => {
     // 不足月は重複日だけでなく全日を並列に読む。limit変種ごとに再試行できる。
     for (const item of shortMonths(scopeYear)) {
       if (session.abandoned || scopeDone(scopeYear)) return;
@@ -1232,7 +1246,8 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         .map(date => Number(date.slice(8, 10))))];
       const allDays = Array.from({ length: dim }, (_, i) => i + 1)
         .sort((a, b) => (dupDays.includes(b) ? 1 : 0) - (dupDays.includes(a) ? 1 : 0));
-      const todo = allDays.filter(day => !session._dayVariants.has(mk + '-' + day + ':' + limit));
+      const todo = allDays.filter(day => (!dupOnly || dupDays.includes(day))
+        && !session._dayVariants.has(mk + '-' + day + ':' + limit));
       todo.forEach(day => session._dayVariants.add(mk + '-' + day + ':' + limit));
       // 重複日を先に、残りはまとめて並列（不足が解消したら途中で止める）
       for (let i = 0; i < todo.length && !monthDone() && !session.abandoned; i += FETCH_CONCURRENCY) {
@@ -1253,6 +1268,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       try {
         const ok = await isParticipant(cand.key, id);
         session._unresolved.delete(cand.key);
+        session._checkedCandidates.add(cand.key);
         return ok;
       } catch (_) { if (attempt < 2) await sleep(400 * (attempt + 1)); }
     }
@@ -1262,6 +1278,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
   const acceptCandidates = async candidates => {
     await mapLimit(candidates, FETCH_CONCURRENCY, async cand => {
       if (session.abandoned || session.pool.has(cand.key)) return;
+      if (session._checkedCandidates.has(cand.key) && !session._unresolved.has(cand.key)) return;
       const ok = await verifyCandidate(cand);
       if (ok && !session.pool.has(cand.key)) {
         session.pool.set(cand.key, cand); addRow(cand); noteRows([cand]); notify();
@@ -1306,8 +1323,9 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       session.pool.forEach(r => {
         if (r.date.startsWith(mk)) (r.who || []).forEach(n => freq.set(n, (freq.get(n) || 0) + 1));
       });
-      const actors = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([n]) => n);
-      await mapLimit(actors, 6, async actor => {
+      const actors = [...freq.entries()].sort((a, b) => b[1] - a[1]).map(([n]) => n); // 上位30人で切らない
+      await mapLimit(actors, 12, async actor => {
+        if ((session.monthSeen.get(mk) || new Set()).size >= item.count) return;
         const key = 'month:' + mk + ':' + actor;
         if (session._searchTried.has(key)) return;
         session._searchTried.add(key);
@@ -1315,15 +1333,73 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       });
     }
   };
+  const recoverByDateScan = async scopeYear => {
+    // 最後の手段: 不足月について、記録のある日を重複日の順に日別検索し、
+    // その日の全イベントから参加登録を確認できたものだけ加える。
+    // 出演者がその月の記録に一人も現れない記録でも拾える。
+    for (const item of shortMonths(scopeYear)) {
+      if (session.abandoned || scopeDone(scopeYear)) return;
+      const mk = monthKeyOf(item);
+      if (session._dateScanTried.has(mk)) continue;
+      session._dateScanTried.add(mk);
+      const monthDone = () => (session.monthSeen.get(mk) || new Set()).size >= item.count;
+      const dayCounts = new Map();
+      session.pool.forEach(r => {
+        if (r.date.startsWith(mk + '-')) {
+          const d = Number(r.date.slice(8, 10));
+          dayCounts.set(d, (dayCounts.get(d) || 0) + 1);
+        }
+      });
+      const dupDays = new Set([...session.duplicateDates.keys()]
+        .filter(date => date.startsWith(mk + '-')).map(date => Number(date.slice(8, 10))));
+      const presentDays = [...dayCounts.keys()].sort((a, b) =>
+        (dupDays.has(b) ? 1 : 0) - (dupDays.has(a) ? 1 : 0) || dayCounts.get(b) - dayCounts.get(a));
+      // 出演者がいない記録は出演者検索で拾えない。その日ほかに記録が無い場合もあるため、
+      // 記録のある日の後に、月の残りの日もすべて日別検索する
+      const dim = new Date(item.year, item.month, 0).getDate();
+      const restDays = Array.from({ length: dim }, (_, i) => i + 1).filter(d => !dayCounts.has(d));
+      const days = [...presentDays, ...restDays];
+      for (const day of days) {
+        if (session.abandoned || monthDone() || scopeDone(scopeYear)) break;
+        const ds = mk + '-' + String(day).padStart(2, '0');
+        const temp = new Map();
+        const url = EVENTERNOTE + '/events/search?year=' + item.year + '&month=' + item.month + '&day=' + day;
+        try { await readListing(url, temp, ds, id, null, null, { limit: 30 }); } catch (_) { continue; }
+        const cands = [...temp.values()].filter(r => r.date === ds && !session.pool.has(r.key)
+          && !session._checkedCandidates.has(r.key));
+        await acceptCandidates(cands);
+        notify();
+      }
+    }
+  };
   /* 不足分を、安い順かつ漏れなく補完する。そろった時点で即終了し、通常時は追加リクエストなし */
   const exhaustiveRecovery = async (scopeYear, includeAllList) => {
     const steps = [
       ['不足分を補完中（月別・件数変更）', () => readMonths(shortMonths(scopeYear), 30)],
       ['不足分を補完中（月別・件数変更）', () => readMonths(shortMonths(scopeYear), 50)],
-      ['不足分を補完中（日別）', () => readDays(scopeYear, PAGE_LIMIT)],
-      ['不足分を補完中（出演者検索）', () => recoverByPerformer(scopeYear)],
-      ['不足分を補完中（日別・件数変更）', () => readDays(scopeYear, 30)],
+      ['不足分を補完中（月別・再読）', () => readMonths(shortMonths(scopeYear), PAGE_LIMIT, true)],
     ];
+    if (includeAllList) {
+      // 全件一覧の合体は安く効くため、日別・出演者検索より先にやる
+      for (const order of ['DESC', 'ASC']) {
+        steps.push(['不足分を補完中（全件一覧）', async () => {
+          try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks, session.total, { limit: PAGE_LIMIT })); } catch (_) {}
+          notify();
+        }]);
+      }
+    }
+    steps.push(
+      ['不足分を補完中（日別）', () => readDays(scopeYear, PAGE_LIMIT, true)],
+      ['不足分を補完中（出演者検索）', () => recoverByPerformer(scopeYear)],
+      // 残りわずかなら、出演者のいない記録も拾える日別検索を先にやる
+      ['不足分を補完中（日別検索）', async () => {
+        const shortfall = scopeYear === undefined ? session.total - session.pool.size
+          : (session.yearTotals.get(scopeYear) || 0) - (session.yearCounts.get(scopeYear) || 0);
+        if (shortfall > 0 && shortfall <= 5 && shortMonths(scopeYear).length <= 2) await recoverByDateScan(scopeYear);
+      }],
+      ['不足分を補完中（日別）', () => readDays(scopeYear, PAGE_LIMIT)],
+      ['不足分を補完中（日別・件数変更）', () => readDays(scopeYear, 30)],
+    );
     if (scopeYear !== undefined) {
       steps.push(['不足分を補完中（年別・件数変更）', async () => {
         for (const limit of [30, 50]) {
@@ -1333,17 +1409,10 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         }
       }]);
     }
-    if (includeAllList) {
-      for (const [order, limit] of [['DESC', PAGE_LIMIT], ['ASC', PAGE_LIMIT], ['DESC', 30], ['ASC', 30]]) {
-        steps.push(['不足分を補完中（全件一覧）', async () => {
-          try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks, session.total, { limit })); } catch (_) {}
-          notify();
-        }]);
-        steps.push(['不足分を補完中（月別・件数変更）', () => readMonths(shortMonths(scopeYear), 30)]);
-        steps.push(['不足分を補完中（日別）', () => readDays(scopeYear, PAGE_LIMIT)]);
-        steps.push(['不足分を補完中（出演者検索）', () => recoverByPerformer(scopeYear)]);
-      }
-    }
+    // 一覧の欠けは時間をおくと直ることがあるため、不足月をもう一度読み直す
+    steps.push(['不足分を補完中（月別・再読）', () => readMonths(shortMonths(scopeYear), PAGE_LIMIT, true)]);
+    steps.push(['不足分を補完中（出演者検索）', () => recoverByPerformer(scopeYear)]);
+    steps.push(['不足分を補完中（日別検索）', () => recoverByDateScan(scopeYear)]);
     // 最後に未解決候補をもう一度確認する
     steps.push(['不足分を補完中（参加確認）', async () => {
       if (session._unresolved.size) await acceptCandidates([...session._unresolved.values()]);
@@ -1370,7 +1439,8 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         } catch (_) {}
       }
       if (yearShort(y) && !session.abandoned) await readMonths(shortMonths(y));
-      if (yearShort(y) && !session.abandoned) await exhaustiveRecovery(y, false);
+      // 優先年以外は全体取得後の補完に回す（年ごとに補完すると量が多い人で非常に遅くなる）
+      if (yearShort(y) && !session.abandoned && y === session.priorityYear) await exhaustiveRecovery(y, false);
       session.loadedYears.add(y);
       notify();
     })();

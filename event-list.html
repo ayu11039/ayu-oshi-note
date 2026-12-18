@@ -1380,10 +1380,10 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
               checked.add(cand.key);
               for (let attempt = 0; attempt < 3; attempt++) {
               try {
-                const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users');
+                const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users?limit=100');
                 const doc = new DOMParser().parseFromString(html, 'text/html');
                 const isParticipant = [...doc.querySelectorAll('a[href]')].some(a => {
-                  try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === '/users/' + id; }
+                  try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname.replace(/\/$/, '') === '/users/' + id; }
                   catch (_) { return false; }
                 });
                 if (isParticipant) { pool.set(cand.key, cand); report('recover', true); }
@@ -1406,7 +1406,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
           const mk = yearText + '-' + String(item.month).padStart(2,'0');
           const freq = new Map();
           pool.forEach(r => { if (r.date.startsWith(mk)) (r.who || []).forEach(n => freq.set(n, (freq.get(n) || 0) + 1)); });
-          const actors = [...freq.entries()].sort((a,b) => b[1]-a[1]).slice(0, 30).map(([n]) => n);
+          const actors = [...freq.entries()].sort((a,b) => b[1]-a[1]).map(([n]) => n); // 上位30人で切らない
           setStatus('@' + id + '：不足分を補完中（出演者検索） ' + pool.size + ' / ' + yearTotal + '件', 'loading', 90);
           for (const actor of actors) {
             if (done()) break;
@@ -1420,10 +1420,10 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
               checked2.add(cand.key);
               for (let attempt = 0; attempt < 3; attempt++) {
                 try {
-                  const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users');
+                  const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users?limit=100');
                   const doc = new DOMParser().parseFromString(html, 'text/html');
                   const isP = [...doc.querySelectorAll('a[href]')].some(a => {
-                    try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === '/users/' + id; }
+                    try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname.replace(/\/$/, '') === '/users/' + id; }
                     catch (_) { return false; }
                   });
                   if (isP) { pool.set(cand.key, cand); report('recover', true); }

@@ -809,9 +809,15 @@ footer a:hover{color:#fff}
   /* ---------- 一年の振り返り ---------- */
   function renderAnnual() {
     const years = [...new Set(events.filter(e => e.date < todayStr).map(e => e.date.slice(0, 4)))].sort().reverse();
-    $('#annualYears').replaceChildren(...years.map(y => {
+    const pastAll = events.filter(e => e.date < todayStr).length;
+    const futureAll = events.length - pastAll;
+    const allChip = h('a', { href: 'annual-report/?year=all' }, 'すべての振り返り',
+      h('b', { text: pastAll + '件' + (futureAll ? '＋予定' + futureAll : '') }));
+    $('#annualYears').replaceChildren(allChip, ...years.map(y => {
       const n = events.filter(e => e.date.startsWith(y) && e.date < todayStr).length;
-      return h('a', { href: 'annual-report/?year=' + y }, y + '年の振り返り', h('b', { text: n + '件' }));
+      const f = events.filter(e => e.date.startsWith(y) && e.date >= todayStr).length;
+      return h('a', { href: 'annual-report/?year=' + y }, y + '年の振り返り',
+        h('b', { text: n + '件' + (f ? '＋予定' + f : '') }));
     }));
   }
 
@@ -845,7 +851,6 @@ footer a:hover{color:#fff}
       const first = rows[0];
       const lastPast = past[past.length - 1];
       const marks = []
-        .concat(y === years[0] ? ['記録のはじまり'] : [])
         .concat(milestoneByYear[y] || [])
         .map(m => h('span', { class: 'mark', text: m }))
         .concat(overseas.length ? [h('span', { class: 'mark overseas', text: '海外：' + overseas.join('・') })] : []);
@@ -1109,7 +1114,7 @@ footer a:hover{color:#fff}
       const firstYear = events[events.length - 1].date.slice(0, 4);
       const lastYear = events[0].date.slice(0, 4);
       $('#passSince').textContent = firstYear + ' — ' + lastYear;
-      $('#subCopy').textContent = firstYear + '年のはじまりから' + past + '回。記録はイベンターノートと毎日同期して、自動で増えていきます。';
+      $('#subCopy').textContent = firstYear + '年から' + past + '回。記録はイベンターノートと毎日同期して、自動で増えていきます。';
     }
     $('#dataInfo').textContent = '最終更新：' + (updatedAt || '—') + ' ／ イベンターノートと毎日同期（全' + events.length + '件）';
     renderOshi(); renderNow(); renderRecent(); renderStory(); renderAnnual(); syncControls(); renderList();

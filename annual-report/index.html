@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>年間レポート｜Ayu (@ayu_11039) 推し活ノート</title>
-<meta name="description" content="Ayuの推し活を年ごとに振り返るレポート。参戦数・月ごとの活動・推しごとの記録・よく通った会場をまとめています。">
+<meta name="description" content="Ayuの推し活を年ごと・全期間で振り返るレポート。参戦数・月ごとの活動・推しごとの記録・よく通った会場をまとめています。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="年間レポート｜Ayu 推し活ノート">
 <meta property="og:description" content="1年間の参戦を振り返るレポート。">
@@ -166,13 +166,13 @@ footer a:hover{color:#fff}
 <main>
   <div class="wrap">
     <p class="eyebrow">Annual Report</p>
-    <h1><span id="titleYear">—</span>年の<span class="u">振り返り</span></h1>
-    <p class="lead">Ayu（@ayu_11039）の推し活を、年ごとに振り返るレポートです。参戦の数、月ごとの活動、推しごとの記録、よく通った会場をまとめています。</p>
+    <h1><span id="titleYear">—</span>の<span class="u">振り返り</span></h1>
+    <p class="lead">Ayu（@ayu_11039）の推し活を、年ごと・全期間で振り返るレポートです。参戦の数、月や年ごとの活動、推しごとの記録、よく通った会場をまとめています。予定のイベントも件数に含めています。</p>
 
     <div class="years" id="years" role="group" aria-label="振り返る年を選ぶ"></div>
     <div class="toolbar">
       <button class="btn primary" id="saveImage" type="button">X投稿用画像を保存</button>
-      <button class="btn" id="shareBtn" type="button">この年のリンクを共有</button>
+      <button class="btn" id="shareBtn" type="button">このページのリンクを共有</button>
       <span class="data-note" id="dataNote">データを読み込んでいます…</span>
     </div>
 
@@ -227,7 +227,8 @@ function toast(msg) {
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 3200);
 }
 
-function yearEvents(y) { return events.filter(e => e.date.startsWith(String(y))); }
+function yearEvents(y) { return y === 'all' ? events.slice() : events.filter(e => e.date.startsWith(String(y))); }
+function scopeLabel(y) { return y === 'all' ? '全期間' : y + '年'; }
 function summarize(y) {
   const rows = yearEvents(y);
   const past = rows.filter(e => e.date < todayStr);
@@ -254,7 +255,13 @@ function summarize(y) {
   const byDay = {};
   rows.forEach(e => { byDay[e.date] = (byDay[e.date] || 0) + 1; });
   const multiDays = Object.entries(byDay).filter(([, n]) => n > 1);
-  return { rows, past, future, venues, days, months, activeMonths, topVenues, oshi, other, chrono, overseas, busiestMonth, multiDays };
+  const yearBars = [...new Set(rows.map(e => e.date.slice(0, 4)))].sort().map(yy => ({
+    m: yy + '年',
+    past: past.filter(e => e.date.startsWith(yy)).length,
+    future: future.filter(e => e.date.startsWith(yy)).length
+  }));
+  const busiestYear = yearBars.slice().sort((a, b) => (b.past + b.future) - (a.past + a.future))[0];
+  return { rows, past, future, venues, days, months, activeMonths, topVenues, oshi, other, chrono, overseas, busiestMonth, multiDays, yearBars, busiestYear };
 }
 
 function eventTitle(e, cls) {
@@ -265,12 +272,16 @@ function eventTitle(e, cls) {
 
 function render() {
   const s = summarize(year);
-  $('#titleYear').textContent = year;
-  document.title = year + '年の振り返り｜Ayu (@ayu_11039) 推し活ノート';
-  const prev = summarize(year - 1);
-  const diff = s.past.length - prev.past.length;
-  const hasPrev = prev.rows.length > 0;
-  const maxMonth = Math.max(...s.months.map(x => x.past + x.future), 1);
+  const label = scopeLabel(year);
+  const isAll = year === 'all';
+  $('#titleYear').textContent = label;
+  document.title = label + 'の振り返り｜Ayu (@ayu_11039) 推し活ノート';
+  const prev = isAll ? null : summarize(year - 1);
+  const diff = prev ? s.past.length - prev.past.length : 0;
+  const hasPrev = !!(prev && prev.rows.length > 0);
+  const bars = isAll ? s.yearBars : s.months.map(x => ({ m: x.m + '月', past: x.past, future: x.future }));
+  const maxMonth = Math.max(...bars.map(x => x.past + x.future), 1);
+  const nextEvent = s.future.length ? s.future[s.future.length - 1] : null;
   const maxOshi = Math.max(...s.oshi.map(o => o.n), s.other, 1);
 
   const stat = (k, v, unit, n) => h('div', { class: 'stat' },
@@ -284,25 +295,30 @@ function render() {
     h('p', { class: 'd', text: e.date.replace(/-/g, '.') }),
     eventTitle(e, 't'),
     h('p', { class: 'v', text: [cleanVenue(e.venue), extra].filter(Boolean).join('　') }))); };
-  hl(year + '年のはじまり', s.chrono[0]);
   s.overseas.forEach(e => hl('海外の現場', e));
   if (s.multiDays.length) {
     const [d, n] = s.multiDays.slice().sort((a, b) => b[1] - a[1])[0];
     hl('同日に' + n + '件の現場', s.chrono.find(e => e.date === d), 'この日は' + n + '件');
   }
-  hl(year + '年の締めくくり', s.chrono[s.chrono.length - 1]);
+  if (isAll) {
+    hl('直近の参戦', s.past[0]);
+    hl('次の予定', nextEvent);
+  } else {
+    hl(year + '年の締めくくり', s.chrono[s.chrono.length - 1]);
+  }
 
   const monthGroups = [];
-  for (let m = 12; m >= 1; m--) {
-    const mm = String(m).padStart(2, '0');
-    const rows = s.rows.filter(e => e.date.slice(5, 7) === mm);
+  const groupKeys = [...new Set(s.rows.map(e => e.date.slice(0, 7)))].sort().reverse();
+  for (const gk of groupKeys) {
+    const [gy, gm] = gk.split('-').map(Number);
+    const rows = s.rows.filter(e => e.date.startsWith(gk));
     if (!rows.length) continue;
     monthGroups.push(h('div', { class: 'month-group' },
-      h('h3', {}, m + '月', h('small', { text: rows.length + '件' })),
+      h('h3', {}, isAll ? gy + '年' + gm + '月' : gm + '月', h('small', { text: rows.length + '件' })),
       h('div', { class: 'tickets' }, rows.map(e => {
         const done = e.date < todayStr;
         const [, , d] = e.date.split('-').map(Number);
-        const w = '日月火水木金土'[new Date(year, m - 1, d).getDay()];
+        const w = '日月火水木金土'[new Date(gy, gm - 1, d).getDay()];
         return h('article', { class: 'ticket' },
           h('div', { class: 'date' },
             h('p', { class: 'd', text: String(d) }),
@@ -316,23 +332,25 @@ function render() {
   }
 
   $('#report').replaceChildren(
-    h('section', { class: 'block', 'aria-label': year + '年のサマリー' },
+    h('section', { class: 'block', 'aria-label': label + 'のサマリー' },
       h('p', { class: 'sec-eyebrow', text: 'Summary' }),
-      h('h2', {}, year + '年の', h('span', { class: 'u', text: '記録' })),
+      h('h2', {}, label + 'の', h('span', { class: 'u', text: '記録' })),
       h('p', { class: 'sec-lead', text: s.future.length
-        ? '参戦済み' + s.past.length + '件と、これからの予定' + s.future.length + '件を合わせた振り返りです。'
-        : 'この年の参戦はすべて記録済みです。' }),
+        ? '全' + s.rows.length + '件（参戦済み' + s.past.length + '件＋これからの予定' + s.future.length + '件）の振り返りです。'
+        : '全' + s.rows.length + '件、すべて参戦済みの記録です。' }),
       h('div', { class: 'stats' },
-        stat('参戦済み', s.past.length, '件', hasPrev ? '前年' + prev.past.length + '件（' + (diff >= 0 ? '+' : '') + diff + '）' : '記録のはじまりの年'),
-        stat('現場に行った日', s.days.size, '日', s.multiDays.length ? '同日に複数件の日が' + s.multiDays.length + '日' : '1日1件のペース'),
-        stat('通った会場', s.venues.size, 'か所', s.topVenues.length ? '最多は' + s.topVenues[0][0] + '（' + s.topVenues[0][1] + '回）' : '—'),
-        stat('活動した月', s.activeMonths, 'か月', s.busiestMonth && s.busiestMonth.past + s.busiestMonth.future > 0
-          ? '一番多かったのは' + s.busiestMonth.m + '月（' + (s.busiestMonth.past + s.busiestMonth.future) + '件）' : '—')),
+        stat('イベント総数', s.rows.length, '件', isAll
+          ? (s.busiestYear ? '一番多かったのは' + s.busiestYear.m + '（' + (s.busiestYear.past + s.busiestYear.future) + '件）' : '予定を含めた全件')
+          : (s.busiestMonth && s.busiestMonth.past + s.busiestMonth.future > 0
+            ? '一番多かったのは' + s.busiestMonth.m + '月（' + (s.busiestMonth.past + s.busiestMonth.future) + '件）' : '予定を含めた全件')),
+        stat('参戦済み', s.past.length, '件', isAll ? 'これまでの参戦' : (hasPrev ? '前年' + prev.past.length + '件（' + (diff >= 0 ? '+' : '') + diff + '）' : 'この年から記録')),
+        stat('これからの予定', s.future.length, '件', nextEvent ? '次は' + fmtDate(nextEvent) : '予定はすべて記録済み'),
+        stat('通った会場', s.venues.size, 'か所', s.topVenues.length ? '最多は' + s.topVenues[0][0] + '（' + s.topVenues[0][1] + '回）' : '—')),
       h('div', { class: 'grid2' },
         h('div', { class: 'panel' },
-          h('h3', { text: '月ごとの参戦' }),
-          h('div', { class: 'months', role: 'img', 'aria-label': s.months.map(x => x.m + '月' + (x.past + x.future) + '件').join('、') },
-            s.months.map(x => {
+          h('h3', { text: isAll ? '年ごとの参戦' : '月ごとの参戦' }),
+          h('div', { class: 'months', role: 'img', 'aria-label': bars.map(x => x.m + (x.past + x.future) + '件').join('、') },
+            bars.map(x => {
               const total = x.past + x.future;
               const H = 118;
               return h('div', { class: 'month' },
@@ -340,7 +358,7 @@ function render() {
                 h('span', { class: 'bar', style: 'height:' + Math.max(Math.round(total / maxMonth * H), total ? 8 : 3) + 'px' },
                   x.past ? h('span', { class: 'past', style: 'height:' + Math.round(x.past / Math.max(total, 1) * 100) + '%' }) : null,
                   x.future ? h('span', { class: 'future', style: 'height:' + Math.round(x.future / Math.max(total, 1) * 100) + '%' }) : null),
-                h('span', { class: 'm', text: x.m + '月' }));
+                h('span', { class: 'm', text: x.m }));
             })),
           h('p', { class: 'legend' },
             h('span', {}, h('i', { style: 'background:linear-gradient(180deg,#54d1f5,#a78bfa)' }), '参戦済み'),
@@ -355,20 +373,20 @@ function render() {
             h('span', { class: 'name', style: 'color:var(--muted)', text: 'その他' }),
             h('span', { class: 'track' }, h('span', { class: 'fill', style: 'display:block;width:' + Math.round(s.other / maxOshi * 100) + '%;background:#7e8fb5' })),
             h('span', { class: 'num', text: s.other + '件' })) : null,
-          h('p', { class: 'note', text: '※ Pyxisのイベントは個人の記録とも重なるため、合計は年間の件数とは一致しません。予定を含みます。' }))),
+          h('p', { class: 'note', text: '※ Pyxisのイベントは個人の記録とも重なるため、合計は全体の件数とは一致しません。予定を含みます。' }))),
       s.topVenues.length ? h('div', { class: 'panel', style: 'margin-top:16px' },
         h('h3', { text: 'よく通った会場' }),
         h('div', { class: 'venue-list' }, s.topVenues.map(([v, n]) =>
           h('a', { class: 'venue', href: '../?q=' + encodeURIComponent(v) + '#events', title: v + 'の記録を見る' }, v, h('b', { text: n + '回' }))))) : null,
       highlights.length ? h('div', { class: 'highlights' }, highlights.slice(0, 6)) : null),
-    h('section', { class: 'block', 'aria-label': year + '年のイベント一覧' },
+    h('section', { class: 'block', 'aria-label': label + 'のイベント一覧' },
       h('p', { class: 'sec-eyebrow', text: 'All Events' }),
-      h('h2', {}, year + '年の', h('span', { class: 'u', text: '全記録' })),
-      h('p', { class: 'sec-lead', text: '新しい順に、月ごとに並べています。タイトルを押すとイベンターノートのページが開きます。' }),
-      monthGroups.length ? monthGroups : h('div', { class: 'empty', text: 'この年の記録はまだありません。' })));
+      h('h2', {}, label + 'の', h('span', { class: 'u', text: '全記録' })),
+      h('p', { class: 'sec-lead', text: isAll ? '新しい順に、年月ごとに並べています。タイトルを押すとイベンターノートのページが開きます。' : '新しい順に、月ごとに並べています。タイトルを押すとイベンターノートのページが開きます。' }),
+      monthGroups.length ? monthGroups : h('div', { class: 'empty', text: '記録はまだありません。' })));
 
   document.querySelectorAll('.year-btn').forEach(b =>
-    b.setAttribute('aria-pressed', String(Number(b.dataset.y) === year)));
+    b.setAttribute('aria-pressed', String(b.dataset.y === String(year))));
   const url = new URL(location.href);
   url.searchParams.set('year', year);
   history.replaceState(null, '', url);
@@ -376,7 +394,13 @@ function render() {
 
 function renderYears() {
   const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))].sort((a, b) => b - a);
-  $('#years').replaceChildren(...years.map(y => {
+  const all = summarize('all');
+  const allBtn = h('button', {
+    type: 'button', class: 'year-btn', 'aria-pressed': String(year === 'all'),
+    onclick: () => { year = 'all'; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  }, 'すべて', h('small', { text: all.past.length + '件' + (all.future.length ? '＋予定' + all.future.length : '') }));
+  allBtn.dataset.y = 'all';
+  $('#years').replaceChildren(allBtn, ...years.map(y => {
     const s = summarize(y);
     const b = h('button', {
       type: 'button', class: 'year-btn', 'aria-pressed': String(y === year),
@@ -415,12 +439,13 @@ function saveImage() {
   beam(240, 'rgba(84,209,245,.55)', .22); beam(820, 'rgba(167,139,250,.5)', -.05); beam(1400, 'rgba(247,143,184,.45)', -.24);
   const F = (w, px, serif) => c.font = w + ' ' + px + 'px ' + (serif ? '"Shippori Mincho B1",serif' : '"Zen Maru Gothic",sans-serif');
   c.fillStyle = '#54d1f5'; F(900, 30); c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', 90, 105);
-  c.fillStyle = '#eef3ff'; F(800, 92, true); c.fillText(year + '年の振り返り', 86, 215);
+  const label = scopeLabel(year), isAll = year === 'all';
+  c.fillStyle = '#eef3ff'; F(800, 92, true); c.fillText(label + 'の振り返り', 86, 215);
   c.fillStyle = '#a9b8d8'; F(700, 34); c.fillText('Ayu（@ayu_11039）の推し活ノート', 90, 272);
 
   const stats = [
-    ['参戦済み', s.past.length + '件'], ['現場に行った日', s.days.size + '日'],
-    ['通った会場', s.venues.size + 'か所'], ['活動した月', s.activeMonths + 'か月']
+    ['イベント総数', s.rows.length + '件'], ['参戦済み', s.past.length + '件'],
+    ['これからの予定', s.future.length + '件'], ['通った会場', s.venues.size + 'か所']
   ];
   stats.forEach(([k, v], i) => {
     const x = 90 + i * 365;
@@ -431,18 +456,37 @@ function saveImage() {
     c.fillStyle = '#eef3ff'; F(800, 76, true); c.fillText(v, x + 30, 482);
   });
 
-  const maxMonth = Math.max(...s.months.map(x => x.past + x.future), 1);
-  c.fillStyle = '#a9b8d8'; F(900, 27); c.fillText('月ごとの参戦', 90, 592);
-  s.months.forEach((x, i) => {
-    const bx = 90 + i * 122, total = x.past + x.future;
+  const bars = isAll ? s.yearBars : s.months.map(x => ({ m: x.m + '月', past: x.past, future: x.future }));
+  const maxMonth = Math.max(...bars.map(x => x.past + x.future), 1);
+  c.fillStyle = '#a9b8d8'; F(900, 27); c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', 90, 592);
+  if (s.future.length) {
+    c.textAlign = 'right';
+    c.fillStyle = '#ffb86b'; c.fillRect(1252, 570, 22, 22);
+    c.fillStyle = '#a9b8d8'; F(700, 25); c.fillText('これからの予定', 1510, 592);
+    const grad = c.createLinearGradient(0, 570, 0, 592);
+    grad.addColorStop(0, '#54d1f5'); grad.addColorStop(1, '#a78bfa');
+    c.fillStyle = grad; c.fillRect(1062, 570, 22, 22);
+    c.fillStyle = '#a9b8d8'; c.fillText('参戦済み', 1228, 592);
+    c.textAlign = 'left';
+  }
+  const step = 1420 / bars.length, barW = Math.min(78, step - 34);
+  bars.forEach((x, i) => {
+    const bx = 90 + i * step + (step - barW) / 2, total = x.past + x.future;
     const bh = Math.max(Math.round(total / maxMonth * 150), total ? 12 : 4);
-    const g = c.createLinearGradient(0, 790 - bh, 0, 790);
-    g.addColorStop(0, '#54d1f5'); g.addColorStop(1, '#a78bfa');
-    c.fillStyle = total ? g : 'rgba(255,255,255,.08)';
-    c.beginPath(); c.roundRect(bx, 790 - bh, 78, bh, 10); c.fill();
+    const pastH = total ? Math.round(bh * x.past / total) : 0;
+    c.save();
+    c.beginPath(); c.roundRect(bx, 790 - bh, barW, bh, 10); c.clip();
+    if (!total) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(bx, 790 - bh, barW, bh); }
+    if (pastH) {
+      const g = c.createLinearGradient(0, 790 - pastH, 0, 790);
+      g.addColorStop(0, '#54d1f5'); g.addColorStop(1, '#a78bfa');
+      c.fillStyle = g; c.fillRect(bx, 790 - pastH, barW, pastH);
+    }
+    if (total - x.past > 0) { c.fillStyle = '#ffb86b'; c.fillRect(bx, 790 - bh, barW, bh - pastH); }
+    c.restore();
     c.fillStyle = '#a9b8d8'; F(900, 25); c.textAlign = 'center';
-    if (total) c.fillText(String(total), bx + 39, 790 - bh - 14);
-    c.fillStyle = '#7e8fb5'; c.fillText((i + 1) + '月', bx + 39, 832);
+    if (total) c.fillText(String(total), bx + barW / 2, 790 - bh - 14);
+    c.fillStyle = '#7e8fb5'; c.fillText(x.m, bx + barW / 2, 832);
     c.textAlign = 'left';
   });
   const oshiLine = s.oshi.map(o => o.name + ' ' + o.n + '件').join('　・　');
@@ -455,7 +499,7 @@ function saveImage() {
     a.download = 'oshi-annual-report-' + year + '.png';
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    toast(year + '年のレポート画像を保存しました');
+    toast(label + 'のレポート画像を保存しました');
   }, 'image/png');
 }
 
@@ -477,9 +521,10 @@ $('#shareBtn').addEventListener('click', async () => {
     })).sort((a, b) => b.date.localeCompare(a.date));
     updatedAt = String(data.updatedAt || '').split(' ')[0];
     const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))];
-    const q = Number(new URLSearchParams(location.search).get('year'));
+    const qRaw = new URLSearchParams(location.search).get('year');
+    const q = Number(qRaw);
     const latestPastYear = Math.max(...events.filter(e => e.date < todayStr).map(e => Number(e.date.slice(0, 4))));
-    year = years.includes(q) ? q : latestPastYear;
+    year = qRaw === 'all' ? 'all' : (years.includes(q) ? q : latestPastYear);
     $('#dataNote').textContent = '最終更新：' + (updatedAt || '—') + ' ／ 全' + events.length + '件の記録から集計';
     renderYears(); render();
   } catch (err) {

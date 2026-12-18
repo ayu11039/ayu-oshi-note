@@ -1078,7 +1078,8 @@ function getYears(doc, id, months) {
 /* 一覧を最後まで読んで pool へ合体する。戻り値は「読んだ行すべて（重複含む）」。
    イベンターノート側の不具合で同じイベントが重複表示され別イベントが欠けることがあるため、
    重複行の検出（duplicateKeys）も返す。 */
-async function readListing(startUrl, pool, onlyPrefix, id, hooks) {
+const PAGE_LIMIT = 100; // ?limit=100 で1ページ最大100件（実測: page送りは offset=(page-1)*limit で正常動作）
+async function readListing(startUrl, pool, onlyPrefix, id, hooks, expectedCount = null) {
   const pageRows = new Map();
   const absorb = (num, rows) => {
     pageRows.set(num, rows);
@@ -1088,24 +1089,23 @@ async function readListing(startUrl, pool, onlyPrefix, id, hooks) {
     });
     if (hooks && hooks.onPage) hooks.onPage();
   };
-  const pageUrl = n => { const u = new URL(startUrl); u.searchParams.set('page', String(n)); return u.href; };
-  const firstHtml = await requestHtml(startUrl);
-  const first = parsePage(firstHtml, startUrl);
-  absorb(1, first.rows);
-  let maxPage = 1;
-  first.doc.querySelectorAll('a[href]').forEach(a => {
-    const href = a.getAttribute('href') || '';
-    if (!href.includes('/users/' + id + '/events')) return;
-    const m = href.match(/[?&]page=(\d+)/);
-    if (m) maxPage = Math.max(maxPage, Number(m[1]));
-  });
-  maxPage = Math.min(maxPage, 100);
-  if (maxPage > 1) {
-    await mapLimit(Array.from({ length: maxPage - 1 }, (_, i) => i + 2), FETCH_CONCURRENCY, async n => {
-      try { absorb(n, parsePage(await requestHtml(pageUrl(n)), pageUrl(n)).rows); } catch (_) {}
+  const limited = new URL(startUrl);
+  if (!limited.searchParams.has('limit')) limited.searchParams.set('limit', String(PAGE_LIMIT));
+  const pageUrl = n => { const u = new URL(limited.href); u.searchParams.set('page', String(n)); return u.href; };
+  if (expectedCount !== null && expectedCount !== undefined) {
+    // 件数が分かっている一覧は必要ページ数を計算し、1ページ目も含め全ページ並列取得
+    const pages = Math.min(100, Math.max(1, Math.ceil(expectedCount / PAGE_LIMIT)));
+    await mapLimit(Array.from({ length: pages }, (_, i) => i + 1), FETCH_CONCURRENCY, async n => {
+      const url = n === 1 ? limited.href : pageUrl(n);
+      try { absorb(n, parsePage(await requestHtml(url), url).rows); } catch (_) {}
     });
-  } else if (first.rows.length >= 30) {
-    // ページ送りリンクが無いのに満杯: 空/不足ページが出るまで並列に先読み
+    return [...pageRows.entries()].sort((a, b) => a[0] - b[0]).flatMap(([, rows]) => rows);
+  }
+  const firstHtml = await requestHtml(limited.href);
+  const first = parsePage(firstHtml, limited.href);
+  absorb(1, first.rows);
+  if (first.rows.length >= PAGE_LIMIT) {
+    // 件数不明で満杯: 空/不足ページが出るまで並列に先読み
     let next = 2, stop = false;
     while (!stop && next <= 100) {
       const batch = Array.from({ length: FETCH_CONCURRENCY }, (_, i) => next + i);
@@ -1113,7 +1113,7 @@ async function readListing(startUrl, pool, onlyPrefix, id, hooks) {
         try { const rows = parsePage(await requestHtml(pageUrl(n)), pageUrl(n)).rows; absorb(n, rows); return rows.length; }
         catch (_) { return 0; }
       });
-      if (got.some(c => c < 30)) stop = true;
+      if (got.some(c => c < PAGE_LIMIT)) stop = true;
       next += FETCH_CONCURRENCY;
     }
   }
@@ -1168,6 +1168,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     pool: new Map(), monthSeen: new Map(), duplicateDates: new Map(),
     loadedYears: new Set(), yearPromises: new Map(), complete: false, finished: false,
     abandoned: false, error: null, requests: 0, cached: false, startedAt: Date.now(),
+    _monthReads: new Map(), _dayReadMonths: new Set(), _performerTried: new Set(),
     priorityYear: priorityYearParam === 'all' ? 'all'
       : (Number(priorityYearParam) || new Date().getFullYear()),
     metadataPromise: null, donePromise: null, onUpdate: null
@@ -1204,33 +1205,41 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     return t !== undefined && (session.yearCounts.get(y) || 0) < t;
   };
   const readMonths = async targets => {
-    await mapLimit(targets, FETCH_CONCURRENCY, async item => {
+    // 同じ月の読み直しは最大2回まで（回復ラウンドで同じURLを何度も読まない）
+    const todo = targets.filter(item => (session._monthReads.get(monthKeyOf(item)) || 0) < 2);
+    todo.forEach(item => session._monthReads.set(monthKeyOf(item), (session._monthReads.get(monthKeyOf(item)) || 0) + 1));
+    await mapLimit(todo, FETCH_CONCURRENCY, async item => {
       if (session.abandoned) return;
       const mk = monthKeyOf(item);
-      try { noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month, session.pool, mk, id, hooks)); } catch (_) {}
+      try { noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month, session.pool, mk, id, hooks, item.count)); } catch (_) {}
       notify();
     });
   };
   const readDays = async scopeYear => {
-    const tasks = [];
-    shortMonths(scopeYear).forEach(item => {
-      const dim = new Date(item.year, item.month, 0).getDate();
-      const dupDays = new Set([...session.duplicateDates.keys()]
-        .filter(date => date.startsWith(monthKeyOf(item) + '-'))
-        .map(date => Number(date.slice(8, 10))));
-      const days = Array.from({ length: dim }, (_, i) => i + 1)
-        .sort((a, b) => (dupDays.has(b) ? 1 : 0) - (dupDays.has(a) ? 1 : 0));
-      days.forEach(d => tasks.push({ item, day: d }));
-    });
-    await mapLimit(tasks, FETCH_CONCURRENCY, async ({ item, day }) => {
+    // 重複が起きた日だけ先に読む（欠けはその日に集中する）。そろえば残りの日は読まない。
+    // 同じ月の日別読みはセッション内で1回だけ。
+    for (const item of shortMonths(scopeYear)) {
       const mk = monthKeyOf(item);
-      if (session.abandoned || (session.monthSeen.get(mk) || new Set()).size >= item.count) return;
-      try {
-        noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
-          session.pool, mk + '-' + String(day).padStart(2, '0'), id, hooks));
-      } catch (_) {}
-      notify();
-    });
+      if (session.abandoned || session._dayReadMonths.has(mk)) continue;
+      session._dayReadMonths.add(mk);
+      const monthDone = () => (session.monthSeen.get(mk) || new Set()).size >= item.count;
+      const dim = new Date(item.year, item.month, 0).getDate();
+      const dupDays = [...new Set([...session.duplicateDates.keys()]
+        .filter(date => date.startsWith(mk + '-'))
+        .map(date => Number(date.slice(8, 10))))];
+      const restDays = Array.from({ length: dim }, (_, i) => i + 1).filter(d => !dupDays.includes(d));
+      const readDay = async day => {
+        try {
+          noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
+            session.pool, mk + '-' + String(day).padStart(2, '0'), id, hooks));
+        } catch (_) {}
+        notify();
+      };
+      await mapLimit(dupDays, FETCH_CONCURRENCY, readDay);
+      for (let i = 0; i < restDays.length && !monthDone() && !session.abandoned; i += 10) {
+        await mapLimit(restDays.slice(i, i + 10), FETCH_CONCURRENCY, readDay);
+      }
+    }
   };
   const recoverByPerformer = async scopeYear => {
     const checked = new Set();
@@ -1239,6 +1248,8 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       .sort().reverse();
     for (const [date, dupKeys] of dates) {
       if (session.abandoned) return;
+      if (session._performerTried.has(date)) continue;
+      session._performerTried.add(date);
       if (scopeYear !== undefined && !yearShort(scopeYear)) return;
       if (scopeYear === undefined && session.pool.size >= session.total) return;
       const actors = new Set();
@@ -1248,7 +1259,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         let candidates = [];
         try {
           const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
-            + '&year=' + y + '&month=' + m + '&day=' + d;
+            + '&year=' + y + '&month=' + m + '&day=' + d + '&limit=' + PAGE_LIMIT;
           candidates = parsePage(await requestHtml(url), url).rows
             .filter(r => r.date === date && !session.pool.has(r.key) && !checked.has(r.key));
         } catch (_) { return; }
@@ -1270,9 +1281,14 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     if (session.loadedYears.has(y)) return Promise.resolve();
     if (session.yearPromises.has(y)) return session.yearPromises.get(y);
     const promise = (async () => {
-      try {
-        noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks));
-      } catch (_) {}
+      // 最初の1ページ（limit=100）等で既にその年がカレンダー件数までそろっていれば読み直さない
+      const alreadyComplete = session.yearTotals.has(y) && !yearShort(y) && shortMonths(y).length === 0;
+      if (!alreadyComplete) {
+        try {
+          noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks,
+            session.yearTotals.has(y) ? session.yearTotals.get(y) : null));
+        } catch (_) {}
+      }
       if (yearShort(y) && !session.abandoned) await readMonths(shortMonths(y));
       if (yearShort(y) && !session.abandoned) await readDays(y);
       if (yearShort(y) && !session.abandoned) await recoverByPerformer(y);
@@ -1295,7 +1311,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     }
     requestCount = 0;
     let html;
-    try { html = await requestHtml(base); }
+    try { html = await requestHtml(base + '?limit=' + PAGE_LIMIT); }
     catch (e) {
       if (e && (e.status === 404 || e.status === 410)) {
         const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
@@ -1311,7 +1327,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     MAX_REQUESTS = Math.min(4000, Math.max(400, Math.ceil(session.total / 5) + 300));
     fetchConcurrency = session.total >= 3000 ? 20 : session.total >= 1200 ? 16 : 12;
     wakeFetchWaiters();
-    const parsed = parsePage(html, base);
+    const parsed = parsePage(html, base + '?limit=' + PAGE_LIMIT);
     session.months = getMonths(parsed.doc, id);
     session.years = getYears(parsed.doc, id, session.months);
     session.months.forEach(m => session.yearTotals.set(m.year, (session.yearTotals.get(m.year) || 0) + (m.count || 0)));
@@ -1332,7 +1348,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       if (session.finished || session.abandoned) return session;
       if (!session.years.length) {
         // カレンダーが無い場合は全件一覧で取得
-        try { noteRows(await readListing(base, session.pool, null, id, hooks)); } catch (_) {}
+        try { noteRows(await readListing(base, session.pool, null, id, hooks, session.total)); } catch (_) {}
       } else {
         // 優先年を先に、残りは裏で（年単位3並列・ページ単位は全体で12並列）
         const priority = session.priorityYear === 'all' ? session.years[0] : session.priorityYear;
@@ -1352,7 +1368,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       if (!session.abandoned && session.pool.size < session.total) await recoverByPerformer(undefined);
       for (const order of ['DESC', 'ASC']) {
         if (session.abandoned || session.pool.size >= session.total) break;
-        try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks)); } catch (_) {}
+        try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks, session.total)); } catch (_) {}
         notify();
         if (!session.abandoned && session.pool.size < session.total) await readMonths(shortMonths());
         if (!session.abandoned && session.pool.size < session.total) await readDays(undefined);

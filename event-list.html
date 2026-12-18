@@ -581,8 +581,46 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
     });
     return [...new Set(years)];
   };
+  /* このサイトの持ち主の記録は、毎日自動同期される events.json が正本。
+     中継経由のスクレイピングは取りこぼしが起きるため、本人分は正本を優先する。 */
+  let localDataPromise = null;
+  const fetchLocalData = id => {
+    if (id !== DEFAULT_ID) return Promise.resolve(null);
+    if (!localDataPromise) {
+      localDataPromise = fetch('./events.json', {cache:'no-cache'})
+        .then(r => r.ok ? r.json() : null)
+        .then(data => {
+          if (!data || !Array.isArray(data.events) || !String(data.source || '').includes('/users/' + DEFAULT_ID + '/')) return null;
+          const rows = data.events.map(e => ({
+            date: safeText(e.date), title: safeText(e.title), venue: safeText(e.venue),
+            open: safeText(e.open), start: safeText(e.start), end: safeText(e.end),
+            who: Array.isArray(e.who) ? e.who.map(safeText).filter(Boolean) : [],
+            url: safeText(e.url), key: eventIdFromUrl(safeText(e.url)) || (safeText(e.date) + ':' + safeText(e.title))
+          })).filter(r => /^20\d{2}-\d{2}-\d{2}$/.test(r.date) && r.title);
+          if (!rows.length) return null;
+          return {rows, total: Number(data.eventernoteTotal) || rows.length,
+                  verified: data.verified === true && rows.length === Number(data.eventernoteTotal),
+                  updatedAt: safeText(data.updatedAt)};
+        })
+        .catch(() => null);
+    }
+    return localDataPromise;
+  };
   const discoverProfile = async id => {
     state.requests = 0;
+    const local = await fetchLocalData(id);
+    if (local) {
+      const monthMap = new Map();
+      local.rows.forEach(r => {
+        const y = Number(r.date.slice(0,4)), m = Number(r.date.slice(5,7));
+        const k = y + '-' + m;
+        const item = monthMap.get(k) || {year:y, month:m, count:0};
+        item.count++; monthMap.set(k, item);
+      });
+      const months = [...monthMap.values()].sort((a,b) => b.year - a.year || b.month - a.month);
+      const years = [...new Set(local.rows.map(r => r.date.slice(0,4)))].sort((a,b) => b.localeCompare(a));
+      return {months, years, rows:local.rows, total:local.total};
+    }
     const base = makeEventUrl(id);
     setStatus('@' + id + ' の公開プロフィールと年度一覧を確認中…', 'loading', 3);
     const html = await requestHtml(base);
@@ -631,6 +669,20 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
   };
   const collectYear = async (id, year, months, profileRows = [], onProgress = null) => {
     state.requests = 0;
+    const local = await fetchLocalData(id);
+    if (local) {
+      const rows = local.rows.filter(r => r.date.startsWith(String(year) + '-'))
+        .sort((a,b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+      const monthKeys = [...new Set(rows.map(r => r.date.slice(0,7)))];
+      writeEventCache(id, String(year), rows, rows.length, local.verified, monthKeys);
+      if (typeof onProgress === 'function') onProgress({
+        rows, total:rows.length, allTotal:local.total, requests:0,
+        completedMonths:monthKeys, monthCount:monthKeys.length, failedMonths:0, phase:'local'
+      });
+      return {rows, total:rows.length, allTotal:local.total, requests:0,
+              verified:local.verified, completedMonths:monthKeys, failedMonths:0,
+              monthCount:monthKeys.length, budgetReached:false};
+    }
     const base = makeEventUrl(id);
     const yearText = String(year);
     const prefix = yearText + '-';
@@ -1337,7 +1389,7 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
       $('#cacheStatus').textContent = '最終更新：' + formatSavedAt(Date.now()) + '（' + result.rows.length + '件）';
       render();
       if (result.verified) {
-        setStatus(yearText + '年の取得完了：' + result.rows.length + ' / ' + result.total + '件を確認しました（' + result.requests + 'ページ）','good',100);
+        setStatus(yearText + '年の取得完了：' + result.rows.length + ' / ' + result.total + '件を確認しました' + (result.requests ? '（' + result.requests + 'ページ）' : '（毎日同期される記録から表示）'),'good',100);
         $('#listLead').textContent = yearText + '年分のイベントを取得しました。全期間の登録数はプロフィール上で' + (result.allTotal === null ? '確認できませんでした。' : result.allTotal + '件です。');
       } else {
         const totalText = result.total === null ? '年度別の正確な件数は確認できません' : '年度内の登録目安 ' + result.total + '件に対して ' + result.rows.length + '件を取得';

@@ -837,10 +837,10 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   const EVENTERNOTE = 'https://www.eventernote.com';
   const PROXY = 'https://proxy.cors.dev/';
   const DEFAULT_ID = 'ayu_11039';
-  const MAX_REQUESTS = 250;
+  let MAX_REQUESTS = 600;
   const PER_PAGE = 30;
-  const WAIT_MS = 140;
-  const MONTH_CONCURRENCY = 3;
+  const WAIT_MS = 0;
+  const MONTH_CONCURRENCY = 8;
   const PAGE_SIZE = 50;
   const EVENT_CACHE_PREFIX = 'eventArchiveCache:v3:';
   const LEGACY_EVENT_CACHE_PREFIX = 'eventArchiveCache:v2:';
@@ -850,6 +850,21 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   const today = new Date();
   const todayStr = [today.getFullYear(), String(today.getMonth()+1).padStart(2,'0'), String(today.getDate()).padStart(2,'0')].join('-');
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const FETCH_CONCURRENCY = 8;
+  let fetchInFlight = 0; const fetchWaiters = [];
+  const fetchSlot = async fn => {
+    if (fetchInFlight >= FETCH_CONCURRENCY) await new Promise(r => fetchWaiters.push(r));
+    fetchInFlight++;
+    try { return await fn(); }
+    finally { fetchInFlight--; const next = fetchWaiters.shift(); if (next) next(); }
+  };
+  const mapLimit = async (items, limit, fn) => {
+    let index = 0; const results = new Array(items.length);
+    await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+      while (index < items.length) { const i = index++; results[i] = await fn(items[i], i); }
+    }));
+    return results;
+  };
   const safeText = value => String(value == null ? '' : value).trim();
   const eventCacheKey = (id, year) => EVENT_CACHE_PREFIX + id + ':' + year;
   const KEEP_CACHE_ID = 'ayu_11039'; // このID以外はブラウザに保存しない
@@ -983,20 +998,28 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   const validateId = value => /^[A-Za-z0-9_-]{1,40}$/.test(value);
   const makeEventUrl = id => EVENTERNOTE + '/users/' + encodeURIComponent(id) + '/events';
   const requestHtml = async url => {
-    if (state.requests >= MAX_REQUESTS) throw new Error('安全上限（' + MAX_REQUESTS + 'ページ）に達しました。イベント数の多いユーザーは、対象期間を絞った取得が必要です。');
+    if (state.requests >= MAX_REQUESTS) throw new Error('安全上限（' + MAX_REQUESTS + 'ページ）に達しました。');
     state.requests++;
     let lastError;
-    for (let attempt = 0; attempt < 3; attempt++) {
+    for (let attempt = 0; attempt < 2; attempt++) {
       try {
-        const response = await fetch(PROXY + url, { method: 'GET', credentials: 'omit', cache: 'no-store' });
-        if (!response.ok) {
-          const detail = response.headers.get('X-Cors-Error') || '';
-          throw new Error('HTTP ' + response.status + (detail ? ' (' + detail + ')' : ''));
-        }
-        return await response.text();
+        return await fetchSlot(async () => {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 15000);
+          try {
+            const response = await fetch(PROXY + url, { method: 'GET', credentials: 'omit', cache: 'no-store', signal: ctrl.signal });
+            if (!response.ok) {
+              const detail = response.headers.get('X-Cors-Error') || '';
+              const e = new Error('HTTP ' + response.status + (detail ? ' (' + detail + ')' : ''));
+              e.status = response.status; throw e;
+            }
+            return await response.text();
+          } finally { clearTimeout(timer); }
+        });
       } catch (error) {
         lastError = error;
-        if (attempt < 2) await sleep(700 * (attempt + 1));
+        if (error && (error.status === 404 || error.status === 410)) throw error;
+        if (attempt < 1) await sleep(350);
       }
     }
     throw new Error('公開ページの取得に失敗しました。' + (lastError && lastError.message ? lastError.message : ''));
@@ -1133,31 +1156,40 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   };
   const pageNumber = url => Number(new URL(url).searchParams.get('page') || 1);
   const readListing = async (startUrl, pool, onlyMonth = null, userId = state.currentId, onPage = null) => {
-    const queue = [startUrl], visited = new Set(), pageRows = new Map();
-    while (queue.length && pageRows.size < 30) {
-      const url = queue.shift();
-      const number = pageNumber(url);
-      if (visited.has(number)) continue;
-      visited.add(number);
-      const html = await requestHtml(url);
-      const parsed = parsePage(html, url);
-      pageRows.set(number, parsed.rows);
-      addRows(pool, parsed.rows, onlyMonth);
+    const pageRows = new Map();
+    const absorb = (num, rows) => {
+      pageRows.set(num, rows);
+      addRows(pool, rows, onlyMonth);
       if (typeof onPage === 'function') onPage();
-      parsed.doc.querySelectorAll('a[href]').forEach(a => {
-        const href = a.getAttribute('href') || '';
-        if (!href.includes('/users/' + userId + '/events') || !/[?&]page=\d+/.test(href)) return;
-        const next = new URL(href, url).href;
-        if (!visited.has(pageNumber(next)) && !queue.some(x => pageNumber(x) === pageNumber(next))) queue.push(next);
+    };
+    const pageUrl = n => { const u = new URL(startUrl); u.searchParams.set('page', String(n)); return u.href; };
+    const first = parsePage(await requestHtml(startUrl), startUrl);
+    absorb(1, first.rows);
+    let maxPage = 1;
+    first.doc.querySelectorAll('a[href]').forEach(a => {
+      const href = a.getAttribute('href') || '';
+      if (!href.includes('/users/' + userId + '/events')) return;
+      const m = href.match(/[?&]page=(\d+)/);
+      if (m) maxPage = Math.max(maxPage, Number(m[1]));
+    });
+    maxPage = Math.min(maxPage, 100);
+    if (maxPage > 1) {
+      await mapLimit(Array.from({ length: maxPage - 1 }, (_, i) => i + 2), FETCH_CONCURRENCY, async n => {
+        try { absorb(n, parsePage(await requestHtml(pageUrl(n)), pageUrl(n)).rows); } catch (_) {}
       });
-      if (!queue.length && parsed.rows.length >= PER_PAGE) {
-        const next = new URL(startUrl);
-        next.searchParams.set('page', String(Math.max(...pageRows.keys()) + 1));
-        if (!visited.has(pageNumber(next.href))) queue.push(next.href);
+    } else if (first.rows.length >= PER_PAGE) {
+      let next = 2, stop = false;
+      while (!stop && next <= 100) {
+        const batch = Array.from({ length: FETCH_CONCURRENCY }, (_, i) => next + i);
+        const got = await mapLimit(batch, FETCH_CONCURRENCY, async n => {
+          try { const rows = parsePage(await requestHtml(pageUrl(n)), pageUrl(n)).rows; absorb(n, rows); return rows.length; }
+          catch (_) { return 0; }
+        });
+        if (got.some(c => c < PER_PAGE)) stop = true;
+        next += FETCH_CONCURRENCY;
       }
-      if (queue.length || parsed.rows.length >= PER_PAGE) await sleep(WAIT_MS);
     }
-    return [...pageRows.values()].flat();
+    return [...pageRows.entries()].sort((a,b) => a[0]-b[0]).flatMap(([,rows]) => rows);
   };
   const collectYear = async (id, year, months, profileRows = [], onProgress = null) => {
     state.requests = 0;
@@ -1276,27 +1308,24 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
       };
       const shortItems = () => monthItems.filter(item => item.count !== null && monthCountInPool(item) < item.count);
       const done = () => pool.size >= yearTotal;
-      try {
-        noteDuplicates(await readListing(base + '/?year=' + yearText, pool, prefix, id));
-        for (const order of ['DESC','ASC']) {
-          if (done()) break;
-          noteDuplicates(await readListing(base + '?sort=event_date&order=' + order, pool, prefix, id));
-        }
-      } catch (_) {}
+      await Promise.allSettled([
+        readListing(base + '/?year=' + yearText, pool, prefix, id).then(noteDuplicates),
+        readListing(base + '?sort=event_date&order=DESC', pool, prefix, id).then(noteDuplicates),
+        readListing(base + '?sort=event_date&order=ASC', pool, prefix, id).then(noteDuplicates)
+      ]);
       for (const item of shortItems()) {
         if (done()) break;
         const mk = yearText + '-' + String(item.month).padStart(2,'0');
         const daysInMonth = new Date(Number(yearText), item.month, 0).getDate();
         for (let d = 1; d <= daysInMonth; d += MONTH_CONCURRENCY) {
           if (monthCountInPool(item) >= item.count || done()) break;
-          const batch = [d, d+1, d+2].filter(x => x <= daysInMonth);
+          const batch = Array.from({length: MONTH_CONCURRENCY}, (_,i) => d+i).filter(x => x <= daysInMonth);
           const results = await Promise.allSettled(batch.map(day =>
             readListing(base + '/?year=' + yearText + '&month=' + item.month + '&day=' + day,
               pool, mk + '-' + String(day).padStart(2,'0'), id)));
           results.forEach(r => { if (r.status === 'fulfilled') noteDuplicates(r.value); });
           setStatus('@' + id + '：' + mk + ' の欠けている記録を日ごとに確認中… ' + pool.size + ' / ' + yearTotal + '件', 'loading', 90);
           report('recover', true);
-          await sleep(WAIT_MS);
         }
         if (monthCountInPool(item) >= item.count) completedMonths.add(mk);
       }
@@ -1328,8 +1357,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
                 });
                 if (isParticipant) { pool.set(cand.key, cand); report('recover', true); }
               } catch (_) {}
-              await sleep(WAIT_MS);
-            }
+                }
           }
         }
         monthItems.forEach(item => {

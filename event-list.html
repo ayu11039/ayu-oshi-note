@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#fff8f0">
+<meta name="theme-color" content="#171233">
 <meta name="color-scheme" content="dark">
 <title>詳しい分析｜Ayu (@ayu_11039) 推し活ノート</title>
 <meta name="description" content="Ayuの参戦記録を詳しく振り返るページ。参戦マップ、年ごとのレポート、年間カレンダー、記録一覧。伊藤美来さん・豊田萌絵さん・Pyxisを中心とした現場の記録です。">
@@ -344,12 +344,12 @@ body{background:#fff8f0}
     radial-gradient(circle,rgba(217,119,6,.16) 0 12px,transparent 13px);
   background-size:340px 340px,260px 260px,460px 460px,200px 200px;
   background-position:20px 40px,150px 190px,300px 90px,80px 260px;
-  animation:popFloat 26s ease-in-out infinite alternate;will-change:transform}
+  will-change:transform}
 .bg::after{background-size:220px 220px,380px 380px,280px 280px,520px 520px;
   background-position:190px 120px,40px 300px,260px 220px,120px 30px;opacity:.65;
-  animation:popFloat2 34s ease-in-out infinite alternate}
-@keyframes popFloat{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(-26px,-44px,0) rotate(2deg)}}
-@keyframes popFloat2{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,-30px,0)}}
+  }
+to{transform:translate3d(-26px,-44px,0) rotate(2deg)}}
+to{transform:translate3d(30px,-30px,0)}}
 .beam{opacity:.35;mix-blend-mode:multiply}
 .penlights{opacity:.5}
 .profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card{
@@ -361,9 +361,181 @@ body{background:#fff8f0}
 @media (prefers-reduced-motion:reduce){
   .bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}
 }
+
+/* ===== dusk pop theme (少し暗め) ===== */
+:root{--bg:#332a52;--ink:#f6f1ff;--muted:#d8cff0;--dim:#bcaedc;--card:#f7f3ff;
+  --line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.34);
+  --cyan:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--mint:#34d399;
+  --grad:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color-scheme:dark}
+body{background:#332a52}
+.bg{background:
+  radial-gradient(55% 40% at 12% -4%,rgba(56,189,248,.22),transparent 70%),
+  radial-gradient(50% 38% at 90% 6%,rgba(244,114,182,.20),transparent 70%),
+  radial-gradient(60% 45% at 50% 112%,rgba(167,139,250,.24),transparent 70%),
+  linear-gradient(180deg,#2e2748 0%,#3b2d55 55%,#4a2f52 100%)}
+.bg::before,.bg::after{background-image:
+  radial-gradient(circle,rgba(56,189,248,.30) 0 26px,transparent 27px),
+  radial-gradient(circle,rgba(244,114,182,.26) 0 18px,transparent 19px),
+  radial-gradient(circle,rgba(167,139,250,.28) 0 34px,transparent 35px),
+  radial-gradient(circle,rgba(251,191,36,.22) 0 12px,transparent 13px)}
+.beam{opacity:.5;mix-blend-mode:screen}
+.penlights{opacity:.75}
+.nav{background:rgba(46,39,72,.80);border-bottom:1px solid var(--line)}
+a{color:#c4b5fd}a:hover{color:#fff}
+::selection{background:rgba(167,139,250,.55);color:#fff}
+.profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card,.trail-year,.controls,.annual-card,.hero-panel,.chart-panel,.filter-box,.guide-panel,.hl,.admin-panel,.empty,.load-error,.compare-stat,.calendar-selection,.location-editor{--ink:#2b2440;--muted:#5b5470;--dim:#6f6788;--line:rgba(43,36,64,.12);--line2:rgba(43,36,64,.26);
+  --cyan:#0891b2;--violet:#7c3aed;--pink:#db2777;--amber:#d97706;--mint:#059669;color:var(--ink);
+  box-shadow:0 14px 36px rgba(10,6,30,.38),0 2px 8px rgba(10,6,30,.22)}
+.profile-card{background:linear-gradient(165deg,rgba(124,58,237,.08),transparent 55%),#f7f3ff}
+.pass{background:linear-gradient(155deg,rgba(8,145,178,.16),rgba(124,58,237,.12) 48%,rgba(219,39,119,.14)),#f7f3ff}
+.tile,.panel,.stat,.hl,.chart-panel,.hero-panel,.filter-box,.guide-panel{background:#f7f3ff}
+.ticket{background:linear-gradient(150deg,rgba(124,58,237,.06),transparent 50%),#f7f3ff}
+.controls,.annual-card{background:linear-gradient(135deg,rgba(8,145,178,.10),rgba(124,58,237,.08) 55%,rgba(219,39,119,.10)),#f7f3ff}
+.trail-year{background:linear-gradient(165deg,rgba(124,58,237,.07),transparent 55%),#f7f3ff}
+.trail-next{background:rgba(255,255,255,.08);color:var(--muted)}
+.trail-next b{color:var(--ink)}
+.pill{background:rgba(255,255,255,.07)}
+.controls .pill,.filter-box .pill{background:rgba(43,36,64,.05)}
+.btn.ghost,.btn.soft,.share-btn{background:rgba(255,255,255,.08)}
+.controls .btn,.annual-card .btn,.panel .btn,.hero-panel .btn,.filter-box .btn{background:rgba(43,36,64,.05)}
+.year-select,.annual-select,select,input[type="search"],input[type="text"]{background:#f7f3ff;color:#2b2440}
+.controls select,.controls input{background:rgba(43,36,64,.05);color:#2b2440}
+.prefecture-shape{fill:rgba(43,36,64,.14);stroke:#f7f3ff}
+.prefecture-shape.level1{fill:rgba(8,145,178,.60)}
+.prefecture-shape.level2{fill:rgba(124,58,237,.80)}
+.prefecture-shape.level3{fill:#db2777}
+.toast{background:#f7f3ff;color:#2b2440}
+footer{border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}}
+
+.pill[aria-pressed="true"],.controls .pill[aria-pressed="true"],.filter-box .pill[aria-pressed="true"]{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff;border-color:transparent}
+.pill[aria-pressed="true"] .n,.pill[aria-pressed="true"] small{color:rgba(255,255,255,.9)}
+.chips{background:linear-gradient(180deg,rgba(46,39,72,.94),rgba(46,39,72,.78) 75%,transparent)}
+.chips a{background:#f7f3ff;color:#2b2440;border-color:rgba(255,255,255,.3)}
+.chips a:hover{color:#7c3aed;border-color:#a78bfa}
+.nav-links a[aria-current="page"],.nav-links a.active{background:#a78bfa;color:#241d3d}
+
+.hero-lead,.lead{color:var(--muted)}
+.btn{background:rgba(255,255,255,.10)}
+.btn.primary{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff;border-color:transparent}
+.panel .btn,.hero-panel .btn,.filter-box .btn,.controls .btn{background:rgba(43,36,64,.05)}
+.panel .btn.primary,.hero-panel .btn.primary{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff}
+
+/* ===== dark ticket theme (明るくする前の暗さ) ===== */
+:root{--bg:#171233;--ink:#f6f1ff;--muted:#d8cff0;--dim:#b3a6d9;--card:#221c42;
+  --line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);
+  --cyan:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--mint:#34d399;color-scheme:dark}
+body{background:#171233}
+.bg{background:
+  radial-gradient(55% 40% at 12% -4%,rgba(56,189,248,.18),transparent 70%),
+  radial-gradient(50% 38% at 90% 6%,rgba(244,114,182,.16),transparent 70%),
+  radial-gradient(60% 45% at 50% 112%,rgba(167,139,250,.20),transparent 70%),
+  linear-gradient(180deg,#14102e 0%,#1e183f 55%,#2a1a3e 100%)}
+.bg::before,.bg::after{opacity:.8}
+.nav{background:rgba(20,16,46,.82)}
+.profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card,.trail-year,.controls,.annual-card,.hero-panel,.chart-panel,.filter-box,.guide-panel,.hl,.admin-panel,.empty,.load-error,.compare-stat,.calendar-selection,.location-editor{--ink:#f6f1ff;--muted:#d8cff0;--dim:#b3a6d9;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);
+  --cyan:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--mint:#34d399;color:var(--ink);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%),#221c42;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3)}
+.pass{background:linear-gradient(155deg,rgba(56,189,248,.18),rgba(167,139,250,.14) 48%,rgba(244,114,182,.16)),#221c42}
+.ticket{background:linear-gradient(150deg,rgba(255,255,255,.06),transparent 50%),#221c42}
+.annual-card,.controls{background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(167,139,250,.10) 55%,rgba(244,114,182,.12)),#221c42}
+.trail-year{background:linear-gradient(165deg,rgba(255,255,255,.06),transparent 55%),#221c42}
+.pill,.controls .pill,.filter-box .pill{background:rgba(255,255,255,.07);color:var(--muted)}
+.chips{background:linear-gradient(180deg,rgba(20,16,46,.94),rgba(20,16,46,.78) 75%,transparent)}
+.chips a{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(255,255,255,.22)}
+.chips a:hover{color:#fff;border-color:var(--violet)}
+.btn,.btn.ghost,.btn.soft,.share-btn,.panel .btn,.hero-panel .btn,.filter-box .btn,.controls .btn,.annual-card .btn{background:rgba(255,255,255,.08);color:var(--ink)}
+.btn.primary,.panel .btn.primary,.hero-panel .btn.primary{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff;border-color:transparent}
+.year-select,.annual-select,select,input[type="search"],input[type="text"],.controls select,.controls input{background:rgba(255,255,255,.08);color:#f6f1ff}
+select option{color:#2b2440}
+.accounts a,.tile-links a,.tag{background:rgba(255,255,255,.07)}
+.tile-counts span{background:rgba(255,255,255,.07)}
+.prefecture-shape{fill:rgba(255,255,255,.12);stroke:#221c42}
+.prefecture-shape.level1{fill:rgba(56,189,248,.65)}
+.prefecture-shape.level2{fill:rgba(167,139,250,.85)}
+.prefecture-shape.level3{fill:#f472b6}
+.prefecture-shape.is-selected{stroke:#fff}
+.toast{background:#f6f1ff;color:#241d3d}
+.stamp.done{background:rgba(52,211,153,.16);color:#6ee7b7}
+.stamp.plan{background:rgba(251,191,36,.16);color:#fcd34d}
+
+:root{--card2:#2a2348}
+.bio,.site-line,.lead-copy,.tile .memo{color:var(--muted)}
+.bio .name,.bio b{color:var(--ink)}
+#eventCount{color:var(--ink)}
+.travel-map-card,.travel-summary-chip,details.location-editor{background:rgba(255,255,255,.05)}
+.destination-card,.unknown-venue-row{background:rgba(255,255,255,.04)}
+.legend-swatch.none{background:rgba(255,255,255,.14)}
+
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.beam{position:absolute;top:-14vh;height:118vh;width:30vw;clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);mix-blend-mode:screen;will-change:transform}
+.beam.b1{left:2%;background:linear-gradient(180deg,rgba(56,189,248,.5),transparent 70%);animation:sway1 15s ease-in-out infinite alternate}
+.beam.b2{left:36%;width:34vw;background:linear-gradient(180deg,rgba(167,139,250,.45),transparent 70%);animation:sway2 18s ease-in-out infinite alternate}
+.beam.b3{right:1%;background:linear-gradient(180deg,rgba(244,114,182,.4),transparent 70%);animation:sway3 16s ease-in-out infinite alternate}
+@keyframes sway1{from{transform:rotate(-3.5deg)}to{transform:rotate(4deg)}}
+@keyframes sway2{from{transform:rotate(3deg)}to{transform:rotate(-4deg)}}
+@keyframes sway3{from{transform:rotate(4deg)}to{transform:rotate(-3deg)}}
+/* ===== penlight sparkle background (ライブ会場のペンライト) ===== */
+html{background:transparent}
+.bg{z-index:-1}
+.bg::before,.bg::after{content:"";position:absolute;inset:-6% -4%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 42%,#000 78%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 42%,#000 78%);will-change:transform,opacity}
+.bg::before{background-image:
+    radial-gradient(circle at 95px 8px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 57px 149px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 132px 219px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px),
+    radial-gradient(circle at 204px 142px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 122px 200px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 137px 165px,rgba(251,191,36,.95) 0 2px,rgba(251,191,36,.30) 4px,transparent 7px),
+    radial-gradient(circle at 169px 75px,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,.30) 5px,transparent 8px),
+    radial-gradient(circle at 195px 187px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 92px 95px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 47px 50px,rgba(167,139,250,.95) 0 2px,rgba(167,139,250,.30) 4px,transparent 7px),
+    radial-gradient(circle at 213px 89px,rgba(56,189,248,.95) 0 4px,rgba(56,189,248,.30) 6px,transparent 9px),
+    radial-gradient(circle at 222px 95px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 39px 52px,rgba(251,191,36,.95) 0 3px,rgba(251,191,36,.30) 5px,transparent 8px),
+    radial-gradient(circle at 120px 100px,rgba(255,255,255,.95) 0 4px,rgba(255,255,255,.30) 6px,transparent 9px),
+    radial-gradient(circle at 215px 78px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 211px 132px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 160px 233px,rgba(167,139,250,.95) 0 4px,rgba(167,139,250,.30) 6px,transparent 9px),
+    radial-gradient(circle at 129px 41px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 186px 200px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 213px 127px,rgba(251,191,36,.95) 0 3px,rgba(251,191,36,.30) 5px,transparent 8px),
+    radial-gradient(circle at 101px 59px,rgba(255,255,255,.95) 0 4px,rgba(255,255,255,.30) 6px,transparent 9px),
+    radial-gradient(circle at 124px 8px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 181px 196px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 42px 64px,rgba(167,139,250,.95) 0 2px,rgba(167,139,250,.30) 4px,transparent 7px);
+  background-size:240px 240px;animation:penSway1 6.5s ease-in-out infinite alternate}
+.bg::after{background-image:
+    radial-gradient(circle at 41px 300px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 256px 290px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 305px 269px,rgba(167,139,250,.95) 0 2px,rgba(167,139,250,.30) 4px,transparent 7px),
+    radial-gradient(circle at 147px 59px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 109px 51px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 297px 6px,rgba(251,191,36,.95) 0 2px,rgba(251,191,36,.30) 4px,transparent 7px),
+    radial-gradient(circle at 240px 235px,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,.30) 5px,transparent 8px),
+    radial-gradient(circle at 220px 22px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 247px 96px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 99px 161px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px),
+    radial-gradient(circle at 198px 97px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 24px 210px,rgba(244,114,182,.95) 0 4px,rgba(244,114,182,.30) 6px,transparent 9px),
+    radial-gradient(circle at 230px 78px,rgba(251,191,36,.95) 0 4px,rgba(251,191,36,.30) 6px,transparent 9px),
+    radial-gradient(circle at 94px 80px,rgba(255,255,255,.95) 0 2px,rgba(255,255,255,.30) 4px,transparent 7px),
+    radial-gradient(circle at 8px 295px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px);
+  background-size:330px 330px;animation:penSway2 9s ease-in-out infinite alternate}
+@keyframes penSway1{from{transform:translate3d(-12px,5px,0) rotate(-.5deg);opacity:.6}to{transform:translate3d(12px,-5px,0) rotate(.5deg);opacity:.95}}
+@keyframes penSway2{from{transform:translate3d(14px,-4px,0) rotate(.4deg);opacity:.95}to{transform:translate3d(-14px,6px,0) rotate(-.4deg);opacity:.55}}
+.beam{opacity:.28}
+.penlights{opacity:.95;animation:penSway1 7.5s ease-in-out infinite alternate}
+@media (prefers-reduced-motion:reduce){
+  .bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}
+}
 </style>
 </head>
 <body>
+<div class="bg" aria-hidden="true"><i class="beam b1"></i><i class="beam b2"></i><i class="beam b3"></i></div>
 <a class="skip" href="#map">参戦マップへ</a>
 <header class="nav"><div class="wrap nav-in">
   <a class="brand" href="./"><span class="face" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.5 14.6 8.6 21 9.3 16.2 13.7 17.6 20 12 16.7 6.4 20 7.8 13.7 3 9.3 9.4 8.6Z"/></svg></span><span class="brand-name">Ayu 推し活ノート</span></a>
@@ -1344,7 +1516,7 @@ body{background:#fff8f0}
 
     const canvas=document.createElement('canvas');canvas.width=1600;canvas.height=900;
     const ctx=canvas.getContext('2d');if(!ctx)return null;
-    const ink='#2b2440',muted='#5b5470',white='#2b2440',teal='#0891b2',orange='#d97706';
+    const ink='#f6f1ff',muted='#d8cff0',white='#f6f1ff',teal='#38bdf8',orange='#fbbf24',light='#f6f1ff',lightMuted='#d8cff0',lightTeal='#38bdf8';
     const fontStack="'Noto Sans JP','Yu Gothic',Meiryo,sans-serif";
     const font=(weight,size)=>{ctx.font=weight+' '+size+'px '+fontStack;};
     const rounded=(x,y,w,h,r,color)=>{
@@ -1361,32 +1533,32 @@ body{background:#fff8f0}
     const rule=(x1,y1,x2,y2)=>{ctx.strokeStyle='rgba(43,36,64,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();};
 
     const bg=ctx.createLinearGradient(0,0,1600,900);
-    bg.addColorStop(0,'#fff8f0');bg.addColorStop(1,'#ffeef6');
+    bg.addColorStop(0,'#14102e');bg.addColorStop(.55,'#1e183f');bg.addColorStop(1,'#2a1a3e');
     ctx.fillStyle=bg;ctx.fillRect(0,0,1600,900);
-    ctx.fillStyle='rgba(124,58,237,.12)';ctx.beginPath();ctx.arc(1510,30,300,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='rgba(8,145,178,.07)';ctx.beginPath();ctx.arc(30,900,260,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(167,139,250,.20)';ctx.beginPath();ctx.arc(1510,30,300,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(56,189,248,.14)';ctx.beginPath();ctx.arc(30,900,260,0,Math.PI*2);ctx.fill();
 
-    draw('EVENT ARCHIVE  /  YEAR IN REVIEW',68,62,700,18,teal,'800');
-    ctx.textAlign='right';font('600',14);ctx.fillStyle=muted;ctx.fillText('@'+state.currentId,1530,62);ctx.textAlign='left';
-    draw(year+'年の参戦記録',66,158,1000,66,white,'800');
-    draw('開催済みの思い出も、これからの楽しみも。',72,202,1100,22,muted,'500');
+    draw('EVENT ARCHIVE  /  YEAR IN REVIEW',68,62,700,18,lightTeal,'800');
+    ctx.textAlign='right';font('600',14);ctx.fillStyle=lightMuted;ctx.fillText('@'+state.currentId,1530,62);ctx.textAlign='left';
+    draw(year+'年の参戦記録',66,158,1000,66,light,'800');
+    draw('開催済みの思い出も、これからの楽しみも。',72,202,1100,22,lightMuted,'500');
 
     const statCards=[
       ['年間イベント合計',rows.length+'件','開催済み＋今後の予定',teal],
       ['開催済み',done.length+'件','参戦したイベント',teal],
-      ['これからの予定',upcoming.length+'件','これから開催されるイベント',orange],
+      ['一番多かった出演者',(artists[0]?artists[0][0]:'—'),(artists[0]?artists[0][1]+'件のイベントに出演':'記録なし'),orange],
       ['活動した月',months.filter(n=>n>0).length+'か月','予定を含む',teal]
     ];
     statCards.forEach((item,i)=>{
       const x=66+i*374;
-      rounded(x,230,354,118,14,'rgba(255,255,255,.82)');
+      rounded(x,230,354,118,14,'rgba(34,28,66,.92)');
       rounded(x,230,6,118,4,item[3]);
       draw(item[0],x+22,266,300,16,muted,'700');
       draw(item[1],x+22,314,300,40,white,'800');
       draw(item[2],x+22,336,300,12,muted,'500');
     });
 
-    rounded(66,372,946,385,18,'rgba(255,255,255,.82)');
+    rounded(66,372,946,385,18,'rgba(34,28,66,.92)');
     draw('MONTHLY ACTIVITY',92,413,400,16,teal,'800');
     draw('月別イベント数',92,444,440,22,white,'800');
     ctx.fillStyle=teal;ctx.beginPath();ctx.arc(735,408,7,0,Math.PI*2);ctx.fill();
@@ -1408,7 +1580,7 @@ body{background:#fff8f0}
     ctx.textAlign='left';
     draw('月ごとの棒グラフは合計件数。色で開催済みと今後の予定を区別しています。',92,740,860,12,muted,'500');
 
-    rounded(1030,372,504,385,18,'rgba(255,255,255,.82)');
+    rounded(1030,372,504,385,18,'rgba(34,28,66,.92)');
     draw('MOST ATTENDED PERFORMER',1058,413,440,16,teal,'800');
     draw('今年、最も多く参加した出演者',1058,454,420,21,white,'800');
     if(artists.length){
@@ -1432,12 +1604,12 @@ body{background:#fff8f0}
     ];
     bottom.forEach((item,i)=>{
       const x=66+i*496;
-      rounded(x,780,476,78,13,'rgba(255,255,255,.82)');
+      rounded(x,780,476,78,13,'rgba(34,28,66,.92)');
       draw(item[0],x+18,804,430,11,teal,'800');
       draw(item[1],x+18,835,220,18,white,'800');
       draw(item[2],x+245,835,210,12,muted,'600');
     });
-    ctx.textAlign='right';font('500',11);ctx.fillStyle='rgba(43,36,64,.55)';
+    ctx.textAlign='right';font('500',11);ctx.fillStyle='rgba(216,207,240,.75)';
     ctx.fillText('Event Archive  ·  Public Eventernote Records',1530,884);ctx.textAlign='left';
     return new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   };

@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://ayu11039.github.io/ayu-oshi-note/annual-report/">
 <meta property="og:image" content="https://ayu11039.github.io/ayu-oshi-note/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#fff8f0">
+<meta name="theme-color" content="#171233">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2354d1f5'/%3E%3Cstop offset='.55' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f78fb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23g)'/%3E%3Ccircle cx='35' cy='42' r='6' fill='%2310182e'/%3E%3Ccircle cx='65' cy='42' r='6' fill='%2310182e'/%3E%3Cpath d='M30 62c6 8 13 12 20 12s14-4 20-12' fill='none' stroke='%2310182e' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -159,12 +159,12 @@ body{background:#fff8f0}
     radial-gradient(circle,rgba(217,119,6,.16) 0 12px,transparent 13px);
   background-size:340px 340px,260px 260px,460px 460px,200px 200px;
   background-position:20px 40px,150px 190px,300px 90px,80px 260px;
-  animation:popFloat 26s ease-in-out infinite alternate;will-change:transform}
+  will-change:transform}
 .bg::after{background-size:220px 220px,380px 380px,280px 280px,520px 520px;
   background-position:190px 120px,40px 300px,260px 220px,120px 30px;opacity:.65;
-  animation:popFloat2 34s ease-in-out infinite alternate}
-@keyframes popFloat{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(-26px,-44px,0) rotate(2deg)}}
-@keyframes popFloat2{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,-30px,0)}}
+  }
+to{transform:translate3d(-26px,-44px,0) rotate(2deg)}}
+to{transform:translate3d(30px,-30px,0)}}
 .beam{opacity:.35;mix-blend-mode:multiply}
 .penlights{opacity:.5}
 .profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card{
@@ -173,6 +173,169 @@ body{background:#fff8f0}
 .toast{background:#2b2440;color:#fff}
 .stamp.done{background:rgba(5,150,105,.12)}
 .stamp.plan{background:rgba(217,119,6,.14)}
+@media (prefers-reduced-motion:reduce){
+  .bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}
+}
+
+/* ===== dusk pop theme (少し暗め) ===== */
+:root{--bg:#332a52;--ink:#f6f1ff;--muted:#d8cff0;--dim:#bcaedc;--card:#f7f3ff;
+  --line:rgba(255,255,255,.16);--line2:rgba(255,255,255,.34);
+  --cyan:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--mint:#34d399;
+  --grad:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color-scheme:dark}
+body{background:#332a52}
+.bg{background:
+  radial-gradient(55% 40% at 12% -4%,rgba(56,189,248,.22),transparent 70%),
+  radial-gradient(50% 38% at 90% 6%,rgba(244,114,182,.20),transparent 70%),
+  radial-gradient(60% 45% at 50% 112%,rgba(167,139,250,.24),transparent 70%),
+  linear-gradient(180deg,#2e2748 0%,#3b2d55 55%,#4a2f52 100%)}
+.bg::before,.bg::after{background-image:
+  radial-gradient(circle,rgba(56,189,248,.30) 0 26px,transparent 27px),
+  radial-gradient(circle,rgba(244,114,182,.26) 0 18px,transparent 19px),
+  radial-gradient(circle,rgba(167,139,250,.28) 0 34px,transparent 35px),
+  radial-gradient(circle,rgba(251,191,36,.22) 0 12px,transparent 13px)}
+.beam{opacity:.5;mix-blend-mode:screen}
+.penlights{opacity:.75}
+.nav{background:rgba(46,39,72,.80);border-bottom:1px solid var(--line)}
+a{color:#c4b5fd}a:hover{color:#fff}
+::selection{background:rgba(167,139,250,.55);color:#fff}
+.profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card,.trail-year,.controls,.annual-card,.hero-panel,.chart-panel,.filter-box,.guide-panel,.hl,.admin-panel,.empty,.load-error,.compare-stat,.calendar-selection,.location-editor{--ink:#2b2440;--muted:#5b5470;--dim:#6f6788;--line:rgba(43,36,64,.12);--line2:rgba(43,36,64,.26);
+  --cyan:#0891b2;--violet:#7c3aed;--pink:#db2777;--amber:#d97706;--mint:#059669;color:var(--ink);
+  box-shadow:0 14px 36px rgba(10,6,30,.38),0 2px 8px rgba(10,6,30,.22)}
+.profile-card{background:linear-gradient(165deg,rgba(124,58,237,.08),transparent 55%),#f7f3ff}
+.pass{background:linear-gradient(155deg,rgba(8,145,178,.16),rgba(124,58,237,.12) 48%,rgba(219,39,119,.14)),#f7f3ff}
+.tile,.panel,.stat,.hl,.chart-panel,.hero-panel,.filter-box,.guide-panel{background:#f7f3ff}
+.ticket{background:linear-gradient(150deg,rgba(124,58,237,.06),transparent 50%),#f7f3ff}
+.controls,.annual-card{background:linear-gradient(135deg,rgba(8,145,178,.10),rgba(124,58,237,.08) 55%,rgba(219,39,119,.10)),#f7f3ff}
+.trail-year{background:linear-gradient(165deg,rgba(124,58,237,.07),transparent 55%),#f7f3ff}
+.trail-next{background:rgba(255,255,255,.08);color:var(--muted)}
+.trail-next b{color:var(--ink)}
+.pill{background:rgba(255,255,255,.07)}
+.controls .pill,.filter-box .pill{background:rgba(43,36,64,.05)}
+.btn.ghost,.btn.soft,.share-btn{background:rgba(255,255,255,.08)}
+.controls .btn,.annual-card .btn,.panel .btn,.hero-panel .btn,.filter-box .btn{background:rgba(43,36,64,.05)}
+.year-select,.annual-select,select,input[type="search"],input[type="text"]{background:#f7f3ff;color:#2b2440}
+.controls select,.controls input{background:rgba(43,36,64,.05);color:#2b2440}
+.prefecture-shape{fill:rgba(43,36,64,.14);stroke:#f7f3ff}
+.prefecture-shape.level1{fill:rgba(8,145,178,.60)}
+.prefecture-shape.level2{fill:rgba(124,58,237,.80)}
+.prefecture-shape.level3{fill:#db2777}
+.toast{background:#f7f3ff;color:#2b2440}
+footer{border-top:1px solid var(--line)}
+@media (prefers-reduced-motion:reduce){.bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}}
+
+.pill[aria-pressed="true"],.controls .pill[aria-pressed="true"],.filter-box .pill[aria-pressed="true"]{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff;border-color:transparent}
+.pill[aria-pressed="true"] .n,.pill[aria-pressed="true"] small{color:rgba(255,255,255,.9)}
+.chips{background:linear-gradient(180deg,rgba(46,39,72,.94),rgba(46,39,72,.78) 75%,transparent)}
+.chips a{background:#f7f3ff;color:#2b2440;border-color:rgba(255,255,255,.3)}
+.chips a:hover{color:#7c3aed;border-color:#a78bfa}
+.nav-links a[aria-current="page"],.nav-links a.active{background:#a78bfa;color:#241d3d}
+
+.hero-lead,.lead{color:var(--muted)}
+.btn{background:rgba(255,255,255,.10)}
+.btn.primary{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff;border-color:transparent}
+.panel .btn,.hero-panel .btn,.filter-box .btn,.controls .btn{background:rgba(43,36,64,.05)}
+.panel .btn.primary,.hero-panel .btn.primary{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff}
+
+/* ===== dark ticket theme (明るくする前の暗さ) ===== */
+:root{--bg:#171233;--ink:#f6f1ff;--muted:#d8cff0;--dim:#b3a6d9;--card:#221c42;
+  --line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);
+  --cyan:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--mint:#34d399;color-scheme:dark}
+body{background:#171233}
+.bg{background:
+  radial-gradient(55% 40% at 12% -4%,rgba(56,189,248,.18),transparent 70%),
+  radial-gradient(50% 38% at 90% 6%,rgba(244,114,182,.16),transparent 70%),
+  radial-gradient(60% 45% at 50% 112%,rgba(167,139,250,.20),transparent 70%),
+  linear-gradient(180deg,#14102e 0%,#1e183f 55%,#2a1a3e 100%)}
+.bg::before,.bg::after{opacity:.8}
+.nav{background:rgba(20,16,46,.82)}
+.profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card,.trail-year,.controls,.annual-card,.hero-panel,.chart-panel,.filter-box,.guide-panel,.hl,.admin-panel,.empty,.load-error,.compare-stat,.calendar-selection,.location-editor{--ink:#f6f1ff;--muted:#d8cff0;--dim:#b3a6d9;--line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.30);
+  --cyan:#38bdf8;--violet:#a78bfa;--pink:#f472b6;--amber:#fbbf24;--mint:#34d399;color:var(--ink);
+  background:linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02) 55%),#221c42;
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 16px 40px rgba(0,0,0,.45),0 2px 8px rgba(0,0,0,.3)}
+.pass{background:linear-gradient(155deg,rgba(56,189,248,.18),rgba(167,139,250,.14) 48%,rgba(244,114,182,.16)),#221c42}
+.ticket{background:linear-gradient(150deg,rgba(255,255,255,.06),transparent 50%),#221c42}
+.annual-card,.controls{background:linear-gradient(135deg,rgba(56,189,248,.12),rgba(167,139,250,.10) 55%,rgba(244,114,182,.12)),#221c42}
+.trail-year{background:linear-gradient(165deg,rgba(255,255,255,.06),transparent 55%),#221c42}
+.pill,.controls .pill,.filter-box .pill{background:rgba(255,255,255,.07);color:var(--muted)}
+.chips{background:linear-gradient(180deg,rgba(20,16,46,.94),rgba(20,16,46,.78) 75%,transparent)}
+.chips a{background:rgba(255,255,255,.08);color:var(--ink);border-color:rgba(255,255,255,.22)}
+.chips a:hover{color:#fff;border-color:var(--violet)}
+.btn,.btn.ghost,.btn.soft,.share-btn,.panel .btn,.hero-panel .btn,.filter-box .btn,.controls .btn,.annual-card .btn{background:rgba(255,255,255,.08);color:var(--ink)}
+.btn.primary,.panel .btn.primary,.hero-panel .btn.primary{background:linear-gradient(92deg,#0284c7,#7c3aed 55%,#db2777);color:#fff;border-color:transparent}
+.year-select,.annual-select,select,input[type="search"],input[type="text"],.controls select,.controls input{background:rgba(255,255,255,.08);color:#f6f1ff}
+select option{color:#2b2440}
+.accounts a,.tile-links a,.tag{background:rgba(255,255,255,.07)}
+.tile-counts span{background:rgba(255,255,255,.07)}
+.prefecture-shape{fill:rgba(255,255,255,.12);stroke:#221c42}
+.prefecture-shape.level1{fill:rgba(56,189,248,.65)}
+.prefecture-shape.level2{fill:rgba(167,139,250,.85)}
+.prefecture-shape.level3{fill:#f472b6}
+.prefecture-shape.is-selected{stroke:#fff}
+.toast{background:#f6f1ff;color:#241d3d}
+.stamp.done{background:rgba(52,211,153,.16);color:#6ee7b7}
+.stamp.plan{background:rgba(251,191,36,.16);color:#fcd34d}
+
+:root{--card2:#2a2348}
+.bio,.site-line,.lead-copy,.tile .memo{color:var(--muted)}
+.bio .name,.bio b{color:var(--ink)}
+#eventCount{color:var(--ink)}
+.travel-map-card,.travel-summary-chip,details.location-editor{background:rgba(255,255,255,.05)}
+.destination-card,.unknown-venue-row{background:rgba(255,255,255,.04)}
+.legend-swatch.none{background:rgba(255,255,255,.14)}
+
+/* ===== penlight sparkle background (ライブ会場のペンライト) ===== */
+html{background:transparent}
+.bg{z-index:-1}
+.bg::before,.bg::after{content:"";position:absolute;inset:-6% -4%;pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 42%,#000 78%);
+  mask-image:linear-gradient(180deg,rgba(0,0,0,.45) 0%,rgba(0,0,0,.75) 42%,#000 78%);will-change:transform,opacity}
+.bg::before{background-image:
+    radial-gradient(circle at 179px 79px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 181px 219px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 9px 226px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px),
+    radial-gradient(circle at 131px 97px,rgba(56,189,248,.95) 0 4px,rgba(56,189,248,.30) 6px,transparent 9px),
+    radial-gradient(circle at 169px 128px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 41px 89px,rgba(251,191,36,.95) 0 2px,rgba(251,191,36,.30) 4px,transparent 7px),
+    radial-gradient(circle at 78px 74px,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,.30) 5px,transparent 8px),
+    radial-gradient(circle at 115px 46px,rgba(56,189,248,.95) 0 4px,rgba(56,189,248,.30) 6px,transparent 9px),
+    radial-gradient(circle at 157px 119px,rgba(244,114,182,.95) 0 4px,rgba(244,114,182,.30) 6px,transparent 9px),
+    radial-gradient(circle at 48px 28px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px),
+    radial-gradient(circle at 203px 24px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 30px 104px,rgba(244,114,182,.95) 0 4px,rgba(244,114,182,.30) 6px,transparent 9px),
+    radial-gradient(circle at 196px 57px,rgba(251,191,36,.95) 0 4px,rgba(251,191,36,.30) 6px,transparent 9px),
+    radial-gradient(circle at 39px 170px,rgba(255,255,255,.95) 0 2px,rgba(255,255,255,.30) 4px,transparent 7px),
+    radial-gradient(circle at 160px 81px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 175px 150px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 144px 180px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px),
+    radial-gradient(circle at 16px 8px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 95px 42px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 115px 133px,rgba(251,191,36,.95) 0 3px,rgba(251,191,36,.30) 5px,transparent 8px),
+    radial-gradient(circle at 206px 75px,rgba(255,255,255,.95) 0 2px,rgba(255,255,255,.30) 4px,transparent 7px),
+    radial-gradient(circle at 217px 173px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px),
+    radial-gradient(circle at 126px 70px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 90px 21px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px);
+  background-size:240px 240px;animation:penSway1 6.5s ease-in-out infinite alternate}
+.bg::after{background-image:
+    radial-gradient(circle at 270px 20px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 320px 41px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 302px 97px,rgba(167,139,250,.95) 0 4px,rgba(167,139,250,.30) 6px,transparent 9px),
+    radial-gradient(circle at 257px 164px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 150px 260px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 286px 173px,rgba(251,191,36,.95) 0 2px,rgba(251,191,36,.30) 4px,transparent 7px),
+    radial-gradient(circle at 239px 133px,rgba(255,255,255,.95) 0 4px,rgba(255,255,255,.30) 6px,transparent 9px),
+    radial-gradient(circle at 203px 116px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 145px 201px,rgba(244,114,182,.95) 0 3px,rgba(244,114,182,.30) 5px,transparent 8px),
+    radial-gradient(circle at 249px 204px,rgba(167,139,250,.95) 0 3px,rgba(167,139,250,.30) 5px,transparent 8px),
+    radial-gradient(circle at 225px 116px,rgba(56,189,248,.95) 0 2px,rgba(56,189,248,.30) 4px,transparent 7px),
+    radial-gradient(circle at 17px 12px,rgba(244,114,182,.95) 0 2px,rgba(244,114,182,.30) 4px,transparent 7px),
+    radial-gradient(circle at 277px 88px,rgba(251,191,36,.95) 0 3px,rgba(251,191,36,.30) 5px,transparent 8px),
+    radial-gradient(circle at 213px 262px,rgba(255,255,255,.95) 0 3px,rgba(255,255,255,.30) 5px,transparent 8px),
+    radial-gradient(circle at 40px 233px,rgba(56,189,248,.95) 0 3px,rgba(56,189,248,.30) 5px,transparent 8px);
+  background-size:330px 330px;animation:penSway2 9s ease-in-out infinite alternate}
+@keyframes penSway1{from{transform:translate3d(-12px,5px,0) rotate(-.5deg);opacity:.6}to{transform:translate3d(12px,-5px,0) rotate(.5deg);opacity:.95}}
+@keyframes penSway2{from{transform:translate3d(14px,-4px,0) rotate(.4deg);opacity:.95}to{transform:translate3d(-14px,6px,0) rotate(-.4deg);opacity:.55}}
+.beam{opacity:.28}
+.penlights{opacity:.95;animation:penSway1 7.5s ease-in-out infinite alternate}
 @media (prefers-reduced-motion:reduce){
   .bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}
 }
@@ -457,46 +620,48 @@ function saveImage() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
   const c = cv.getContext('2d');
   const bg = c.createLinearGradient(0, 0, 1600, 900);
-  bg.addColorStop(0, '#fff8f0'); bg.addColorStop(.55, '#fff1e0'); bg.addColorStop(1, '#ffeef6');
+  bg.addColorStop(0, '#14102e'); bg.addColorStop(.55, '#1e183f'); bg.addColorStop(1, '#2a1a3e');
   c.fillStyle = bg; c.fillRect(0, 0, 1600, 900);
-  c.fillStyle = 'rgba(219,39,119,.10)'; for (let dx = 40; dx < 1600; dx += 72) for (let dy = 36; dy < 900; dy += 72) { c.beginPath(); c.arc(dx + ((dy / 72) % 2) * 36, dy, 5, 0, 7); c.fill(); }
+  c.fillStyle = 'rgba(244,114,182,.16)'; for (let dx = 40; dx < 1600; dx += 72) for (let dy = 36; dy < 900; dy += 72) { c.beginPath(); c.arc(dx + ((dy / 72) % 2) * 36, dy, 5, 0, 7); c.fill(); }
   const beam = (x, color, tilt) => {
     c.save(); c.translate(x, -80); c.rotate(tilt);
     const g = c.createLinearGradient(0, 0, 0, 900);
     g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.globalAlpha = .16; c.fillRect(-110, 0, 220, 900); c.restore(); c.globalAlpha = 1;
+    c.fillStyle = g; c.globalAlpha = .30; c.fillRect(-110, 0, 220, 900); c.restore(); c.globalAlpha = 1;
   };
   beam(240, 'rgba(8,145,178,.55)', .22); beam(820, 'rgba(124,58,237,.5)', -.05); beam(1400, 'rgba(219,39,119,.45)', -.24);
   const F = (w, px, serif) => c.font = w + ' ' + px + 'px ' + (serif ? '"Zen Maru Gothic",sans-serif' : '"Zen Maru Gothic",sans-serif');
-  c.fillStyle = '#0891b2'; F(900, 30); c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', 90, 105);
+  c.fillStyle = '#38bdf8'; F(900, 30); c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', 90, 105);
   const label = scopeLabel(year), isAll = year === 'all';
-  c.fillStyle = '#2b2440'; F(800, 92, true); c.fillText(label + 'の振り返り', 86, 215);
-  c.fillStyle = '#5b5470'; F(700, 34); c.fillText('Ayu（@ayu_11039）の推し活ノート', 90, 272);
+  c.fillStyle = '#f6f1ff'; F(800, 92, true); c.fillText(label + 'の振り返り', 86, 215);
+  c.fillStyle = '#d8cff0'; F(700, 34); c.fillText('Ayu（@ayu_11039）の推し活ノート', 90, 272);
 
+  const topOshi = s.oshi.slice().sort((a, b) => b.n - a.n)[0];
   const stats = [
-    ['イベント総数', s.rows.length + '件'], ['参戦済み', s.past.length + '件'],
-    ['これからの予定', s.future.length + '件'], ['通った会場', s.venues.size + 'か所']
+    ['計イベント数', s.rows.length + '件', '参戦済み' + s.past.length + '件' + (s.future.length ? '＋予定' + s.future.length + '件' : ''), '#f6f1ff'],
+    ['一番多かった推し', topOshi.name + ' ' + topOshi.n + '件', '予定を含む記録から', topOshi.color]
   ];
-  stats.forEach(([k, v], i) => {
-    const x = 90 + i * 365;
-    c.fillStyle = 'rgba(255,255,255,.78)';
-    c.beginPath(); c.roundRect(x, 330, 335, 190, 26); c.fill();
-    c.strokeStyle = 'rgba(43,36,64,.3)'; c.stroke();
-    c.fillStyle = '#6f6788'; F(900, 27); c.fillText(k, x + 32, 392);
-    c.fillStyle = '#2b2440'; F(800, 76, true); c.fillText(v, x + 30, 482);
+  stats.forEach(([k, v, sub, color], i) => {
+    const x = 90 + i * 730;
+    c.fillStyle = 'rgba(34,28,66,.92)';
+    c.beginPath(); c.roundRect(x, 330, 690, 190, 26); c.fill();
+    c.strokeStyle = 'rgba(255,255,255,.22)'; c.stroke();
+    c.fillStyle = '#b3a6d9'; F(900, 28); c.fillText(k, x + 40, 380);
+    c.fillStyle = color; F(800, i === 0 ? 88 : 72, true); c.fillText(v, x + 38, 472);
+    c.fillStyle = '#d8cff0'; F(700, 26); c.fillText(sub, x + 40, 502);
   });
 
   const bars = isAll ? s.yearBars : s.months.map(x => ({ m: x.m + '月', past: x.past, future: x.future }));
   const maxMonth = Math.max(...bars.map(x => x.past + x.future), 1);
-  c.fillStyle = '#5b5470'; F(900, 27); c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', 90, 592);
+  c.fillStyle = '#d8cff0'; F(900, 27); c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', 90, 592);
   if (s.future.length) {
     c.textAlign = 'right';
     c.fillStyle = '#d97706'; c.fillRect(1252, 570, 22, 22);
-    c.fillStyle = '#5b5470'; F(700, 25); c.fillText('これからの予定', 1510, 592);
+    c.fillStyle = '#d8cff0'; F(700, 25); c.fillText('これからの予定', 1510, 592);
     const grad = c.createLinearGradient(0, 570, 0, 592);
     grad.addColorStop(0, '#0891b2'); grad.addColorStop(1, '#7c3aed');
     c.fillStyle = grad; c.fillRect(1062, 570, 22, 22);
-    c.fillStyle = '#5b5470'; c.fillText('参戦済み', 1228, 592);
+    c.fillStyle = '#d8cff0'; c.fillText('参戦済み', 1228, 592);
     c.textAlign = 'left';
   }
   const step = 1420 / bars.length, barW = Math.min(78, step - 34);
@@ -506,7 +671,7 @@ function saveImage() {
     const pastH = total ? Math.round(bh * x.past / total) : 0;
     c.save();
     c.beginPath(); c.roundRect(bx, 790 - bh, barW, bh, 10); c.clip();
-    if (!total) { c.fillStyle = 'rgba(43,36,64,.08)'; c.fillRect(bx, 790 - bh, barW, bh); }
+    if (!total) { c.fillStyle = 'rgba(255,255,255,.14)'; c.fillRect(bx, 790 - bh, barW, bh); }
     if (pastH) {
       const g = c.createLinearGradient(0, 790 - pastH, 0, 790);
       g.addColorStop(0, '#0891b2'); g.addColorStop(1, '#7c3aed');
@@ -514,13 +679,13 @@ function saveImage() {
     }
     if (total - x.past > 0) { c.fillStyle = '#d97706'; c.fillRect(bx, 790 - bh, barW, bh - pastH); }
     c.restore();
-    c.fillStyle = '#5b5470'; F(900, 25); c.textAlign = 'center';
+    c.fillStyle = '#d8cff0'; F(900, 25); c.textAlign = 'center';
     if (total) c.fillText(String(total), bx + barW / 2, 790 - bh - 14);
-    c.fillStyle = '#6f6788'; c.fillText(x.m, bx + barW / 2, 832);
+    c.fillStyle = '#bcaedc'; c.fillText(x.m, bx + barW / 2, 832);
     c.textAlign = 'left';
   });
   const oshiLine = s.oshi.map(o => o.name + ' ' + o.n + '件').join('　・　');
-  c.fillStyle = '#2b2440'; F(900, 31);
+  c.fillStyle = '#f6f1ff'; F(900, 31);
   wrapText(c, oshiLine, 1420, 1).forEach((ln, i) => c.fillText(ln, 90, 884 + i * 0));
   cv.toBlob(blob => {
     if (!blob) { toast('画像を作れませんでした'); return; }

@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .skip:focus{top:12px;color:#111}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-.hero-grid>*,.now-grid>*,.oshi-grid>*,.insights>*,.recent-strip>*{min-width:0}
+.hero-grid>*,.now-grid>*,.oshi-grid>*{min-width:0}
 .progress{position:fixed;inset:0 auto auto 0;height:3px;width:100%;z-index:80;background:var(--grad);transform:scaleX(0);transform-origin:0 50%}
 .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
   radial-gradient(60% 42% at 50% -6%,rgba(84,209,245,.20),transparent 70%),
@@ -134,7 +134,7 @@ h1 .face{display:inline-grid;place-items:center;width:.56em;height:.56em;margin-
 .pass-name{font-family:var(--serif);font-size:1.7rem;font-weight:800;line-height:1.3}
 .pass-id{color:var(--muted);font-weight:700;font-size:.92rem}
 .pass-star{font-size:1.9rem;line-height:1;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.pass-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 20px;text-align:center}
+.pass-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:24px 0 20px;text-align:center}
 .pass-stats div{padding:14px 4px 10px;border:1px solid var(--line);border-radius:16px;background:rgba(5,8,22,.45)}
 .pass-stats b{display:block;font-family:var(--serif);font-size:1.9rem;line-height:1.15}
 .pass-stats small{color:var(--muted);font-size:.74rem;font-weight:700;letter-spacing:.06em}
@@ -165,41 +165,25 @@ h2 .u{background:var(--grad);-webkit-background-clip:text;background-clip:text;c
 a.now-title:hover{color:var(--cyan)}
 .now-meta{margin-top:5px;color:var(--muted);font-size:.92rem}
 .now-more{margin-top:8px;color:var(--dim);font-size:.84rem;font-weight:700}
-.memo-today{margin-top:16px;padding:14px 20px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);background:rgba(13,19,40,.5)}
-.memo-today b{color:var(--pink)}
-/* 直近の記録 */
-.recent-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.recent-card{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);transition:transform .22s,border-color .22s}
-.recent-card:hover{transform:translateY(-3px);border-color:var(--line2)}
-.recent-card .d{color:var(--cyan);font-weight:900;font-size:.84rem;letter-spacing:.04em}
-.recent-card .t{display:block;margin-top:5px;font-weight:800;line-height:1.55;color:var(--ink)}
-.recent-card .v{margin-top:4px;color:var(--dim);font-size:.84rem}
-@media(max-width:960px){.recent-strip{grid-template-columns:1fr}}
 
-/* 通ってきた軌跡（年ごとの自動年表） */
-.trail{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
-.trail::-webkit-scrollbar{display:none}
-.trail-year{position:relative;flex:0 0 252px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(165deg,rgba(255,255,255,.05),transparent 55%),var(--card);transition:transform .22s,border-color .22s}
-.trail-year:hover{transform:translateY(-3px);border-color:var(--line2)}
+/* 通ってきた軌跡（年ごとの自動年表・コンパクト） */
+.trail{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.trail-year{display:flex;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px;text-align:left;border:1px solid var(--line);border-radius:16px;padding:11px 16px;background:linear-gradient(165deg,rgba(255,255,255,.05),transparent 55%),var(--card);transition:border-color .22s}
+.trail-year:hover{border-color:var(--line2)}
 .trail-year[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(165deg,rgba(84,209,245,.14),transparent 60%),var(--card)}
-.trail-year .y{font-family:var(--serif);font-size:1.9rem;font-weight:800;line-height:1.1}
-.trail-year .y small{font-size:.85rem;font-family:var(--font);font-weight:900;color:var(--muted);margin-left:4px}
-.trail-year .n{margin-top:8px;font-weight:900;color:var(--ink)}
-.trail-year .n b{font-size:1.35rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.trail-year .n .fut{color:var(--amber);font-size:.84rem;margin-left:6px}
-.trail-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin:10px 0 12px;overflow:hidden}
+.trail-year .y{font-family:var(--serif);font-size:1.35rem;font-weight:800;line-height:1.1;flex:none}
+.trail-year .y small{font-size:.78rem;font-family:var(--font);font-weight:900;color:var(--muted);margin-left:2px}
+.trail-year .n{font-weight:900;color:var(--ink);flex:none}
+.trail-year .n b{font-size:1.15rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.trail-year .n .fut{color:var(--amber);font-size:.82rem;margin-left:6px}
+.trail-bar{flex:1 1 70px;min-width:56px;height:6px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
 .trail-bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
-.trail-year .meta{color:var(--dim);font-size:.82rem;font-weight:700}
-.trail-year .ev{margin-top:12px;font-size:.86rem;line-height:1.55}
-.trail-year .ev .lab{display:block;color:var(--pink);font-size:.72rem;font-weight:900;letter-spacing:.12em}
-.trail-year .ev .v{color:var(--dim);font-size:.8rem}
-.trail-year .marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.trail-year .mark{padding:4px 10px;border-radius:999px;border:1px solid rgba(247,143,184,.45);color:var(--pink);font-size:.76rem;font-weight:900}
+.trail-year .marks{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%}
+.trail-year .mark{padding:3px 10px;border-radius:999px;border:1px solid rgba(247,143,184,.45);color:var(--pink);font-size:.74rem;font-weight:900}
 .trail-year .mark.overseas{border-color:rgba(84,209,245,.5);color:var(--cyan)}
-.trail-year .go{margin-top:14px;color:var(--muted);font-size:.8rem;font-weight:900}
-.trail-next{margin-top:4px;padding:14px 20px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);background:rgba(13,19,40,.5)}
+.trail-next{margin-top:12px;padding:12px 18px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);background:rgba(13,19,40,.5)}
 .trail-next b{color:var(--ink)}
-@media(max-width:640px){.trail-year{flex-basis:78vw}}
+@media(max-width:640px){.trail{grid-template-columns:1fr}}
 
 /* 推し */
 .oshi-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;align-items:stretch}
@@ -212,7 +196,6 @@ a.now-title:hover{color:var(--cyan)}
 .tile-counts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
 .tile-counts span{padding:6px 13px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:.84rem;font-weight:700;color:var(--muted)}
 .tile-counts b{color:#fff;font-size:1rem}
-.tile .first{color:var(--dim);font-size:.82rem;font-weight:700;margin-top:8px}
 .tile .memo{margin-top:14px;color:#cfdbf0;font-size:.94rem;line-height:1.9}
 .tile-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .tile-links a{padding:8px 14px;min-height:40px;display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-weight:700;font-size:.86rem;transition:.2s}
@@ -222,15 +205,6 @@ a.now-title:hover{color:var(--cyan)}
 .tile-record button:hover{border-color:var(--c,var(--violet));background:rgba(255,255,255,.08)}
 .oshi-note{margin-top:14px;color:var(--dim);font-size:.84rem}
 
-/* 年グラフ・会場 */
-.insights{margin-top:16px}
-.panel{border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.panel h3{font-size:.86rem;font-weight:900;letter-spacing:.14em;color:var(--muted);margin-bottom:16px}
-.venue-list{display:flex;flex-wrap:wrap;gap:8px}
-.venue-btn{min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-weight:700;font-size:.86rem;text-align:left;transition:.2s}
-.venue-btn b{margin-left:7px;color:var(--cyan)}
-.venue-btn:hover,.venue-btn[aria-pressed="true"]{background:rgba(84,209,245,.14);border-color:var(--cyan);color:#fff}
-.panel .hint{margin-top:12px;color:var(--dim);font-size:.8rem}
 
 /* 記録アーカイブ */
 .controls{border:1px solid var(--line);border-radius:var(--r);padding:20px;background:rgba(10,15,34,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);margin-bottom:22px}
@@ -300,11 +274,10 @@ a.t:hover{color:var(--cyan)}
 .annual-card .k{font-size:.72rem;font-weight:900;letter-spacing:.22em;color:var(--cyan)}
 .annual-card h3{font-family:var(--serif);font-size:1.6rem;font-weight:800;color:var(--ink);margin:8px 0 6px}
 .annual-card p{color:var(--muted)}
-.annual-years{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
-.annual-years a{min-height:46px;display:inline-flex;align-items:center;padding:10px 18px;border:1px solid var(--line2);border-radius:999px;font-weight:900;color:var(--ink);background:rgba(255,255,255,.04);transition:.2s}
-.annual-years a:hover{border-color:var(--cyan);transform:translateY(-2px)}
-.annual-years a b{color:var(--cyan);margin-left:7px;font-size:.86rem}
-@media(max-width:640px){.annual-card{padding:24px}}
+.annual-picker{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+.annual-picker label{font-weight:900;color:var(--muted)}
+.annual-select{min-height:52px;padding:10px 44px 10px 18px;border:1px solid var(--line2);border-radius:999px;background:rgba(13,19,40,.75);color:var(--ink);font:inherit;font-weight:900;cursor:pointer}
+@media(max-width:640px){.annual-card{padding:24px}.annual-select{flex:1}}
 
 /* フッター・管理・トースト */
 footer{margin-top:84px;padding:38px 0 52px;border-top:1px solid var(--line);color:var(--dim);font-size:.88rem}
@@ -416,7 +389,6 @@ footer a:hover{color:#fff}
           <div class="pass-stats">
             <div><b id="statPast">—</b><small>参戦済み</small></div>
             <div><b id="statFuture">—</b><small>これからの予定</small></div>
-            <div><b id="statVenues">—</b><small>通った会場</small></div>
           </div>
           <div class="pass-next" id="passNext">
             <small>NEXT</small>
@@ -428,19 +400,6 @@ footer a:hover{color:#fff}
           </div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 直近の記録 -->
-  <section class="block" id="recent" aria-labelledby="recentTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="sec-eyebrow">Recent Records</p>
-        <h2 id="recentTitle">直近の<span class="u">記録</span></h2>
-        <p class="sec-lead">いちばん最近、会いに行った現場です。記録が増えるたびに自動で入れ替わります。</p>
-      </div>
-      <div class="recent-strip" id="recentList"></div>
-      <p class="memo-today" id="memoToday" hidden></p>
     </div>
   </section>
 
@@ -467,13 +426,6 @@ footer a:hover{color:#fff}
       </div>
       <div class="trail" id="trail" aria-label="年ごとの参戦記録"></div>
       <p class="trail-next" id="trailNext" hidden></p>
-      <div class="insights">
-        <div class="panel reveal">
-          <h3>よく通った会場</h3>
-          <div class="venue-list" id="venueList"></div>
-          <p class="hint">会場を押すと、その会場の記録だけを表示します。</p>
-        </div>
-      </div>
     </div>
   </section>
 
@@ -524,7 +476,7 @@ footer a:hover{color:#fff}
         <p class="k">ANNUAL REPORT</p>
         <h2 id="annualTitle">一年の<span class="u">振り返り</span></h2>
         <p>年ごとに、その年の参戦をまとめて振り返れます。X投稿用の1枚画像も作れます。</p>
-        <div class="annual-years" id="annualYears"></div>
+        <div class="annual-picker"><label for="annualSelect">振り返る年</label><select class="annual-select" id="annualSelect" aria-label="振り返る年を選ぶ"></select><a class="btn primary" id="annualGo" href="annual-report/">振り返りを見る</a></div>
       </div>
     </div>
   </section>
@@ -707,13 +659,6 @@ footer a:hover{color:#fff}
       const mine = events.filter(e => matchesOshi(e, o.key));
       const past = mine.filter(e => e.date < todayStr).length;
       const future = mine.filter(e => e.date >= todayStr).length;
-      const first = mine.length ? mine[mine.length - 1] : null;
-      const venueCount = {};
-      mine.filter(e => e.date < todayStr).forEach(e => {
-        const v = cleanVenue(e.venue);
-        if (v && !/某所|各所/.test(v)) venueCount[v] = (venueCount[v] || 0) + 1;
-      });
-      const topVenue = Object.entries(venueCount).sort((a, b) => b[1] - a[1])[0];
       return h('article', { class: 'tile reveal', style: '--c:' + o.color },
         h('span', { class: 'glyph', 'aria-hidden': 'true', text: o.glyph }),
         h('h3', { text: o.name }),
@@ -724,8 +669,6 @@ footer a:hover{color:#fff}
             : h('span', { text: '記録を読み込み中…' }),
           future ? h('span', {}, '予定 ', h('b', { text: future + '件' })) : null
         ),
-        first ? h('p', { class: 'first', text: '最初に会えた日：' + fmtDate(first) + (cleanVenue(first.venue) ? '（' + cleanVenue(first.venue) + '）' : '') }) : null,
-        topVenue && topVenue[1] > 1 ? h('p', { class: 'first', text: 'よく会えた会場：' + topVenue[0] + '（' + topVenue[1] + '回）' }) : null,
         h('p', { class: 'memo', text: o.memo }),
         h('div', { class: 'tile-links' }, o.links.map(l => h('a', {
           href: l[1], target: '_blank', rel: 'noopener noreferrer', text: l[0]
@@ -772,38 +715,6 @@ footer a:hover{color:#fff}
     } else {
       $('#passNext').replaceChildren(h('small', { text: 'NEXT' }), h('span', { class: 't', text: '次の発表を楽しみに' }));
     }
-
-    /* ◯年前の今日 */
-    const md = todayStr.slice(5), y0 = +todayStr.slice(0, 4);
-    const memories = events.filter(e => e.date.slice(5) === md && +e.date.slice(0, 4) < y0).slice(0, 3);
-    const memo = $('#memoToday');
-    if (memories.length) {
-      memo.replaceChildren(...memories.flatMap((e, i) => [
-        i ? h('br') : null,
-        h('b', { text: (y0 - +e.date.slice(0, 4)) + '年前の今日' }),
-        '　' + e.title + (cleanVenue(e.venue) ? '（' + cleanVenue(e.venue) + '）' : '')
-      ].filter(Boolean)));
-      memo.hidden = false;
-    } else memo.hidden = true;
-  }
-
-  /* ---------- 直近の記録 ---------- */
-  function renderRecent() {
-    const recent = events.filter(e => e.date < todayStr).slice(0, 3);
-    $('#recentList').replaceChildren(...recent.map(e => h('button', {
-      type: 'button', class: 'recent-card',
-      title: 'この記録を参戦イベントで表示',
-      onclick: () => {
-        state.q = e.date; state.year = 'all'; state.who = 'all'; state.status = 'all'; state.shown = PAGE;
-        $('#searchBox').value = e.date;
-        $('#searchClear').classList.add('active');
-        syncControls(); renderList(); scrollToEvents();
-      }
-    },
-      h('span', { class: 'd', text: fmtDate(e) }),
-      h('span', { class: 't', text: e.title }),
-      cleanVenue(e.venue) ? h('p', { class: 'v', text: cleanVenue(e.venue) }) : null
-    )));
   }
 
   /* ---------- 一年の振り返り ---------- */
@@ -811,14 +722,17 @@ footer a:hover{color:#fff}
     const years = [...new Set(events.filter(e => e.date < todayStr).map(e => e.date.slice(0, 4)))].sort().reverse();
     const pastAll = events.filter(e => e.date < todayStr).length;
     const futureAll = events.length - pastAll;
-    const allChip = h('a', { href: 'annual-report/?year=all' }, 'すべての振り返り',
-      h('b', { text: pastAll + '件' + (futureAll ? '＋予定' + futureAll : '') }));
-    $('#annualYears').replaceChildren(allChip, ...years.map(y => {
-      const n = events.filter(e => e.date.startsWith(y) && e.date < todayStr).length;
-      const f = events.filter(e => e.date.startsWith(y) && e.date >= todayStr).length;
-      return h('a', { href: 'annual-report/?year=' + y }, y + '年の振り返り',
-        h('b', { text: n + '件' + (f ? '＋予定' + f : '') }));
-    }));
+    const sel = $('#annualSelect'), go = $('#annualGo');
+    const opts = [{ v: 'all', t: 'すべて（' + pastAll + '件' + (futureAll ? '＋予定' + futureAll : '') + '）' }]
+      .concat(years.map(y => {
+        const n = events.filter(e => e.date.startsWith(y) && e.date < todayStr).length;
+        const f = events.filter(e => e.date.startsWith(y) && e.date >= todayStr).length;
+        return { v: y, t: y + '年（' + n + '件' + (f ? '＋予定' + f : '') + '）' };
+      }));
+    sel.replaceChildren(...opts.map(o => h('option', { value: o.v, text: o.t })));
+    sel.value = years[0] || 'all';
+    const sync = () => { go.href = 'annual-report/?year=' + sel.value; };
+    sel.onchange = sync; sync();
   }
 
   /* ---------- 軌跡（年ごとの自動年表）・会場 ---------- */
@@ -846,18 +760,11 @@ footer a:hover{color:#fff}
       const rows = chrono.filter(e => e.date.startsWith(y));
       const past = rows.filter(e => e.date < todayStr);
       const future = rows.filter(e => e.date >= todayStr);
-      const venues = new Set(rows.map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
       const overseas = [...new Set(rows.flatMap(e => OVERSEAS.filter(([, re]) => re.test(e.title + ' ' + e.venue)).map(([name]) => name)))];
-      const first = rows[0];
-      const lastPast = past[past.length - 1];
       const marks = []
         .concat(milestoneByYear[y] || [])
         .map(m => h('span', { class: 'mark', text: m }))
         .concat(overseas.length ? [h('span', { class: 'mark overseas', text: '海外：' + overseas.join('・') })] : []);
-      const evLine = (lab, e) => e ? h('div', { class: 'ev' },
-        h('span', { class: 'lab', text: lab + '　' + fmtShort(e) }),
-        h('span', { text: e.title }),
-        cleanVenue(e.venue) ? h('span', { class: 'v', text: '（' + cleanVenue(e.venue) + '）' }) : null) : null;
       const card = h('button', {
         type: 'button', class: 'trail-year', 'aria-pressed': String(state.year === y),
         title: y + '年の記録だけ表示（もう一度押すと全期間）',
@@ -867,18 +774,13 @@ footer a:hover{color:#fff}
         h('p', { class: 'n' }, h('b', { text: String(past.length) }), '回参戦',
           future.length ? h('span', { class: 'fut', text: '＋予定' + future.length + '件' }) : null),
         h('span', { class: 'trail-bar' }, h('i', { style: 'width:' + Math.max(Math.round(rows.length / maxTotal * 100), 4) + '%' })),
-        h('p', { class: 'meta', text: '会場 ' + venues.size + 'か所' }),
-        evLine(past.length ? 'その年のはじまり' : '最初の予定', first),
-        lastPast && lastPast !== first ? evLine('その年の締めくくり', lastPast) : null,
-        marks.length ? h('span', { class: 'marks' }, marks) : null,
-        h('p', { class: 'go', text: y + '年の記録を見る →' })
+        marks.length ? h('span', { class: 'marks' }, marks) : null
       );
       card.dataset.y = y;
       return card;
     }));
     if (pastChrono.length) {
-      const y1 = pastChrono[0].date.slice(0, 4);
-      $('#trailLead').textContent = y1 + '年から続く、年ごとの記録です。新しい現場に行くたびに、この年表も自動で伸びていきます。海外の現場も、記録のひとつとして並べています。';
+      $('#trailLead').textContent = '年ごとの記録です。新しい現場に行くたびに、この年表も自動で伸びていきます。海外の現場も、記録のひとつとして並べています。';
       const next = thresholds.find(n => n > pastChrono.length);
       const box = $('#trailNext');
       if (next) {
@@ -890,26 +792,6 @@ footer a:hover{color:#fff}
       } else box.hidden = true;
     }
 
-    const byVenue = {};
-    events.filter(e => e.date < todayStr).forEach(e => {
-      const v = cleanVenue(e.venue);
-      if (v && !/某所|各所/.test(v)) byVenue[v] = (byVenue[v] || 0) + 1;
-    });
-    const top = Object.entries(byVenue).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja')).slice(0, 5);
-    $('#venueList').replaceChildren(...top.map(([v, n]) => {
-      const b = h('button', {
-        type: 'button', class: 'venue-btn', 'aria-pressed': String(state.q === v),
-        title: v + 'の記録だけ表示（もう一度押すと元に戻ります）',
-        onclick: () => {
-          state.q = state.q === v ? '' : v; state.shown = PAGE;
-          $('#searchBox').value = state.q;
-          $('#searchClear').classList.toggle('active', !!state.q);
-          syncControls(); renderList(); scrollToEvents();
-        }
-      }, v, h('b', { text: n + '回' }));
-      b.dataset.v = v;
-      return b;
-    }));
   }
 
   /* ---------- フィルター ---------- */
@@ -934,7 +816,6 @@ footer a:hover{color:#fff}
       v => events.filter(e => (v === 'all' || e.date.startsWith(v)) && matchesWho(e, state.who) && matchesStatus(e, state.status) && matchesSearch(e, state.q)).length);
     $('#sortBtn').textContent = state.sort === 'desc' ? '新しい順 ↓' : '古い順 ↑';
     document.querySelectorAll('#trail .trail-year').forEach(b => b.setAttribute('aria-pressed', String(state.year === b.dataset.y)));
-    document.querySelectorAll('#venueList .venue-btn').forEach(b => b.setAttribute('aria-pressed', String(state.q === b.dataset.v)));
     syncUrl();
   }
   function syncUrl() {
@@ -1106,18 +987,16 @@ footer a:hover{color:#fff}
   }
   function renderAll() {
     const past = events.filter(e => e.date < todayStr).length;
-    const venues = new Set(events.filter(e => e.date < todayStr).map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
     countUp($('#statPast'), past);
     countUp($('#statFuture'), events.length - past);
-    countUp($('#statVenues'), venues.size);
     if (events.length) {
       const firstYear = events[events.length - 1].date.slice(0, 4);
       const lastYear = events[0].date.slice(0, 4);
       $('#passSince').textContent = firstYear + ' — ' + lastYear;
-      $('#subCopy').textContent = firstYear + '年から' + past + '回。記録はイベンターノートと毎日同期して、自動で増えていきます。';
+      $('#subCopy').textContent = '参戦' + past + '回。記録はイベンターノートと毎日同期して、自動で増えていきます。';
     }
     $('#dataInfo').textContent = '最終更新：' + (updatedAt || '—') + ' ／ イベンターノートと毎日同期（全' + events.length + '件）';
-    renderOshi(); renderNow(); renderRecent(); renderStory(); renderAnnual(); syncControls(); renderList();
+    renderOshi(); renderNow(); renderStory(); renderAnnual(); syncControls(); renderList();
   }
   async function loadJson(showToast) {
     try {

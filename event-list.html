@@ -532,6 +532,14 @@ html{background:transparent}
 @media (prefers-reduced-motion:reduce){
   .bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}
 }
+
+/* ===== visible dropdowns ===== */
+:root{color-scheme:dark}
+select{appearance:none;-webkit-appearance:none;background-color:#2a2148!important;color:#f6f1ff!important;border:1.5px solid rgba(216,207,240,.55)!important;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23f6f1ff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 16px center!important;padding-right:44px!important}
+select option{background:#2a2148;color:#f6f1ff}
+select:focus-visible{outline:3px solid rgba(56,189,248,.7);outline-offset:2px}
 </style>
 </head>
 <body>

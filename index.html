@@ -55,7 +55,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .skip:focus{top:12px;color:#111}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-.hero-grid>*,.now-grid>*,.oshi-grid>*,.insights>*,.link-cards>*{min-width:0}
+.hero-grid>*,.now-grid>*,.oshi-grid>*,.insights>*,.recent-strip>*{min-width:0}
 .progress{position:fixed;inset:0 auto auto 0;height:3px;width:100%;z-index:80;background:var(--grad);transform:scaleX(0);transform-origin:0 50%}
 .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;background:
   radial-gradient(60% 42% at 50% -6%,rgba(84,209,245,.20),transparent 70%),
@@ -166,20 +166,39 @@ a.now-title:hover{color:var(--cyan)}
 .now-more{margin-top:8px;color:var(--dim);font-size:.84rem;font-weight:700}
 .memo-today{margin-top:16px;padding:14px 20px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);background:rgba(13,19,40,.5)}
 .memo-today b{color:var(--pink)}
-/* いまの軌跡 */
-.trail{display:flex;gap:0;overflow-x:auto;padding:10px 2px 18px;scrollbar-width:none;scroll-snap-type:x proximity}
+/* 直近の記録 */
+.recent-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.recent-card{display:block;text-align:left;width:100%;border:1px solid var(--line);border-radius:18px;padding:18px 20px;background:var(--card);transition:transform .22s,border-color .22s}
+.recent-card:hover{transform:translateY(-3px);border-color:var(--line2)}
+.recent-card .d{color:var(--cyan);font-weight:900;font-size:.84rem;letter-spacing:.04em}
+.recent-card .t{display:block;margin-top:5px;font-weight:800;line-height:1.55;color:var(--ink)}
+.recent-card .v{margin-top:4px;color:var(--dim);font-size:.84rem}
+@media(max-width:960px){.recent-strip{grid-template-columns:1fr}}
+
+/* 通ってきた軌跡（年ごとの自動年表） */
+.trail{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 16px;scrollbar-width:none;scroll-snap-type:x proximity}
 .trail::-webkit-scrollbar{display:none}
-.trail-item{position:relative;flex:0 0 168px;scroll-snap-align:start;padding:26px 16px 4px 0}
-.trail-item::before{content:"";position:absolute;top:9px;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--line2),var(--line))}
-.trail-item::after{content:"";position:absolute;top:3px;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--cyan)}
-.trail-item.future::after{border-color:var(--amber)}
-.trail-item .d{font-weight:900;color:var(--cyan);font-size:.86rem;letter-spacing:.05em}
-.trail-item .lab{color:var(--pink);font-size:.74rem;font-weight:900;letter-spacing:.12em;margin-top:2px}
-.trail-item.future .d{color:var(--amber)}
-.trail-item .t{display:block;margin-top:2px;font-weight:700;line-height:1.55;font-size:.92rem;color:var(--ink)}
-.trail-item .v{color:var(--dim);font-size:.8rem;line-height:1.5}
-.trail-note{color:var(--muted);margin-top:2px}
-.trail-note b{color:var(--ink)}
+.trail-year{position:relative;flex:0 0 252px;scroll-snap-align:start;text-align:left;border:1px solid var(--line);border-radius:20px;padding:20px;background:linear-gradient(165deg,rgba(255,255,255,.05),transparent 55%),var(--card);transition:transform .22s,border-color .22s}
+.trail-year:hover{transform:translateY(-3px);border-color:var(--line2)}
+.trail-year[aria-pressed="true"]{border-color:var(--cyan);background:linear-gradient(165deg,rgba(84,209,245,.14),transparent 60%),var(--card)}
+.trail-year .y{font-family:var(--serif);font-size:1.9rem;font-weight:800;line-height:1.1}
+.trail-year .y small{font-size:.85rem;font-family:var(--font);font-weight:900;color:var(--muted);margin-left:4px}
+.trail-year .n{margin-top:8px;font-weight:900;color:var(--ink)}
+.trail-year .n b{font-size:1.35rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.trail-year .n .fut{color:var(--amber);font-size:.84rem;margin-left:6px}
+.trail-bar{display:block;height:6px;border-radius:99px;background:rgba(255,255,255,.08);margin:10px 0 12px;overflow:hidden}
+.trail-bar i{display:block;height:100%;border-radius:99px;background:var(--grad)}
+.trail-year .meta{color:var(--dim);font-size:.82rem;font-weight:700}
+.trail-year .ev{margin-top:12px;font-size:.86rem;line-height:1.55}
+.trail-year .ev .lab{display:block;color:var(--pink);font-size:.72rem;font-weight:900;letter-spacing:.12em}
+.trail-year .ev .v{color:var(--dim);font-size:.8rem}
+.trail-year .marks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.trail-year .mark{padding:4px 10px;border-radius:999px;border:1px solid rgba(247,143,184,.45);color:var(--pink);font-size:.76rem;font-weight:900}
+.trail-year .mark.overseas{border-color:rgba(84,209,245,.5);color:var(--cyan)}
+.trail-year .go{margin-top:14px;color:var(--muted);font-size:.8rem;font-weight:900}
+.trail-next{margin-top:4px;padding:14px 20px;border:1px dashed var(--line2);border-radius:16px;color:var(--muted);background:rgba(13,19,40,.5)}
+.trail-next b{color:var(--ink)}
+@media(max-width:640px){.trail-year{flex-basis:78vw}}
 
 /* 推し */
 .oshi-grid{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:16px;align-items:stretch}
@@ -202,35 +221,10 @@ a.now-title:hover{color:var(--cyan)}
 .tile-record button:hover{border-color:var(--c,var(--violet));background:rgba(255,255,255,.08)}
 .oshi-note{margin-top:14px;color:var(--dim);font-size:.84rem}
 
-/* このノートについて */
-.about-card{display:grid;grid-template-columns:110px 1fr;gap:28px;align-items:center;border:1px solid var(--line);border-radius:28px;padding:36px;background:linear-gradient(135deg,rgba(84,209,245,.10),rgba(167,139,250,.08) 55%,rgba(247,143,184,.10)),var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.about-face{width:110px;height:110px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));color:#10182e;box-shadow:0 18px 44px rgba(124,119,246,.4)}
-.about-face svg{width:72px;height:72px;fill:currentColor}
-.about-text{color:#cfdbf0;margin-top:12px;line-height:2;max-width:44em}
-.about-sign{margin-top:14px;color:var(--muted);font-weight:900}
-@media(max-width:640px){.about-card{grid-template-columns:1fr;padding:26px;gap:18px}.about-face{width:76px;height:76px}.about-face svg{width:50px;height:50px}}
-
-/* 節目 */
-.miles{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(238px,1fr);gap:14px;overflow-x:auto;padding-bottom:14px;scrollbar-width:none;scroll-snap-type:x proximity}
-.miles::-webkit-scrollbar{display:none}
-.mile{scroll-snap-align:start;border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.055),transparent 55%),var(--card)}
-.mile .lab{font-size:.74rem;font-weight:900;letter-spacing:.16em;color:var(--pink)}
-.mile .d{font-family:var(--serif);font-size:1.28rem;font-weight:800;margin:6px 0 4px}
-.mile .t{display:block;font-weight:700;line-height:1.6;color:var(--ink);font-size:.94rem}
-.mile .v{color:var(--dim);font-size:.82rem;margin-top:4px;line-height:1.55}
-
 /* 年グラフ・会場 */
-.insights{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin-top:8px}
+.insights{margin-top:16px}
 .panel{border:1px solid var(--line);border-radius:var(--r);padding:22px 24px;background:var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .panel h3{font-size:.86rem;font-weight:900;letter-spacing:.14em;color:var(--muted);margin-bottom:16px}
-.hist-bars{display:flex;align-items:flex-end;gap:8px}
-.hist-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;padding:6px 0 2px;border-radius:10px;transition:background .2s}
-.hist-col:hover{background:rgba(255,255,255,.05)}
-.hist-n{font-size:.82rem;font-weight:900;color:var(--muted)}
-.hist-bar{display:block;width:100%;max-width:40px;height:var(--h);min-height:5px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,var(--cyan),var(--violet));opacity:.55;transition:opacity .2s}
-.hist-col:hover .hist-bar,.hist-col[aria-pressed="true"] .hist-bar{opacity:1}
-.hist-y{font-size:.8rem;color:var(--dim);font-weight:700}
-.hist-col[aria-pressed="true"] .hist-y{color:#fff}
 .venue-list{display:flex;flex-wrap:wrap;gap:8px}
 .venue-btn{min-height:44px;padding:9px 15px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-weight:700;font-size:.86rem;text-align:left;transition:.2s}
 .venue-btn b{margin-left:7px;color:var(--cyan)}
@@ -300,14 +294,16 @@ a.t:hover{color:var(--cyan)}
 .more-btn:hover{border-color:var(--cyan);transform:translateY(-2px)}
 .more-note{margin-top:10px;color:var(--dim);font-size:.84rem;font-weight:700}
 
-/* 導線カード */
-.link-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.link-card{display:block;border:1px solid var(--line);border-radius:var(--r);padding:24px;background:var(--card);transition:transform .22s,border-color .22s}
-.link-card:hover{transform:translateY(-4px);border-color:var(--line2)}
-.link-card .k{font-size:.72rem;font-weight:900;letter-spacing:.22em;color:var(--cyan)}
-.link-card h3{font-family:var(--serif);font-size:1.3rem;font-weight:800;color:var(--ink);margin:8px 0 6px;line-height:1.45}
-.link-card p{color:var(--muted);font-size:.9rem}
-.link-card .go{margin-top:14px;font-weight:900;color:var(--pink);font-size:.9rem}
+/* 一年の振り返り */
+.annual-card{border:1px solid var(--line);border-radius:28px;padding:34px;background:linear-gradient(135deg,rgba(84,209,245,.10),rgba(167,139,250,.08) 55%,rgba(247,143,184,.10)),var(--card);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.annual-card .k{font-size:.72rem;font-weight:900;letter-spacing:.22em;color:var(--cyan)}
+.annual-card h3{font-family:var(--serif);font-size:1.6rem;font-weight:800;color:var(--ink);margin:8px 0 6px}
+.annual-card p{color:var(--muted)}
+.annual-years{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.annual-years a{min-height:46px;display:inline-flex;align-items:center;padding:10px 18px;border:1px solid var(--line2);border-radius:999px;font-weight:900;color:var(--ink);background:rgba(255,255,255,.04);transition:.2s}
+.annual-years a:hover{border-color:var(--cyan);transform:translateY(-2px)}
+.annual-years a b{color:var(--cyan);margin-left:7px;font-size:.86rem}
+@media(max-width:640px){.annual-card{padding:24px}}
 
 /* フッター・管理・トースト */
 footer{margin-top:84px;padding:38px 0 52px;border-top:1px solid var(--line);color:var(--dim);font-size:.88rem}
@@ -327,9 +323,7 @@ footer a:hover{color:#fff}
 @media(max-width:960px){
   .hero-grid{grid-template-columns:1fr;gap:40px}
   .oshi-grid{grid-template-columns:1fr}
-  .insights{grid-template-columns:1fr}
   .tickets{grid-template-columns:1fr}
-  .link-cards{grid-template-columns:1fr}
   .now-grid{grid-template-columns:1fr}
 }
 @media(max-width:640px){
@@ -358,8 +352,6 @@ footer a:hover{color:#fff}
   .stub .d{font-size:1.8rem}
   .info{padding:16px 16px 14px}
   .controls{padding:16px}
-  .miles{grid-auto-columns:78vw}
-  .trail-item{flex-basis:150px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
@@ -430,10 +422,23 @@ footer a:hover{color:#fff}
           </div>
           <div class="pass-foot">
             <div class="barcode" aria-hidden="true"></div>
-            <span class="pass-since" id="passSince">SINCE 2021</span>
+            <span class="pass-since" id="passSince">SINCE —</span>
           </div>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 直近の記録 -->
+  <section class="block" id="recent" aria-labelledby="recentTitle">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="sec-eyebrow">Recent Records</p>
+        <h2 id="recentTitle">直近の<span class="u">記録</span></h2>
+        <p class="sec-lead">いちばん最近、会いに行った現場です。記録が増えるたびに自動で入れ替わります。</p>
+      </div>
+      <div class="recent-strip" id="recentList"></div>
+      <p class="memo-today" id="memoToday" hidden></p>
     </div>
   </section>
 
@@ -456,16 +461,11 @@ footer a:hover{color:#fff}
       <div class="sec-head reveal">
         <p class="sec-eyebrow">The Trail</p>
         <h2 id="storyTitle">通ってきた<span class="u">軌跡</span></h2>
-        <p class="sec-lead" id="trailLead">記録のはじまりから、節目をたどる年表です。</p>
+        <p class="sec-lead" id="trailLead">年ごとの記録です。新しい現場に行くたびに、この年表も自動で伸びていきます。</p>
       </div>
-      <div class="trail" id="trail" aria-label="記録の節目の年表"></div>
-      <p class="memo-today" id="memoToday" hidden></p>
+      <div class="trail" id="trail" aria-label="年ごとの参戦記録"></div>
+      <p class="trail-next" id="trailNext" hidden></p>
       <div class="insights">
-        <div class="panel reveal">
-          <h3>年ごとのイベント数</h3>
-          <div class="hist-bars" id="yearChart"></div>
-          <p class="hint">棒を押すと、その年の記録だけを表示します。</p>
-        </div>
         <div class="panel reveal">
           <h3>よく通った会場</h3>
           <div class="venue-list" id="venueList"></div>
@@ -515,47 +515,14 @@ footer a:hover{color:#fff}
     </div>
   </section>
 
-  <!-- このノートについて -->
-  <section class="block" id="about-note" aria-labelledby="aboutNoteTitle">
+  <!-- 一年の振り返り -->
+  <section class="block" id="annual" aria-labelledby="annualTitle">
     <div class="wrap">
-      <div class="about-card reveal">
-        <div class="about-face" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></div>
-        <div>
-          <p class="sec-eyebrow">About This Note</p>
-          <h2 id="aboutNoteTitle">このノート<span class="u">について</span></h2>
-          <p class="about-text" id="aboutText">Ayuの推し活の記録です。</p>
-          <p class="about-sign">— Ayu（@ayu_11039）</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ほかのページ -->
-  <section class="block" aria-labelledby="moreTitle">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <p class="sec-eyebrow">More</p>
-        <h2 id="moreTitle">もっと<span class="u">見る</span></h2>
-      </div>
-      <div class="link-cards">
-        <a class="link-card reveal" href="annual-report/">
-          <p class="k">ANNUAL REPORT</p>
-          <h3>年間レポート</h3>
-          <p>年ごとに参戦を振り返れるレポート。X投稿用の1枚画像も作れます。</p>
-          <p class="go">レポートを見る →</p>
-        </a>
-        <a class="link-card reveal" href="event-list.html">
-          <p class="k">EVENT ARCHIVE</p>
-          <h3>詳しい分析</h3>
-          <p>カレンダーや出演者・会場ランキングで、参加の傾向を見られます。</p>
-          <p class="go">分析ページへ →</p>
-        </a>
-        <a class="link-card reveal" href="https://www.eventernote.com/users/ayu_11039/events" target="_blank" rel="noopener noreferrer">
-          <p class="k">EVENTERNOTE</p>
-          <h3>イベンターノート</h3>
-          <p>このノートの元になっている、参加イベントの全記録です。</p>
-          <p class="go">全記録を見る ↗</p>
-        </a>
+      <div class="annual-card reveal">
+        <p class="k">ANNUAL REPORT</p>
+        <h2 id="annualTitle">一年の<span class="u">振り返り</span></h2>
+        <p>年ごとに、その年の参戦をまとめて振り返れます。X投稿用の1枚画像も作れます。</p>
+        <div class="annual-years" id="annualYears"></div>
       </div>
     </div>
   </section>
@@ -818,45 +785,103 @@ footer a:hover{color:#fff}
     } else memo.hidden = true;
   }
 
-  /* ---------- 節目・グラフ・会場 ---------- */
+  /* ---------- 直近の記録 ---------- */
+  function renderRecent() {
+    const recent = events.filter(e => e.date < todayStr).slice(0, 3);
+    $('#recentList').replaceChildren(...recent.map(e => h('button', {
+      type: 'button', class: 'recent-card',
+      title: 'この記録を参戦イベントで表示',
+      onclick: () => {
+        state.q = e.date; state.year = 'all'; state.who = 'all'; state.status = 'all'; state.shown = PAGE;
+        $('#searchBox').value = e.date;
+        $('#searchClear').classList.add('active');
+        syncControls(); renderList(); scrollToEvents();
+      }
+    },
+      h('span', { class: 'd', text: fmtDate(e) }),
+      h('span', { class: 't', text: e.title }),
+      cleanVenue(e.venue) ? h('p', { class: 'v', text: cleanVenue(e.venue) }) : null
+    )));
+  }
+
+  /* ---------- 一年の振り返り ---------- */
+  function renderAnnual() {
+    const years = [...new Set(events.filter(e => e.date < todayStr).map(e => e.date.slice(0, 4)))].sort().reverse();
+    $('#annualYears').replaceChildren(...years.map(y => {
+      const n = events.filter(e => e.date.startsWith(y) && e.date < todayStr).length;
+      return h('a', { href: 'annual-report/?year=' + y }, y + '年の振り返り', h('b', { text: n + '件' }));
+    }));
+  }
+
+  /* ---------- 軌跡（年ごとの自動年表）・会場 ---------- */
+  const OVERSEAS = [
+    ['香港', /香港|Hong Kong|Kowloon|九龍/i], ['台湾', /台湾|台北|Taipei|Taiwan|高雄|台中/i],
+    ['韓国', /韓国|ソウル|Seoul|Korea|釜山/i], ['中国', /上海|北京|広州|Shanghai|Beijing/i],
+    ['シンガポール', /シンガポール|Singapore/i], ['タイ', /バンコク|Bangkok|Thailand/i],
+    ['マレーシア', /クアラルンプール|Kuala Lumpur|Malaysia/i], ['インドネシア', /ジャカルタ|Jakarta|Indonesia/i],
+    ['フィリピン', /マニラ|Manila|Philippines/i], ['ベトナム', /ハノイ|ホーチミン|Hanoi|Vietnam/i],
+    ['アメリカ', /ニューヨーク|ロサンゼルス|New York|Los Angeles|Hawaii|ハワイ/i],
+    ['イギリス', /ロンドン|London/i], ['フランス', /パリ|Paris/i], ['マカオ', /マカオ|Macau|Macao/i]
+  ];
   function renderStory() {
     const chrono = events.slice().reverse();
     const pastChrono = chrono.filter(e => e.date < todayStr);
-    const picks = [];
-    const add = (label, e) => { if (e && !picks.some(p => p.e === e)) picks.push({ label, e }); };
-    add('記録のはじまり', pastChrono[0]);
-    [10, 25, 50, 75, 100].forEach(n => { if (pastChrono[n - 1]) add(n + '回目の参戦', pastChrono[n - 1]); });
-    pastChrono.filter(e => /Taipei|台北/i.test(e.title + e.venue)).forEach(e => add('海外の現場 Taipei', e));
-    pastChrono.filter(e => /香港/.test(e.title + e.venue)).forEach(e => add('海外の現場 香港', e));
-    picks.sort((a, b) => a.e.date.localeCompare(b.e.date));
-    /* 年表: 節目だけを時系列に（時期に左右されない構成） */
-    $('#trail').replaceChildren(...picks.map(pick => h('div', { class: 'trail-item' },
-      h('p', { class: 'd', text: pick.e.date.replace(/-/g, '.') }),
-      h('p', { class: 'lab', text: pick.label }),
-      eventLink(pick.e, 't'),
-      cleanVenue(pick.e.venue) ? h('p', { class: 'v', text: cleanVenue(pick.e.venue) }) : null
-    )));
-    if (pastChrono.length) {
-      const y1 = pastChrono[0].date.slice(0, 4);
-      $('#trailLead').textContent = y1 + '年のはじまりから、節目をたどる年表です。海外の現場も、記録のひとつとして残しています。';
-    }
-    const byYear = {};
-    events.forEach(e => { const y = e.date.slice(0, 4); byYear[y] = (byYear[y] || 0) + 1; });
-    const years = Object.keys(byYear).sort();
-    const max = Math.max(...years.map(y => byYear[y]), 1);
-    $('#yearChart').replaceChildren(...years.map(y => {
-      const b = h('button', {
-        type: 'button', class: 'hist-col', 'aria-pressed': String(state.year === y),
+    const thresholds = [10, 25, 50, 75, 100, 125, 150, 200, 250, 300];
+    const milestoneByYear = {};
+    thresholds.forEach(n => {
+      const e = pastChrono[n - 1];
+      if (e) (milestoneByYear[e.date.slice(0, 4)] = milestoneByYear[e.date.slice(0, 4)] || []).push(n + '回目の参戦');
+    });
+    const years = [...new Set(events.map(e => e.date.slice(0, 4)))].sort();
+    const maxTotal = Math.max(...years.map(y => events.filter(e => e.date.startsWith(y)).length), 1);
+    $('#trail').replaceChildren(...years.map(y => {
+      const rows = chrono.filter(e => e.date.startsWith(y));
+      const past = rows.filter(e => e.date < todayStr);
+      const future = rows.filter(e => e.date >= todayStr);
+      const venues = new Set(rows.map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
+      const overseas = [...new Set(rows.flatMap(e => OVERSEAS.filter(([, re]) => re.test(e.title + ' ' + e.venue)).map(([name]) => name)))];
+      const first = rows[0];
+      const lastPast = past[past.length - 1];
+      const marks = []
+        .concat(y === years[0] ? ['記録のはじまり'] : [])
+        .concat(milestoneByYear[y] || [])
+        .map(m => h('span', { class: 'mark', text: m }))
+        .concat(overseas.length ? [h('span', { class: 'mark overseas', text: '海外：' + overseas.join('・') })] : []);
+      const evLine = (lab, e) => e ? h('div', { class: 'ev' },
+        h('span', { class: 'lab', text: lab + '　' + fmtShort(e) }),
+        h('span', { text: e.title }),
+        cleanVenue(e.venue) ? h('span', { class: 'v', text: '（' + cleanVenue(e.venue) + '）' }) : null) : null;
+      const card = h('button', {
+        type: 'button', class: 'trail-year', 'aria-pressed': String(state.year === y),
         title: y + '年の記録だけ表示（もう一度押すと全期間）',
         onclick: () => { state.year = state.year === y ? 'all' : y; state.shown = PAGE; syncControls(); renderList(); scrollToEvents(); }
       },
-        h('span', { class: 'hist-n', text: String(byYear[y]) }),
-        h('span', { class: 'hist-bar', style: '--h:' + Math.max(Math.round(byYear[y] / max * 92), 5) + 'px' }),
-        h('span', { class: 'hist-y', text: y })
+        h('span', { class: 'y' }, y, h('small', { text: '年' })),
+        h('p', { class: 'n' }, h('b', { text: String(past.length) }), '回参戦',
+          future.length ? h('span', { class: 'fut', text: '＋予定' + future.length + '件' }) : null),
+        h('span', { class: 'trail-bar' }, h('i', { style: 'width:' + Math.max(Math.round(rows.length / maxTotal * 100), 4) + '%' })),
+        h('p', { class: 'meta', text: '会場 ' + venues.size + 'か所' }),
+        evLine(past.length ? 'その年のはじまり' : '最初の予定', first),
+        lastPast && lastPast !== first ? evLine('その年の締めくくり', lastPast) : null,
+        marks.length ? h('span', { class: 'marks' }, marks) : null,
+        h('p', { class: 'go', text: y + '年の記録を見る →' })
       );
-      b.dataset.y = y;
-      return b;
+      card.dataset.y = y;
+      return card;
     }));
+    if (pastChrono.length) {
+      const y1 = pastChrono[0].date.slice(0, 4);
+      $('#trailLead').textContent = y1 + '年から続く、年ごとの記録です。新しい現場に行くたびに、この年表も自動で伸びていきます。海外の現場も、記録のひとつとして並べています。';
+      const next = thresholds.find(n => n > pastChrono.length);
+      const box = $('#trailNext');
+      if (next) {
+        box.replaceChildren(
+          'これまでに参戦済み ', h('b', { text: pastChrono.length + '回' }),
+          '。次の節目、', h('b', { text: next + '回目の参戦' }), 'まであと ',
+          h('b', { text: (next - pastChrono.length) + '回' }), 'です。');
+        box.hidden = false;
+      } else box.hidden = true;
+    }
 
     const byVenue = {};
     events.filter(e => e.date < todayStr).forEach(e => {
@@ -901,7 +926,7 @@ footer a:hover{color:#fff}
       v => { state.year = v; state.shown = PAGE; syncControls(); renderList(); },
       v => events.filter(e => (v === 'all' || e.date.startsWith(v)) && matchesWho(e, state.who) && matchesStatus(e, state.status) && matchesSearch(e, state.q)).length);
     $('#sortBtn').textContent = state.sort === 'desc' ? '新しい順 ↓' : '古い順 ↑';
-    document.querySelectorAll('#yearChart .hist-col').forEach(b => b.setAttribute('aria-pressed', String(state.year === b.dataset.y)));
+    document.querySelectorAll('#trail .trail-year').forEach(b => b.setAttribute('aria-pressed', String(state.year === b.dataset.y)));
     document.querySelectorAll('#venueList .venue-btn').forEach(b => b.setAttribute('aria-pressed', String(state.q === b.dataset.v)));
     syncUrl();
   }
@@ -1084,15 +1109,9 @@ footer a:hover{color:#fff}
       const lastYear = events[0].date.slice(0, 4);
       $('#passSince').textContent = firstYear + ' — ' + lastYear;
       $('#subCopy').textContent = firstYear + '年から通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。';
-      const firstEv = events[events.length - 1];
-      const venueSet = new Set(events.filter(e => e.date < todayStr).map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
-      $('#aboutText').textContent =
-        'はじまりは' + fmtDate(firstEv) + '、' + (cleanVenue(firstEv.venue) || '最初の現場') + 'でした。' +
-        'それから伊藤美来さんを中心に、豊田萌絵さん・Pyxisの現場へ通い続けて、参戦済みは' + past + '件、通った会場は' + venueSet.size + 'か所になりました。' +
-        'このページは、その半券を年ごとに束ねた私の記録です。新しい現場に行くたび、イベンターノートから自動で増えていきます。';
     }
     $('#dataInfo').textContent = '最終更新：' + (updatedAt || '—') + ' ／ イベンターノートと毎日同期（全' + events.length + '件）';
-    renderOshi(); renderNow(); renderStory(); syncControls(); renderList();
+    renderOshi(); renderNow(); renderRecent(); renderStory(); renderAnnual(); syncControls(); renderList();
   }
   async function loadJson(showToast) {
     try {

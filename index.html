@@ -552,6 +552,12 @@ select{appearance:none;-webkit-appearance:none;background-color:#2a2148!importan
  background-repeat:no-repeat!important;background-position:right 16px center!important;padding-right:44px!important}
 select option{background:#2a2148;color:#f6f1ff}
 select:focus-visible{outline:3px solid rgba(56,189,248,.7);outline-offset:2px}
+
+/* ===== calm background: no flicker behind text ===== */
+.bg::before,.bg::after{animation:none!important;opacity:.22!important}
+.penlights{animation:none!important;opacity:.12!important}
+.beam{animation:none!important;opacity:.08!important}
+.profile-card,.pass,.panel,.ticket,.annual-card,.controls,.trail-year,.stat,.report-stat,.card,.destination-card,.insight-card,.hero-panel,.chart-panel,.filter-box,.hl{background-color:rgba(34,28,66,.96)!important}
 </style>
 </head>
 <body>

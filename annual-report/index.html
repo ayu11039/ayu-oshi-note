@@ -19,7 +19,7 @@
 <style>
 :root{
   --bg:#070b1a;--card:rgba(17,24,48,.72);--line:rgba(148,178,255,.16);--line2:rgba(148,178,255,.32);
-  --ink:#eef3ff;--muted:#a9b8d8;--dim:#7e8fb5;
+  --ink:#eef3ff;--muted:#c4d1e8;--dim:#a3b5d1;
   --cyan:#54d1f5;--violet:#a78bfa;--pink:#f78fb8;--amber:#ffb86b;--mint:#6ee7c8;
   --serif:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
   --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
@@ -46,8 +46,9 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .face{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));color:#10182e;flex:none}
 .face svg{width:22px;height:22px;fill:currentColor}
 .nav-links{margin-left:auto;display:flex;gap:6px;align-items:center}
-.nav-links a{padding:9px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:.92rem}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:.92rem}
 .nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
+.nav-links a[aria-current="page"]{background:var(--violet);color:#14102e}
 main{padding:118px 0 30px}
 .eyebrow{display:flex;align-items:center;gap:12px;color:var(--cyan);font-weight:900;letter-spacing:.32em;font-size:.78rem;text-transform:uppercase}
 .eyebrow::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:2px}
@@ -61,7 +62,7 @@ h1 .u{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)
 .btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:900;border:1px solid var(--line2);color:var(--ink);background:rgba(13,19,40,.55);transition:.2s}
 .btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
 .btn.primary{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));color:#10182e;border-color:transparent;box-shadow:0 10px 30px rgba(124,119,246,.35)}
-.data-note{color:var(--dim);font-size:.84rem}
+.data-note{color:var(--muted);font-size:.84rem}
 section.block{padding:44px 0 6px}
 .sec-eyebrow{color:var(--violet);font-weight:900;letter-spacing:.3em;font-size:.74rem;text-transform:uppercase}
 h2{font-family:var(--serif);font-weight:800;font-size:clamp(1.7rem,4.6vw,2.4rem);line-height:1.35;margin-top:8px}
@@ -69,7 +70,7 @@ h2 .u{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)
 .sec-lead{color:var(--muted);margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:24px}
 .stat{border:1px solid var(--line);border-radius:var(--r);padding:22px;background:var(--card);backdrop-filter:blur(10px)}
-.stat .k{color:var(--dim);font-size:.8rem;font-weight:900;letter-spacing:.12em}
+.stat .k{color:var(--muted);font-size:.8rem;font-weight:900;letter-spacing:.12em}
 .stat .v{font-family:var(--serif);font-size:2.6rem;font-weight:800;line-height:1.25}
 .stat .v small{font-size:1rem;font-family:var(--font);color:var(--muted);font-weight:900}
 .stat .n{color:var(--muted);font-size:.86rem}
@@ -136,6 +137,8 @@ footer a:hover{color:#fff}
   .stat{padding:18px}.stat .v{font-size:2.1rem}
   .months{height:150px;gap:4px}
   .month .n{font-size:.68rem}.month .m{font-size:.66rem}
+  .toolbar .btn{flex:1;justify-content:center;padding:12px 14px}
+  .year-select{flex:1}
   .ticket{grid-template-columns:62px 1fr;padding:14px}
   .ticket::before{left:76px}
 }
@@ -152,8 +155,8 @@ footer a:hover{color:#fff}
       <span class="name">Ayu</span>
     </a>
     <nav class="nav-links" aria-label="ページ内リンク">
-      <a href="../">推し活ノート</a>
-      <a href="../#events">参戦記録</a>
+      <a href="../">トップ</a>
+      <a href="./" aria-current="page">年間レポート</a>
       <a href="../event-list.html">詳しい分析</a>
     </nav>
   </div>
@@ -163,7 +166,7 @@ footer a:hover{color:#fff}
   <div class="wrap">
     <p class="eyebrow">Annual Report</p>
     <h1><span id="titleYear">—</span>の<span class="u">振り返り</span></h1>
-    <p class="lead">Ayu（@ayu_11039）の推し活を、年ごと・全期間で振り返るレポートです。参戦の数、月や年ごとの活動、推しごとの記録、よく通った会場をまとめています。予定のイベントも件数に含めています。</p>
+    <p class="lead">Ayu（@ayu_11039）の参戦を、年ごと・全期間で振り返るレポートです。予定のイベントも件数に含めています。</p>
 
     <div class="years"><label for="yearSelect">振り返る年</label><select class="year-select" id="yearSelect" aria-label="振り返る年を選ぶ"></select></div>
     <div class="toolbar">

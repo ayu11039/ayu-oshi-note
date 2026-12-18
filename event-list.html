@@ -19,7 +19,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#050714; --ink:#f2f6ff; --muted:#b3c1da; --dim:#8496b5;
+  --bg:#050714; --ink:#f2f6ff; --muted:#c4d1e8; --dim:#a3b5d1;
   --card:rgba(19,27,52,.72); --card2:rgba(13,19,40,.66);
   --line:rgba(196,216,255,.16); --line2:rgba(196,216,255,.30);
   --cyan:#54d1f5; --violet:#a78bfa; --pink:#f78fb8; --amber:#ffb078; --mint:#6fe3bb;
@@ -56,7 +56,7 @@ input,select{font:inherit;color:inherit}
 .brand .face{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--grad);color:#10142e;flex:none}
 .face svg{width:72%;height:72%;fill:currentColor}
 .nav-links{display:flex;gap:4px;margin-left:auto}
-.nav-links a{padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:.92rem;transition:.2s;white-space:nowrap}
+.nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:.92rem;transition:.2s;white-space:nowrap}
 .nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .nav-links a[aria-current="page"]{background:var(--violet);color:#14102e}
 .share-btn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:8px 15px;border:1px solid var(--line2);border-radius:999px;font-weight:700;font-size:.9rem;color:var(--ink);transition:.2s;white-space:nowrap}
@@ -91,9 +91,9 @@ select:hover{border-color:var(--cyan)}
 
 /* anchor chips */
 .chips{position:sticky;top:62px;z-index:60;padding:12px 0;background:linear-gradient(180deg,rgba(5,7,20,.92),rgba(5,7,20,.75) 75%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.chips-in{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips-in{display:flex;flex-wrap:wrap;gap:8px;padding-bottom:2px}
 .chips-in::-webkit-scrollbar{display:none}
-.chips a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--muted);font-weight:700;font-size:.9rem;transition:.2s}
+.chips a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card2);color:var(--muted);font-weight:700;font-size:.9rem;transition:.2s}
 .chips a:hover{color:#fff;border-color:var(--cyan)}
 
 /* sections */
@@ -143,7 +143,7 @@ section.block{padding:34px 0 6px}
 .legend-swatch.none{background:rgba(196,216,255,.10)}
 .map-selected-note{margin-top:10px;color:var(--dim);font-size:.86rem}
 .prefecture-ranking{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
-.prefecture-chip{min-height:40px;padding:7px 14px;border:1px solid var(--line2);border-radius:999px;font-weight:700;font-size:.88rem;color:var(--ink);background:rgba(255,255,255,.04);transition:.2s}
+.prefecture-chip{min-height:44px;padding:7px 14px;border:1px solid var(--line2);border-radius:999px;font-weight:700;font-size:.88rem;color:var(--ink);background:rgba(255,255,255,.04);transition:.2s}
 .prefecture-chip:hover{border-color:var(--cyan)}
 .overseas-destinations{display:grid;gap:10px}
 .destination-card{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.03);text-align:left;transition:.2s}

@@ -892,13 +892,17 @@ const safeText = v => String(v == null ? '' : v).trim();
 const eventIdFromUrl = v => { const m = String(v || '').match(/\/events\/(\d+)/); return m ? m[1] : ''; };
 let requestCount = 0;
 let MAX_REQUESTS = 250;
-const FETCH_CONCURRENCY = 12;
+const FETCH_CONCURRENCY = 20; // mapLimit側の上限。実同時数は fetchConcurrency で調整
+let fetchConcurrency = 12;    // 総数が多いIDでは20まで上げ、エラー時は下げる
 let fetchInFlight = 0; const fetchWaiters = [];
+function wakeFetchWaiters() {
+  while (fetchWaiters.length && fetchInFlight < fetchConcurrency) fetchWaiters.shift()();
+}
 async function fetchSlot(fn) {
-  if (fetchInFlight >= FETCH_CONCURRENCY) await new Promise(r => fetchWaiters.push(r));
+  while (fetchInFlight >= fetchConcurrency) await new Promise(r => fetchWaiters.push(r));
   fetchInFlight++;
   try { return await fn(); }
-  finally { fetchInFlight--; const next = fetchWaiters.shift(); if (next) next(); }
+  finally { fetchInFlight--; wakeFetchWaiters(); }
 }
 async function mapLimit(items, limit, fn) {
   let index = 0; const results = new Array(items.length);
@@ -911,22 +915,48 @@ async function mapLimit(items, limit, fn) {
 async function requestHtmlRaw(url) {
   if (requestCount >= MAX_REQUESTS) throw new Error('取得ページ数の上限に達しました。イベント数の多いIDは時間をおいてお試しください。');
   requestCount++;
+  // 1回分の取得。ctrl で外部からも止められる
+  const fetchOnce = ctrl => fetchSlot(async () => {
+    const timer = setTimeout(() => ctrl.abort(), 7000);
+    try {
+      const res = await fetch(PROXY + url, { credentials: 'omit', cache: 'no-store', signal: ctrl.signal });
+      if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+      return await res.text();
+    } finally { clearTimeout(timer); }
+  });
   let lastError;
   for (let attempt = 0; attempt < 2; attempt++) {
+    const ctrls = [new AbortController(), new AbortController()];
     try {
-      return await fetchSlot(async () => {
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 15000);
-        try {
-          const res = await fetch(PROXY + url, { credentials: 'omit', cache: 'no-store', signal: ctrl.signal });
-          if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
-          return await res.text();
-        } finally { clearTimeout(timer); }
+      // 4秒返らなければ同じページをもう1本出して速い方を使う（詰まった1本で全体を止めない）
+      let settled = false;
+      const first = fetchOnce(ctrls[0]);
+      const hedged = sleep(4000).then(() => {
+        if (settled) throw new Error('hedge skipped');
+        return fetchOnce(ctrls[1]);
       });
+      const result = await Promise.race([
+        first.then(v => ({ v }), e => { throw e; }),
+        hedged.then(v => ({ v }), e => { throw e; })
+      ]).catch(async e => {
+        // 片方が失敗しても、もう片方が生きていればそちらを待つ
+        if (e && (e.status === 404 || e.status === 410)) throw e;
+        return Promise.any([first, hedged]).then(v => ({ v }));
+      });
+      settled = true;
+      ctrls.forEach(c => { try { c.abort(); } catch (_) {} });
+      return result.v;
     } catch (e) {
+      ctrls.forEach(c => { try { c.abort(); } catch (_) {} });
+      if (e && Array.isArray(e.errors)) {
+        e = e.errors.find(x => x && x.status) || e.errors.find(x => x && x.message && x.message !== 'hedge skipped') || e;
+      }
       lastError = e;
       if (e && (e.status === 404 || e.status === 410)) throw e;
-      if (attempt < 1) await sleep(350);
+      // 中継が混んでいるときは同時数を落として詰まりを避ける
+      if (e && e.status === 429) fetchConcurrency = Math.max(8, fetchConcurrency - 4);
+      else if (e && e.name === 'AbortError') fetchConcurrency = Math.max(10, fetchConcurrency - 2);
+      if (attempt < 1) await sleep(e && e.status === 429 ? 900 : 300);
     }
   }
   const err = new Error('公開ページの取得に失敗しました。' + (lastError ? lastError.message : ''));
@@ -1104,7 +1134,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     id, total: null, months: [], years: [], yearTotals: new Map(), yearCounts: new Map(),
     pool: new Map(), monthSeen: new Map(), duplicateDates: new Map(),
     loadedYears: new Set(), yearPromises: new Map(), complete: false, finished: false,
-    abandoned: false, error: null, requests: 0, cached: false,
+    abandoned: false, error: null, requests: 0, cached: false, startedAt: Date.now(),
     priorityYear: priorityYearParam === 'all' ? 'all'
       : (Number(priorityYearParam) || new Date().getFullYear()),
     metadataPromise: null, donePromise: null, onUpdate: null
@@ -1152,7 +1182,12 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     const tasks = [];
     shortMonths(scopeYear).forEach(item => {
       const dim = new Date(item.year, item.month, 0).getDate();
-      for (let d = 1; d <= dim; d++) tasks.push({ item, day: d });
+      const dupDays = new Set([...session.duplicateDates.keys()]
+        .filter(date => date.startsWith(monthKeyOf(item) + '-'))
+        .map(date => Number(date.slice(8, 10))));
+      const days = Array.from({ length: dim }, (_, i) => i + 1)
+        .sort((a, b) => (dupDays.has(b) ? 1 : 0) - (dupDays.has(a) ? 1 : 0));
+      days.forEach(d => tasks.push({ item, day: d }));
     });
     await mapLimit(tasks, FETCH_CONCURRENCY, async ({ item, day }) => {
       const mk = monthKeyOf(item);
@@ -1176,23 +1211,25 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       const actors = new Set();
       dupKeys.forEach(k => { const r = session.pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
       const [y, m, d] = date.split('-').map(Number);
-      for (const actor of [...actors].slice(0, 6)) {
+      await mapLimit([...actors].slice(0, 6), 3, async actor => {
         let candidates = [];
         try {
           const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
             + '&year=' + y + '&month=' + m + '&day=' + d;
           candidates = parsePage(await requestHtml(url), url).rows
             .filter(r => r.date === date && !session.pool.has(r.key) && !checked.has(r.key));
-        } catch (_) { continue; }
-        for (const cand of candidates) {
-          checked.add(cand.key);
+        } catch (_) { return; }
+        candidates.forEach(c => checked.add(c.key));
+        await mapLimit(candidates, FETCH_CONCURRENCY, async cand => {
           try {
             if (await isParticipant(cand.key, id)) {
-              session.pool.set(cand.key, cand); addRow(cand); noteRows([cand]); notify();
+              if (!session.pool.has(cand.key)) {
+                session.pool.set(cand.key, cand); addRow(cand); noteRows([cand]); notify();
+              }
             }
           } catch (_) {}
-        }
-      }
+        });
+      });
     }
   };
   session.ensureYear = y => {
@@ -1204,9 +1241,6 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks));
       } catch (_) {}
       if (yearShort(y) && !session.abandoned) await readMonths(shortMonths(y));
-      if (yearShort(y) && !session.abandoned) {
-        try { noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks)); } catch (_) {}
-      }
       if (yearShort(y) && !session.abandoned) await readDays(y);
       if (yearShort(y) && !session.abandoned) await recoverByPerformer(y);
       session.loadedYears.add(y);
@@ -1242,6 +1276,8 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       err.notFound = true; throw err;
     }
     MAX_REQUESTS = Math.min(4000, Math.max(400, Math.ceil(session.total / 5) + 300));
+    fetchConcurrency = session.total >= 3000 ? 20 : session.total >= 1200 ? 16 : 12;
+    wakeFetchWaiters();
     const parsed = parsePage(html, base);
     session.months = getMonths(parsed.doc, id);
     session.years = getYears(parsed.doc, id, session.months);
@@ -1270,22 +1306,25 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         const rest = session.years.filter(y => y !== priority);
         const priorityDone = session.ensureYear(priority);
         const background = (async () => {
-          await priorityDone;
+          // 優先年の表示を邪魔しない範囲で、ほかの年も早めに並行開始する
+          await Promise.race([priorityDone, sleep(2000)]);
           if (session.abandoned) return;
-          await mapLimit(rest, 3, async y => { if (!session.abandoned) await session.ensureYear(y); });
+          await mapLimit(rest, 8, async y => { if (!session.abandoned) await session.ensureYear(y); });
         })();
         await Promise.all([priorityDone, background]);
       }
-      // 全年そろっても足りない場合の全体回復
-      if (!session.abandoned && session.pool.size < session.total) {
-        await Promise.allSettled(['DESC', 'ASC'].map(async order => {
-          noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks));
-        }));
-        notify();
-      }
+      // 全年そろっても足りない場合の全体回復（安い順に。そろったら即終了）
       if (!session.abandoned && session.pool.size < session.total) await readMonths(shortMonths());
       if (!session.abandoned && session.pool.size < session.total) await readDays(undefined);
       if (!session.abandoned && session.pool.size < session.total) await recoverByPerformer(undefined);
+      for (const order of ['DESC', 'ASC']) {
+        if (session.abandoned || session.pool.size >= session.total) break;
+        try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks)); } catch (_) {}
+        notify();
+        if (!session.abandoned && session.pool.size < session.total) await readMonths(shortMonths());
+        if (!session.abandoned && session.pool.size < session.total) await readDays(undefined);
+        if (!session.abandoned && session.pool.size < session.total) await recoverByPerformer(undefined);
+      }
       session.complete = session.pool.size >= session.total;
       session.finished = true;
       session.requests = requestCount;
@@ -1373,12 +1412,23 @@ function sessionUiUpdate(sess, force) {
         + (sess.total - sess.pool.size) + '件足りない状態で集計しています。時間をおいて「もう一度取得する」を押してください。';
       $('#retryFetch').hidden = false;
     }
-  } else if (year === 'all') {
-    note.textContent = '@' + sess.id + ' ／ 読み込み中… ' + sess.pool.size + ' / ' + sess.total + '件';
-  } else if (sess.loadedYears.has(year)) {
-    note.textContent = '@' + sess.id + ' ／ ' + year + '年を表示中。ほかの年も読み込み中… ' + sess.pool.size + ' / ' + sess.total + '件';
   } else {
-    note.textContent = '@' + sess.id + ' ／ ' + year + '年を読み込み中… ' + sess.pool.size + ' / ' + sess.total + '件';
+    const elapsed = Math.floor((Date.now() - sess.startedAt) / 1000);
+    let eta = '';
+    if (elapsed >= 3 && sess.pool.size > 0 && sess.total > sess.pool.size) {
+      const rate = sess.pool.size / elapsed;
+      const remain = Math.ceil((sess.total - sess.pool.size) / rate);
+      if (remain > 0 && remain < 600) eta = '・あと約' + remain + '秒';
+    }
+    const slow = elapsed >= 45 ? '。まだ読み込み中です、あと少しお待ちください' : '';
+    const prog = sess.pool.size + ' / ' + sess.total + '件（' + elapsed + '秒経過' + eta + '）' + slow;
+    if (year === 'all') {
+      note.textContent = '@' + sess.id + ' ／ 読み込み中… ' + prog;
+    } else if (sess.loadedYears.has(year)) {
+      note.textContent = '@' + sess.id + ' ／ ' + year + '年を表示中。ほかの年も読み込み中… ' + prog;
+    } else {
+      note.textContent = '@' + sess.id + ' ／ ' + year + '年を読み込み中… ' + prog;
+    }
   }
   if (!events.length && !sess.finished) return;
   if (year === 'all') {
@@ -1434,6 +1484,10 @@ async function loadUser(id, yearParam, forceProxy, forceFresh) {
   if (activeSession && activeSession !== sess && activeSession !== prefetchSession) activeSession.abandoned = true;
   activeSession = sess;
   let uiTimer = null, lastUiAt = 0;
+  const tick = setInterval(() => {
+    if (sess !== activeSession || sess.finished) { clearInterval(tick); return; }
+    sessionUiUpdate(sess, false);
+  }, 1000);
   sess.onUpdate = s2 => {
     const now = Date.now();
     if (s2.finished || now - lastUiAt > 200) {

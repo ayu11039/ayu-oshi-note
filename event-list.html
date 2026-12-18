@@ -852,7 +852,9 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const safeText = value => String(value == null ? '' : value).trim();
   const eventCacheKey = (id, year) => EVENT_CACHE_PREFIX + id + ':' + year;
+  const KEEP_CACHE_ID = 'ayu_11039'; // このID以外はブラウザに保存しない
   const readEventCache = (id, year) => {
+    if (id !== KEEP_CACHE_ID) return null;
     try {
       const item = JSON.parse(localStorage.getItem(eventCacheKey(id, year)) || 'null');
       if (item && item.version === 3 && Array.isArray(item.rows)) return item;
@@ -868,6 +870,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
     return null;
   };
   const writeEventCache = (id, year, rows, total, verified, completedMonths = []) => {
+    if (id !== KEEP_CACHE_ID) return;
     try {
       localStorage.setItem(eventCacheKey(id, year), JSON.stringify({
         version: 3, year:String(year), savedAt: Date.now(), total, verified: !!verified,
@@ -882,17 +885,20 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
     : '前回';
   const locationKey = id => 'eventArchiveLocations:v1:' + id;
   const readLocationOverrides = id => {
+    if (id !== KEEP_CACHE_ID) return {};
     try {
       const value = JSON.parse(localStorage.getItem(locationKey(id)) || '{}');
       return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
     } catch (_) { return {}; }
   };
   const saveLocationOverrides = () => {
+    if (state.currentId !== KEEP_CACHE_ID) return;
     try { localStorage.setItem(locationKey(state.currentId), JSON.stringify(state.locationOverrides)); }
     catch (_) { alert('地域設定を保存できませんでした。ブラウザの保存容量をご確認ください。'); }
   };
   const personalKey = id => 'eventArchivePersonal:v1:' + id;
   const readPersonal = id => {
+    if (id !== KEEP_CACHE_ID) return {favorites:[],notes:{}};
     try {
       const value=JSON.parse(localStorage.getItem(personalKey(id))||'null');
       if(value&&Array.isArray(value.favorites)&&value.notes&&typeof value.notes==='object')
@@ -901,6 +907,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
     return {favorites:[],notes:{}};
   };
   const savePersonal = () => {
+    if (state.currentId !== KEEP_CACHE_ID) { renderPersonalSummary(); return; }
     try { localStorage.setItem(personalKey(state.currentId),JSON.stringify(state.personal));renderPersonalSummary(); }
     catch(_){ alert('ブラウザの保存容量が足りず保存できませんでした。'); }
   };

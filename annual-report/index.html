@@ -462,6 +462,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
       <input id="idInput" type="text" inputmode="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="40" placeholder="イベンターノートID" aria-label="イベンターノートID">
       <button class="btn" type="submit">表示する</button>
       <a class="back-ayu" id="backAyu" href="./" hidden>Ayuの記録に戻る</a>
+      <span class="data-note">入力したIDの記録は保存されません。</span>
     </form>
     <div class="toolbar">
       <button class="btn primary" id="saveImage" type="button">X投稿用画像を保存</button>
@@ -979,7 +980,18 @@ async function readListing(startUrl, pool, onlyPrefix, id) {
   return seenRows;
 }
 const CACHE_PREFIX = 'annualReportCache:v2:';
+const KEEP_CACHE_ID = 'ayu_11039'; // このID以外はブラウザに保存しない
+function purgeOtherCaches() {
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && (k.startsWith('annualReportCache:')) && !k.endsWith(':' + KEEP_CACHE_ID)) localStorage.removeItem(k);
+    }
+  } catch (_) {}
+}
 function readCache(id) {
+  purgeOtherCaches();
+  if (id !== KEEP_CACHE_ID) return null;
   try {
     const item = JSON.parse(localStorage.getItem(CACHE_PREFIX + id) || 'null');
     // 完全な取得（表示総数と一致）だけをキャッシュとして使う
@@ -1156,7 +1168,7 @@ async function fetchOtherUser(id, onProgress, forceFresh) {
 
   const rows = [...pool.values()].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'));
   const isComplete = rows.length >= total;
-  if (isComplete) {
+  if (isComplete && id === KEEP_CACHE_ID) {
     try { localStorage.setItem(CACHE_PREFIX + id, JSON.stringify({ savedAt: Date.now(), total, rows, complete: true })); } catch (_) {}
   }
   return { rows, total, cached: false, complete: isComplete, requests: requestCount };

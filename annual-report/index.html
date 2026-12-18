@@ -612,10 +612,11 @@ function render() {
   }
 
   const monthGroups = [];
-  const groupKeys = [...new Set(s.rows.map(e => e.date.slice(0, 7)))].sort().reverse();
+  const listRows = (isAll && activeSession && !activeSession.finished) ? s.rows.slice(0, 300) : s.rows;
+  const groupKeys = [...new Set(listRows.map(e => e.date.slice(0, 7)))].sort().reverse();
   for (const gk of groupKeys) {
     const [gy, gm] = gk.split('-').map(Number);
-    const rows = s.rows.filter(e => e.date.startsWith(gk));
+    const rows = listRows.filter(e => e.date.startsWith(gk));
     if (!rows.length) continue;
     monthGroups.push(h('div', { class: 'month-group' },
       h('h3', {}, isAll ? gy + '年' + gm + '月' : gm + '月', h('small', { text: rows.length + '件' })),
@@ -700,19 +701,40 @@ function render() {
 }
 
 function renderYears() {
-  const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))].sort((a, b) => b - a);
-  const all = summarize('all');
-  const opts = [{ v: 'all', t: 'すべて（' + all.past.length + '件' + (all.future.length ? '＋予定' + all.future.length : '') + '）' }]
-    .concat(years.map(y => {
-      const s = summarize(y);
-      return { v: String(y), t: y + '年（' + s.past.length + '件' + (s.future.length ? '＋予定' + s.future.length : '') + '）' };
-    }));
   const sel = $('#yearSelect');
+  let opts;
+  if (activeSession && activeSession.id === currentId && activeSession.years.length) {
+    const sess = activeSession;
+    opts = [{ v: 'all', t: sess.finished && sess.complete
+      ? 'すべて（' + summarize('all').past.length + '件' + (summarize('all').future.length ? '＋予定' + summarize('all').future.length : '') + '）'
+      : 'すべて（読み込み中 ' + sess.pool.size + ' / ' + sess.total + '件）' }]
+      .concat(sess.years.map(y => {
+        if (sess.loadedYears.has(y)) {
+          const sm = summarize(y);
+          return { v: String(y), t: y + '年（' + sm.past.length + '件' + (sm.future.length ? '＋予定' + sm.future.length : '') + '）' };
+        }
+        return { v: String(y), t: y + '年（' + (sess.yearTotals.get(y) || 0) + '件）' };
+      }));
+  } else {
+    const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))].sort((a, b) => b - a);
+    const all = summarize('all');
+    opts = [{ v: 'all', t: 'すべて（' + all.past.length + '件' + (all.future.length ? '＋予定' + all.future.length : '') + '）' }]
+      .concat(years.map(y => {
+        const sm = summarize(y);
+        return { v: String(y), t: y + '年（' + sm.past.length + '件' + (sm.future.length ? '＋予定' + sm.future.length : '') + '）' };
+      }));
+  }
   sel.replaceChildren(...opts.map(o => h('option', { value: o.v, text: o.t })));
   sel.value = String(year);
   sel.onchange = () => {
     year = sel.value === 'all' ? 'all' : Number(sel.value);
-    render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (activeSession && activeSession.id === currentId && !activeSession.finished) {
+      if (year !== 'all' && !activeSession.loadedYears.has(year)) activeSession.ensureYear(year); // 優先して取得
+      sessionUiUpdate(activeSession, true);
+    } else {
+      render();
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 }
 
@@ -728,7 +750,7 @@ function wrapText(ctx, text, maxWidth, maxLines) {
     lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
   return lines;
 }
-function saveImage() {
+function saveImageNow() {
   if (!events.length) { toast('保存できる記録がありません'); return; }
   const s = summarize(year);
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
@@ -839,7 +861,22 @@ function saveImage() {
     toast(label + 'のレポート画像を保存しました');
   }, 'image/png');
 }
-$('#saveImage').addEventListener('click', saveImage);
+$('#saveImage').addEventListener('click', async () => {
+  const sess = activeSession;
+  if (sess && sess.id === currentId && !sess.finished) {
+    const btn = $('#saveImage');
+    btn.disabled = true;
+    const orig = btn.textContent;
+    btn.textContent = '読み込み中…';
+    try {
+      if (year === 'all') await sess.donePromise;
+      else if (!sess.loadedYears.has(year)) await sess.ensureYear(year);
+    } finally { btn.disabled = false; btn.textContent = orig; }
+    if (sess !== activeSession) return;
+    events = sess.rowsSorted();
+  }
+  saveImageNow();
+});
 $('#shareBtn').addEventListener('click', async () => {
   const url = location.href;
   if (navigator.share) { try { await navigator.share({ title: document.title, url }); } catch {} }
@@ -855,7 +892,7 @@ const safeText = v => String(v == null ? '' : v).trim();
 const eventIdFromUrl = v => { const m = String(v || '').match(/\/events\/(\d+)/); return m ? m[1] : ''; };
 let requestCount = 0;
 let MAX_REQUESTS = 250;
-const FETCH_CONCURRENCY = 8;
+const FETCH_CONCURRENCY = 12;
 let fetchInFlight = 0; const fetchWaiters = [];
 async function fetchSlot(fn) {
   if (fetchInFlight >= FETCH_CONCURRENCY) await new Promise(r => fetchWaiters.push(r));
@@ -871,7 +908,7 @@ async function mapLimit(items, limit, fn) {
   return results;
 }
 
-async function requestHtml(url) {
+async function requestHtmlRaw(url) {
   if (requestCount >= MAX_REQUESTS) throw new Error('取得ページ数の上限に達しました。イベント数の多いIDは時間をおいてお試しください。');
   requestCount++;
   let lastError;
@@ -895,6 +932,13 @@ async function requestHtml(url) {
   const err = new Error('公開ページの取得に失敗しました。' + (lastError ? lastError.message : ''));
   if (lastError && lastError.status) err.status = lastError.status;
   throw err;
+}
+const inFlightHtml = new Map(); // 同じURLの同時取得は1回にまとめる（保存はしない）
+function requestHtml(url) {
+  if (inFlightHtml.has(url)) return inFlightHtml.get(url);
+  const promise = requestHtmlRaw(url).finally(() => inFlightHtml.delete(url));
+  inFlightHtml.set(url, promise);
+  return promise;
 }
 function parsePage(html, baseUrl) {
   const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -971,14 +1015,15 @@ function getYears(doc, id, months) {
 /* 一覧を最後まで読んで pool へ合体する。戻り値は「読んだ行すべて（重複含む）」。
    イベンターノート側の不具合で同じイベントが重複表示され別イベントが欠けることがあるため、
    重複行の検出（duplicateKeys）も返す。 */
-async function readListing(startUrl, pool, onlyPrefix, id) {
+async function readListing(startUrl, pool, onlyPrefix, id, hooks) {
   const pageRows = new Map();
   const absorb = (num, rows) => {
     pageRows.set(num, rows);
     rows.forEach(r => {
       if (onlyPrefix && !r.date.startsWith(onlyPrefix)) return;
-      if (!pool.has(r.key)) pool.set(r.key, r);
+      if (!pool.has(r.key)) { pool.set(r.key, r); if (hooks && hooks.onAdd) hooks.onAdd(r); }
     });
+    if (hooks && hooks.onPage) hooks.onPage();
   };
   const pageUrl = n => { const u = new URL(startUrl); u.searchParams.set('page', String(n)); return u.href; };
   const firstHtml = await requestHtml(startUrl);
@@ -1047,172 +1092,233 @@ async function isParticipant(eventId, id) {
     try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === target; } catch (_) { return false; }
   });
 }
-/* 取りこぼしゼロを目指す取得（sync_events.py の方式を移植＋日別・出演者検索の回復）:
-   1. 表示総数Nと月カレンダーを読む
-   2. 月別ページを全部読んでイベント番号で合体
-   3. 足りない月は読み直し → 年別 → 全件ページ送り（新しい順・古い順）を合体
-   4. それでも足りない月は日別ページを1日ずつ読む（月一覧で欠ける記録が日別では出る）
-   5. 同日重複でまだ欠ける場合は、その日の出演者名で全体検索し、参加者確認できたものだけ加える
-   6. N件に一致したときだけ完全としてキャッシュする */
-async function fetchOtherUser(id, onProgress, forceFresh) {
+/* 取りこぼしゼロ＋段階表示の取得セッション:
+   1. 最初の1ページで表示総数Nと月カレンダーを読む
+   2. 選択中の年を最優先で読んで先に表示し、ほかの年は裏で並列に読む
+   3. 年の中で足りない月は月別→日別→出演者検索＋参加者確認で回復する
+   4. 全年そろっても足りなければ全件（新旧両順）等で回復し、N件一致で完了
+   記録はJSメモリ内だけ。ayu_11039以外はブラウザに保存しない。 */
+function createFetchSession(id, priorityYearParam, forceFresh) {
   if (forceFresh) clearCache(id);
-  const cached = forceFresh ? null : readCache(id);
-  if (cached) return { rows: cached.rows, total: cached.total, cached: true, complete: true };
-  requestCount = 0;
+  const session = {
+    id, total: null, months: [], years: [], yearTotals: new Map(), yearCounts: new Map(),
+    pool: new Map(), monthSeen: new Map(), duplicateDates: new Map(),
+    loadedYears: new Set(), yearPromises: new Map(), complete: false, finished: false,
+    abandoned: false, error: null, requests: 0, cached: false,
+    priorityYear: priorityYearParam === 'all' ? 'all'
+      : (Number(priorityYearParam) || new Date().getFullYear()),
+    metadataPromise: null, donePromise: null, onUpdate: null
+  };
   const base = EVENTERNOTE + '/users/' + encodeURIComponent(id) + '/events';
-  onProgress('@' + id + ' の記録を取得中…');
-  let html;
-  try { html = await requestHtml(base); }
-  catch (e) {
-    if (e && (e.status === 404 || e.status === 410)) {
-      const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
-      err.notFound = true; throw err;
-    }
-    throw e;
-  }
-  const total = getTotal(html);
-  if (total === null) {
-    const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
-    err.notFound = true; throw err;
-  }
-  MAX_REQUESTS = Math.min(2000, Math.max(300, Math.ceil(total / 5) + 200));
-  const parsed = parsePage(html, base);
-  const months = getMonths(parsed.doc, id);
-  const years = getYears(parsed.doc, id, months);
-  const pool = new Map();
-  const monthSeen = new Map();       // 'YYYY-MM' -> Set(eventId)
-  const duplicateDates = new Map();  // date -> Set(eventId) 重複表示されたイベント
+  const monthKeyOf = item => item.year + '-' + String(item.month).padStart(2, '0');
+  const notify = () => { if (session.onUpdate) session.onUpdate(session); };
+  session.notify = notify;
+  session.rowsSorted = () => [...session.pool.values()]
+    .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'));
+  const addRow = r => {
+    const y = Number(r.date.slice(0, 4));
+    session.yearCounts.set(y, (session.yearCounts.get(y) || 0) + 1);
+  };
   const noteRows = rows => {
     const seenHere = new Set();
     rows.forEach(r => {
       const mk = r.date.slice(0, 7);
-      if (!monthSeen.has(mk)) monthSeen.set(mk, new Set());
-      monthSeen.get(mk).add(r.key);
+      if (!session.monthSeen.has(mk)) session.monthSeen.set(mk, new Set());
+      session.monthSeen.get(mk).add(r.key);
       if (seenHere.has(r.key)) {
-        if (!duplicateDates.has(r.date)) duplicateDates.set(r.date, new Set());
-        duplicateDates.get(r.date).add(r.key);
+        if (!session.duplicateDates.has(r.date)) session.duplicateDates.set(r.date, new Set());
+        session.duplicateDates.get(r.date).add(r.key);
       }
       seenHere.add(r.key);
     });
   };
-  const addFirst = rows => rows.forEach(r => { if (!pool.has(r.key)) pool.set(r.key, r); });
-  addFirst(parsed.rows); noteRows(parsed.rows);
-  const complete = () => pool.size >= total;
-  const progress = msg => onProgress('@' + id + ' の記録を取得中… ' + pool.size + ' / ' + total + '件' + (msg ? '（' + msg + '）' : ''));
-  const monthKeyOf = item => item.year + '-' + String(item.month).padStart(2, '0');
-  const shortMonths = () => months.filter(item => item.count !== null
-    && (monthSeen.get(monthKeyOf(item)) || new Set()).size < item.count);
+  const hooks = { onAdd: addRow, onPage: notify };
+  const shortMonths = scopeYear => session.months.filter(item => item.count !== null
+    && (scopeYear === undefined || item.year === scopeYear)
+    && (session.monthSeen.get(monthKeyOf(item)) || new Set()).size < item.count);
+  const yearShort = y => {
+    const t = session.yearTotals.get(y);
+    return t !== undefined && (session.yearCounts.get(y) || 0) < t;
+  };
   const readMonths = async targets => {
-    let done = 0;
     await mapLimit(targets, FETCH_CONCURRENCY, async item => {
-      if (complete()) return;
+      if (session.abandoned) return;
       const mk = monthKeyOf(item);
-      try { noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month, pool, mk, id)); } catch (_) {}
-      done++; progress(done + ' / ' + targets.length + 'か月');
+      try { noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month, session.pool, mk, id, hooks)); } catch (_) {}
+      notify();
     });
   };
-  const readYears = async targetYears => {
-    let done = 0;
-    await mapLimit(targetYears, FETCH_CONCURRENCY, async y => {
-      if (complete()) return;
-      const yearMonths = months.filter(m => m.year === y);
-      const prefix = String(y) + '-';
-      try { noteRows(await readListing(base + '/?year=' + y, pool, prefix, id)); } catch (_) {}
-      done++; progress(done + ' / ' + targetYears.length + '年分');
+  const readDays = async scopeYear => {
+    const tasks = [];
+    shortMonths(scopeYear).forEach(item => {
+      const dim = new Date(item.year, item.month, 0).getDate();
+      for (let d = 1; d <= dim; d++) tasks.push({ item, day: d });
     });
-  };
-
-  if (!complete()) {
-    if (!months.length) {
-      try { noteRows(await readListing(base, pool, null, id)); } catch (_) {}
-    } else {
-      // 安い方を先に: 年別ページ総数 vs 月別ページ総数（各30件/ページ）
-      const monthCost = months.reduce((sum, m) => sum + Math.max(1, Math.ceil((m.count || 1) / 30)), 0);
-      const yearCounts = new Map();
-      months.forEach(m => yearCounts.set(m.year, (yearCounts.get(m.year) || 0) + (m.count || 0)));
-      const yearCost = years.reduce((sum, y) => sum + Math.max(1, Math.ceil((yearCounts.get(y) || 1) / 30)), 0);
-      if (yearCost <= monthCost) {
-        await readYears(years);
-        if (!complete()) await readMonths(shortMonths());
-      } else {
-        await readMonths(months);
-      }
-    }
-  }
-  if (!complete()) {
-    progress('足りない分を読み直しています');
-    const short = shortMonths();
-    if (short.length) await readMonths(short);
-  }
-  if (!complete()) {
-    // 全件ページ送り（新しい順／古い順で抜ける場所が変わる）を並列に
-    await Promise.allSettled(['DESC', 'ASC'].map(async order => {
-      noteRows(await readListing(base + '?sort=event_date&order=' + order, pool, null, id));
-    }));
-    progress('全件確認');
-  }
-  if (!complete() && months.length) {
-    // 年別をまだ読んでいない/読み直しで回復する場合に備え、足りない年だけ
-    const shortYears = [...new Set(shortMonths().map(m => m.year))];
-    if (shortYears.length) await readYears(shortYears);
-  }
-
-  // 日別ページで回復（月一覧で欠ける記録も、日で絞ると表示されることがある）
-  if (!complete()) {
-    const dayTasks = [];
-    shortMonths().forEach(item => {
-      const daysInMonth = new Date(item.year, item.month, 0).getDate();
-      for (let d = 1; d <= daysInMonth; d++) dayTasks.push({ item, day: d });
-    });
-    await mapLimit(dayTasks, FETCH_CONCURRENCY, async ({ item, day }) => {
+    await mapLimit(tasks, FETCH_CONCURRENCY, async ({ item, day }) => {
       const mk = monthKeyOf(item);
-      if (complete() || (monthSeen.get(mk) || new Set()).size >= item.count) return;
+      if (session.abandoned || (session.monthSeen.get(mk) || new Set()).size >= item.count) return;
       try {
-        noteRows(await readListing(
-          base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
-          pool, mk + '-' + String(day).padStart(2, '0'), id));
+        noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
+          session.pool, mk + '-' + String(day).padStart(2, '0'), id, hooks));
       } catch (_) {}
-      progress(mk + ' を日ごとに確認中');
+      notify();
     });
-  }
-
-  // 同日重複でまだ欠ける分：重複した日の出演者名で全体検索し、参加者確認できたものだけ加える
-  if (!complete() && duplicateDates.size) {
-    progress('欠けている記録を探しています');
+  };
+  const recoverByPerformer = async scopeYear => {
     const checked = new Set();
-    for (const [date, dupKeys] of [...duplicateDates.entries()].sort().reverse()) {
-      if (complete()) break;
+    const dates = [...session.duplicateDates.entries()]
+      .filter(([date]) => scopeYear === undefined || date.startsWith(String(scopeYear) + '-'))
+      .sort().reverse();
+    for (const [date, dupKeys] of dates) {
+      if (session.abandoned) return;
+      if (scopeYear !== undefined && !yearShort(scopeYear)) return;
+      if (scopeYear === undefined && session.pool.size >= session.total) return;
       const actors = new Set();
-      dupKeys.forEach(k => { const r = pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
+      dupKeys.forEach(k => { const r = session.pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
       const [y, m, d] = date.split('-').map(Number);
       for (const actor of [...actors].slice(0, 6)) {
-        if (complete()) break;
         let candidates = [];
         try {
           const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
             + '&year=' + y + '&month=' + m + '&day=' + d;
           candidates = parsePage(await requestHtml(url), url).rows
-            .filter(r => r.date === date && !pool.has(r.key) && !checked.has(r.key));
+            .filter(r => r.date === date && !session.pool.has(r.key) && !checked.has(r.key));
         } catch (_) { continue; }
         for (const cand of candidates) {
-          if (complete()) break;
           checked.add(cand.key);
           try {
             if (await isParticipant(cand.key, id)) {
-              pool.set(cand.key, cand); noteRows([cand]); progress('見つけました');
+              session.pool.set(cand.key, cand); addRow(cand); noteRows([cand]); notify();
             }
           } catch (_) {}
         }
       }
     }
+  };
+  session.ensureYear = y => {
+    y = Number(y);
+    if (session.loadedYears.has(y)) return Promise.resolve();
+    if (session.yearPromises.has(y)) return session.yearPromises.get(y);
+    const promise = (async () => {
+      try {
+        noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks));
+      } catch (_) {}
+      if (yearShort(y) && !session.abandoned) await readMonths(shortMonths(y));
+      if (yearShort(y) && !session.abandoned) {
+        try { noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks)); } catch (_) {}
+      }
+      if (yearShort(y) && !session.abandoned) await readDays(y);
+      if (yearShort(y) && !session.abandoned) await recoverByPerformer(y);
+      session.loadedYears.add(y);
+      notify();
+    })();
+    session.yearPromises.set(y, promise);
+    return promise;
+  };
+  const start = async () => {
+    const cached = forceFresh ? null : readCache(id);
+    if (cached) {
+      session.cached = true; session.total = cached.total;
+      cached.rows.forEach(r => { if (!session.pool.has(r.key || r.url)) { session.pool.set(r.key || r.url, r); addRow(r); } });
+      session.years = [...new Set(cached.rows.map(r => Number(r.date.slice(0, 4))))].sort((a, b) => b - a);
+      session.years.forEach(y => { session.loadedYears.add(y); session.yearTotals.set(y, session.yearCounts.get(y) || 0); });
+      session.complete = true; session.finished = true;
+      notify();
+      return session;
+    }
+    requestCount = 0;
+    let html;
+    try { html = await requestHtml(base); }
+    catch (e) {
+      if (e && (e.status === 404 || e.status === 410)) {
+        const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
+        err.notFound = true; throw err;
+      }
+      throw e;
+    }
+    session.total = getTotal(html);
+    if (session.total === null) {
+      const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
+      err.notFound = true; throw err;
+    }
+    MAX_REQUESTS = Math.min(4000, Math.max(400, Math.ceil(session.total / 5) + 300));
+    const parsed = parsePage(html, base);
+    session.months = getMonths(parsed.doc, id);
+    session.years = getYears(parsed.doc, id, session.months);
+    session.months.forEach(m => session.yearTotals.set(m.year, (session.yearTotals.get(m.year) || 0) + (m.count || 0)));
+    parsed.rows.forEach(r => { if (!session.pool.has(r.key)) { session.pool.set(r.key, r); addRow(r); } });
+    noteRows(parsed.rows);
+    // 優先年を決める（指定が無ければ今年以前で一番新しい年）
+    if (session.priorityYear !== 'all' && !session.years.includes(session.priorityYear)) {
+      const cy = new Date().getFullYear();
+      session.priorityYear = session.years.filter(y => y <= cy)[0] ?? session.years[0] ?? cy;
+    }
+    notify();
+    return session;
+  };
+  session.metadataPromise = start();
+  session.donePromise = (async () => {
+    try {
+      await session.metadataPromise;
+      if (session.finished || session.abandoned) return session;
+      if (!session.years.length) {
+        // カレンダーが無い場合は全件一覧で取得
+        try { noteRows(await readListing(base, session.pool, null, id, hooks)); } catch (_) {}
+      } else {
+        // 優先年を先に、残りは裏で（年単位3並列・ページ単位は全体で12並列）
+        const priority = session.priorityYear === 'all' ? session.years[0] : session.priorityYear;
+        const rest = session.years.filter(y => y !== priority);
+        const priorityDone = session.ensureYear(priority);
+        const background = (async () => {
+          await priorityDone;
+          if (session.abandoned) return;
+          await mapLimit(rest, 3, async y => { if (!session.abandoned) await session.ensureYear(y); });
+        })();
+        await Promise.all([priorityDone, background]);
+      }
+      // 全年そろっても足りない場合の全体回復
+      if (!session.abandoned && session.pool.size < session.total) {
+        await Promise.allSettled(['DESC', 'ASC'].map(async order => {
+          noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks));
+        }));
+        notify();
+      }
+      if (!session.abandoned && session.pool.size < session.total) await readMonths(shortMonths());
+      if (!session.abandoned && session.pool.size < session.total) await readDays(undefined);
+      if (!session.abandoned && session.pool.size < session.total) await recoverByPerformer(undefined);
+      session.complete = session.pool.size >= session.total;
+      session.finished = true;
+      session.requests = requestCount;
+      if (session.complete && id === KEEP_CACHE_ID) {
+        try {
+          localStorage.setItem(CACHE_PREFIX + id, JSON.stringify({
+            savedAt: Date.now(), total: session.total, rows: session.rowsSorted(), complete: true
+          }));
+        } catch (_) {}
+      }
+      notify();
+      return session;
+    } catch (e) {
+      session.error = e; session.finished = true; notify();
+      return session;
+    }
+  })();
+  return session;
+}
+let activeSession = null;
+let prefetchSession = null;
+function getOrStartSession(id, priorityYearParam, forceFresh) {
+  if (!forceFresh && prefetchSession && prefetchSession.id === id && !prefetchSession.abandoned && !prefetchSession.error) {
+    const s = prefetchSession; prefetchSession = null;
+    if (priorityYearParam !== undefined && priorityYearParam !== null) {
+      const py = priorityYearParam === 'all' ? 'all' : Number(priorityYearParam);
+      if (py === 'all' || py) { s.priorityYear = py; if (py !== 'all' && s.years.includes(py)) s.ensureYear(py); }
+    }
+    return s;
   }
-
-  const rows = [...pool.values()].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, 'ja'));
-  const isComplete = rows.length >= total;
-  if (isComplete && id === KEEP_CACHE_ID) {
-    try { localStorage.setItem(CACHE_PREFIX + id, JSON.stringify({ savedAt: Date.now(), total, rows, complete: true })); } catch (_) {}
-  }
-  return { rows, total, cached: false, complete: isComplete, requests: requestCount };
+  if (prefetchSession && prefetchSession !== activeSession) prefetchSession.abandoned = true;
+  prefetchSession = null;
+  return createFetchSession(id, priorityYearParam, forceFresh);
 }
 async function fetchAyu() {
   const r = await fetch('../events.json', { cache: 'no-cache' });
@@ -1242,46 +1348,131 @@ function showError(msg) {
     h('p', { style: 'margin-top:14px' }, h('a', { class: 'btn', href: './', text: 'Ayuの記録に戻る' }))));
 }
 let lastLoad = null;
+let lastRenderedSig = '';
+let lastAllRenderAt = 0;
+function sessionUiUpdate(sess, force) {
+  if (sess !== activeSession) return;
+  if (sess.error) {
+    showError(sess.error.notFound ? sess.error.message
+      : 'データを読み込めませんでした。時間をおいて再読み込みしてください。' + (sess.error.message ? '（' + sess.error.message + '）' : ''));
+    return;
+  }
+  events = sess.rowsSorted();
+  // 年が未確定なら優先年に合わせる
+  if (year === null || (year !== 'all' && sess.years.length && !sess.years.includes(year))) {
+    year = sess.priorityYear;
+  }
+  renderYears();
+  const note = $('#dataNote');
+  if (sess.finished) {
+    if (sess.complete) {
+      note.textContent = '@' + sess.id + ' ／ 全' + sess.pool.size + '件の記録から集計' + (sess.cached ? '（前回取得分）' : '');
+      $('#retryFetch').hidden = true;
+    } else {
+      note.textContent = '⚠ @' + sess.id + ' ／ ' + sess.pool.size + ' / ' + sess.total + '件しか取得できませんでした。'
+        + (sess.total - sess.pool.size) + '件足りない状態で集計しています。時間をおいて「もう一度取得する」を押してください。';
+      $('#retryFetch').hidden = false;
+    }
+  } else if (year === 'all') {
+    note.textContent = '@' + sess.id + ' ／ 読み込み中… ' + sess.pool.size + ' / ' + sess.total + '件';
+  } else if (sess.loadedYears.has(year)) {
+    note.textContent = '@' + sess.id + ' ／ ' + year + '年を表示中。ほかの年も読み込み中… ' + sess.pool.size + ' / ' + sess.total + '件';
+  } else {
+    note.textContent = '@' + sess.id + ' ／ ' + year + '年を読み込み中… ' + sess.pool.size + ' / ' + sess.total + '件';
+  }
+  if (!events.length && !sess.finished) return;
+  if (year === 'all') {
+    const now = Date.now();
+    if (force || sess.finished || now - lastAllRenderAt > 800) {
+      lastAllRenderAt = now;
+      if (events.length) render();
+    }
+    return;
+  }
+  if (sess.loadedYears.has(year) || sess.finished) {
+    const sig = sess.id + ':' + year + ':' + (sess.yearCounts.get(year) || 0) + ':' + sess.finished;
+    if (force || sig !== lastRenderedSig) { lastRenderedSig = sig; render(); }
+  } else {
+    const sig = sess.id + ':loading:' + year;
+    if (force || sig !== lastRenderedSig) {
+      lastRenderedSig = sig;
+      $('#titleYear').textContent = scopeLabel(year);
+      $('#report').replaceChildren(h('div', { class: 'empty', text: year + '年の記録を読み込んでいます…' }));
+    }
+  }
+}
 async function loadUser(id, yearParam, forceProxy, forceFresh) {
   currentId = id;
   lastLoad = { id, yearParam, forceProxy };
   setChrome();
   $('#retryFetch').hidden = true;
-  $('#report').replaceChildren(h('div', { class: 'empty', text: 'データを読み込んでいます…' }));
-  $('#dataNote').textContent = 'データを読み込んでいます…';
-  try {
-    let rows, note;
-    if (isAyu() && !forceProxy) {
+  lastRenderedSig = '';
+  if (isAyu() && !forceProxy) {
+    if (activeSession && activeSession !== prefetchSession) activeSession.abandoned = true;
+    activeSession = null;
+    $('#report').replaceChildren(h('div', { class: 'empty', text: 'データを読み込んでいます…' }));
+    $('#dataNote').textContent = 'データを読み込んでいます…';
+    try {
       const data = await fetchAyu();
-      rows = data.rows; updatedAt = data.updatedAt;
-      note = '最終更新：' + (updatedAt || '—') + ' ／ 全' + rows.length + '件の記録から集計';
-    } else {
-      const data = await fetchOtherUser(id, msg => { $('#dataNote').textContent = msg; }, !!forceFresh);
-      rows = data.rows;
-      note = '@' + id + ' ／ 全' + rows.length + '件の記録から集計'
-        + (data.cached ? '（前回取得分）' : '');
-      if (!data.complete) {
-        note = '⚠ @' + id + ' ／ ' + rows.length + ' / ' + data.total + '件しか取得できませんでした。'
-          + (data.total - rows.length) + '件足りない状態で集計しています。時間をおいて「もう一度取得する」を押してください。';
-        $('#retryFetch').hidden = false;
-      }
+      events = data.rows; updatedAt = data.updatedAt;
+      if (!events.length) { showError('@' + id + ' の記録はまだありませんでした。'); return; }
+      const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))];
+      const q = Number(yearParam);
+      const pastYears = events.filter(e => e.date < todayStr).map(e => Number(e.date.slice(0, 4)));
+      const latest = pastYears.length ? Math.max(...pastYears) : Math.max(...years);
+      year = yearParam === 'all' ? 'all' : (years.includes(q) ? q : latest);
+      $('#dataNote').textContent = '最終更新：' + (updatedAt || '—') + ' ／ 全' + events.length + '件の記録から集計';
+      renderYears(); render();
+    } catch (err) {
+      showError('データを読み込めませんでした。時間をおいて再読み込みしてください。' + (err && err.message ? '（' + err.message + '）' : ''));
     }
-    events = rows;
-    if (!events.length) { showError('@' + id + ' の記録はまだありませんでした。'); return; }
-    const years = [...new Set(events.map(e => Number(e.date.slice(0, 4))))];
-    const q = Number(yearParam);
-    const pastYears = events.filter(e => e.date < todayStr).map(e => Number(e.date.slice(0, 4)));
-    const latest = pastYears.length ? Math.max(...pastYears) : Math.max(...years);
-    year = yearParam === 'all' ? 'all' : (years.includes(q) ? q : latest);
-    $('#dataNote').textContent = note;
-    renderYears(); render();
-  } catch (err) {
-    showError(err && err.notFound ? err.message
-      : 'データを読み込めませんでした。時間をおいて再読み込みしてください。' + (err && err.message ? '（' + err.message + '）' : ''));
+    return;
   }
+  // ほかのID（またはproxy強制）: 選択年を先に表示し、残りは裏で取得
+  year = yearParam === 'all' ? 'all' : (Number(yearParam) || new Date().getFullYear());
+  const sess = getOrStartSession(id, yearParam, !!forceFresh);
+  if (activeSession && activeSession !== sess && activeSession !== prefetchSession) activeSession.abandoned = true;
+  activeSession = sess;
+  let uiTimer = null, lastUiAt = 0;
+  sess.onUpdate = s2 => {
+    const now = Date.now();
+    if (s2.finished || now - lastUiAt > 200) {
+      lastUiAt = now; clearTimeout(uiTimer); uiTimer = null;
+      sessionUiUpdate(s2, false);
+    } else if (!uiTimer) {
+      uiTimer = setTimeout(() => { uiTimer = null; lastUiAt = Date.now(); sessionUiUpdate(s2, false); }, 220);
+    }
+  };
+  $('#report').replaceChildren(h('div', { class: 'empty', text: 'データを読み込んでいます…' }));
+  $('#dataNote').textContent = '@' + id + ' の記録を取得中…';
+  try {
+    await sess.metadataPromise;
+  } catch (err) {
+    if (sess === activeSession) {
+      showError(err && err.notFound ? err.message
+        : 'データを読み込めませんでした。時間をおいて再読み込みしてください。' + (err && err.message ? '（' + err.message + '）' : ''));
+    }
+    return;
+  }
+  if (sess !== activeSession) return;
+  if (sess.finished && !sess.pool.size) { showError('@' + id + ' の記録はまだありませんでした。'); return; }
+  sessionUiUpdate(sess, true);
 }
 $('#retryFetch').addEventListener('click', () => {
   if (lastLoad) loadUser(lastLoad.id, lastLoad.yearParam, lastLoad.forceProxy, true);
+});
+let prefetchTimer = null;
+$('#idInput').addEventListener('input', () => {
+  clearTimeout(prefetchTimer);
+  const id = $('#idInput').value.trim().replace(/^@/, '');
+  if (!validateId(id) || id === DEFAULT_ID || (activeSession && activeSession.id === id)) return;
+  prefetchTimer = setTimeout(() => {
+    if (prefetchSession && prefetchSession.id === id && !prefetchSession.abandoned) return;
+    if (prefetchSession && prefetchSession !== activeSession) prefetchSession.abandoned = true;
+    const guess = year === 'all' ? 'all' : (year || new Date().getFullYear());
+    prefetchSession = createFetchSession(id, guess, false);
+    prefetchSession.metadataPromise.catch(() => {});
+  }, 600);
 });
 $('#idForm').addEventListener('submit', ev => {
   ev.preventDefault();

@@ -393,7 +393,7 @@ footer a:hover{color:#fff}
         <p class="eyebrow">Oshi-Katsu Note</p>
         <h1 id="siteTitle">Ayu<span class="face" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="8.2" cy="9.5" r="1.7"/><circle cx="15.8" cy="9.5" r="1.7"/><path d="M6.5 14.2c1.4 2 3.3 3 5.5 3s4.1-1 5.5-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></h1>
         <p class="handle">@ayu_11039</p>
-        <p class="lead-copy"><b class="c-ito">伊藤美来さん</b>を中心に、<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b>の現場へ。好きな人のいる場所へ通った日を、半券のように残している、私のノートです。</p>
+        <p class="lead-copy"><b class="c-ito">伊藤美来さん</b>を中心に、<b class="c-toyota">豊田萌絵さん</b>・<b class="c-pyxis">Pyxis</b>の現場へ通うAyuです。ここは、参戦の記録を年ごとにまとめたノートです。</p>
         <p class="sub-copy" id="subCopy">通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。</p>
         <div class="hero-cta">
           <a class="btn primary" href="#events">参戦記録を見る</a>
@@ -413,7 +413,7 @@ footer a:hover{color:#fff}
           </div>
           <div class="pass-stats">
             <div><b id="statPast">—</b><small>参戦済み</small></div>
-            <div><b id="statDays">—</b><small>現場に行った日</small></div>
+            <div><b id="statFuture">—</b><small>これからの予定</small></div>
             <div><b id="statVenues">—</b><small>通った会場</small></div>
           </div>
           <div class="pass-next" id="passNext">
@@ -1099,16 +1099,15 @@ footer a:hover{color:#fff}
   }
   function renderAll() {
     const past = events.filter(e => e.date < todayStr).length;
-    const days = new Set(events.filter(e => e.date < todayStr).map(e => e.date)).size;
     const venues = new Set(events.filter(e => e.date < todayStr).map(e => cleanVenue(e.venue)).filter(v => v && !/某所|各所/.test(v)));
     countUp($('#statPast'), past);
-    countUp($('#statDays'), days);
+    countUp($('#statFuture'), events.length - past);
     countUp($('#statVenues'), venues.size);
     if (events.length) {
       const firstYear = events[events.length - 1].date.slice(0, 4);
       const lastYear = events[0].date.slice(0, 4);
       $('#passSince').textContent = firstYear + ' — ' + lastYear;
-      $('#subCopy').textContent = firstYear + '年から通い続けた現場の記録を、年ごとに残しています。イベンターノートと毎日同期しています。';
+      $('#subCopy').textContent = firstYear + '年のはじまりから' + past + '回。記録はイベンターノートと毎日同期して、自動で増えていきます。';
     }
     $('#dataInfo').textContent = '最終更新：' + (updatedAt || '—') + ' ／ イベンターノートと毎日同期（全' + events.length + '件）';
     renderOshi(); renderNow(); renderRecent(); renderStory(); renderAnnual(); syncControls(); renderList();

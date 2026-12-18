@@ -1079,7 +1079,8 @@ function getYears(doc, id, months) {
    イベンターノート側の不具合で同じイベントが重複表示され別イベントが欠けることがあるため、
    重複行の検出（duplicateKeys）も返す。 */
 const PAGE_LIMIT = 100; // ?limit=100 で1ページ最大100件（実測: page送りは offset=(page-1)*limit で正常動作）
-async function readListing(startUrl, pool, onlyPrefix, id, hooks, expectedCount = null) {
+async function readListing(startUrl, pool, onlyPrefix, id, hooks, expectedCount = null, opts = {}) {
+  const pageLimit = opts.limit || PAGE_LIMIT;
   const pageRows = new Map();
   const absorb = (num, rows) => {
     pageRows.set(num, rows);
@@ -1090,11 +1091,11 @@ async function readListing(startUrl, pool, onlyPrefix, id, hooks, expectedCount 
     if (hooks && hooks.onPage) hooks.onPage();
   };
   const limited = new URL(startUrl);
-  if (!limited.searchParams.has('limit')) limited.searchParams.set('limit', String(PAGE_LIMIT));
+  limited.searchParams.set('limit', String(pageLimit));
   const pageUrl = n => { const u = new URL(limited.href); u.searchParams.set('page', String(n)); return u.href; };
   if (expectedCount !== null && expectedCount !== undefined) {
     // 件数が分かっている一覧は必要ページ数を計算し、1ページ目も含め全ページ並列取得
-    const pages = Math.min(100, Math.max(1, Math.ceil(expectedCount / PAGE_LIMIT)));
+    const pages = Math.min(400, Math.max(1, Math.ceil(expectedCount / pageLimit)));
     await mapLimit(Array.from({ length: pages }, (_, i) => i + 1), FETCH_CONCURRENCY, async n => {
       const url = n === 1 ? limited.href : pageUrl(n);
       try { absorb(n, parsePage(await requestHtml(url), url).rows); } catch (_) {}
@@ -1104,16 +1105,16 @@ async function readListing(startUrl, pool, onlyPrefix, id, hooks, expectedCount 
   const firstHtml = await requestHtml(limited.href);
   const first = parsePage(firstHtml, limited.href);
   absorb(1, first.rows);
-  if (first.rows.length >= PAGE_LIMIT) {
+  if (first.rows.length >= pageLimit) {
     // 件数不明で満杯: 空/不足ページが出るまで並列に先読み
     let next = 2, stop = false;
-    while (!stop && next <= 100) {
+    while (!stop && next <= 400) {
       const batch = Array.from({ length: FETCH_CONCURRENCY }, (_, i) => next + i);
       const got = await mapLimit(batch, FETCH_CONCURRENCY, async n => {
         try { const rows = parsePage(await requestHtml(pageUrl(n)), pageUrl(n)).rows; absorb(n, rows); return rows.length; }
         catch (_) { return 0; }
       });
-      if (got.some(c => c < PAGE_LIMIT)) stop = true;
+      if (got.some(c => c < pageLimit)) stop = true;
       next += FETCH_CONCURRENCY;
     }
   }
@@ -1168,7 +1169,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     pool: new Map(), monthSeen: new Map(), duplicateDates: new Map(),
     loadedYears: new Set(), yearPromises: new Map(), complete: false, finished: false,
     abandoned: false, error: null, requests: 0, cached: false, startedAt: Date.now(),
-    _monthReads: new Map(), _dayReadMonths: new Set(), _performerTried: new Set(),
+    _monthVariants: new Set(), _dayVariants: new Set(), _searchTried: new Set(), _unresolved: new Map(), phase: '',
     priorityYear: priorityYearParam === 'all' ? 'all'
       : (Number(priorityYearParam) || new Date().getFullYear()),
     metadataPromise: null, donePromise: null, onUpdate: null
@@ -1183,9 +1184,10 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     const y = Number(r.date.slice(0, 4));
     session.yearCounts.set(y, (session.yearCounts.get(y) || 0) + 1);
   };
-  const noteRows = rows => {
+  const noteRows = (rows, prefix) => {
     const seenHere = new Set();
     rows.forEach(r => {
+      if (prefix && !r.date.startsWith(prefix)) return;
       const mk = r.date.slice(0, 7);
       if (!session.monthSeen.has(mk)) session.monthSeen.set(mk, new Set());
       session.monthSeen.get(mk).add(r.key);
@@ -1204,77 +1206,155 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
     const t = session.yearTotals.get(y);
     return t !== undefined && (session.yearCounts.get(y) || 0) < t;
   };
-  const readMonths = async targets => {
-    // 同じ月の読み直しは最大2回まで（回復ラウンドで同じURLを何度も読まない）
-    const todo = targets.filter(item => (session._monthReads.get(monthKeyOf(item)) || 0) < 2);
-    todo.forEach(item => session._monthReads.set(monthKeyOf(item), (session._monthReads.get(monthKeyOf(item)) || 0) + 1));
+  const setPhase = phase => { if (session.phase !== phase) { session.phase = phase; notify(); } };
+  const scopeDone = scopeYear => scopeYear !== undefined ? !yearShort(scopeYear) && shortMonths(scopeYear).length === 0
+    : session.pool.size >= session.total;
+  const readMonths = async (targets, limit = PAGE_LIMIT) => {
+    // 同じ月でも limit を変えると欠け方が変わるため、変種ごとに1回ずつ読む（回数上限で諦めない）
+    const todo = targets.filter(item => !session._monthVariants.has(monthKeyOf(item) + ':' + limit));
+    todo.forEach(item => session._monthVariants.add(monthKeyOf(item) + ':' + limit));
     await mapLimit(todo, FETCH_CONCURRENCY, async item => {
       if (session.abandoned) return;
       const mk = monthKeyOf(item);
-      try { noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month, session.pool, mk, id, hooks, item.count)); } catch (_) {}
+      try { noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month, session.pool, mk, id, hooks, item.count, { limit }), mk); } catch (_) {}
       notify();
     });
   };
-  const readDays = async scopeYear => {
-    // 重複が起きた日だけ先に読む（欠けはその日に集中する）。そろえば残りの日は読まない。
-    // 同じ月の日別読みはセッション内で1回だけ。
+  const readDays = async (scopeYear, limit = PAGE_LIMIT) => {
+    // 不足月は重複日だけでなく全日を並列に読む。limit変種ごとに再試行できる。
     for (const item of shortMonths(scopeYear)) {
+      if (session.abandoned || scopeDone(scopeYear)) return;
       const mk = monthKeyOf(item);
-      if (session.abandoned || session._dayReadMonths.has(mk)) continue;
-      session._dayReadMonths.add(mk);
       const monthDone = () => (session.monthSeen.get(mk) || new Set()).size >= item.count;
       const dim = new Date(item.year, item.month, 0).getDate();
       const dupDays = [...new Set([...session.duplicateDates.keys()]
         .filter(date => date.startsWith(mk + '-'))
         .map(date => Number(date.slice(8, 10))))];
-      const restDays = Array.from({ length: dim }, (_, i) => i + 1).filter(d => !dupDays.includes(d));
-      const readDay = async day => {
-        try {
-          noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
-            session.pool, mk + '-' + String(day).padStart(2, '0'), id, hooks));
-        } catch (_) {}
-        notify();
-      };
-      await mapLimit(dupDays, FETCH_CONCURRENCY, readDay);
-      for (let i = 0; i < restDays.length && !monthDone() && !session.abandoned; i += 10) {
-        await mapLimit(restDays.slice(i, i + 10), FETCH_CONCURRENCY, readDay);
+      const allDays = Array.from({ length: dim }, (_, i) => i + 1)
+        .sort((a, b) => (dupDays.includes(b) ? 1 : 0) - (dupDays.includes(a) ? 1 : 0));
+      const todo = allDays.filter(day => !session._dayVariants.has(mk + '-' + day + ':' + limit));
+      todo.forEach(day => session._dayVariants.add(mk + '-' + day + ':' + limit));
+      // 重複日を先に、残りはまとめて並列（不足が解消したら途中で止める）
+      for (let i = 0; i < todo.length && !monthDone() && !session.abandoned; i += FETCH_CONCURRENCY) {
+        await mapLimit(todo.slice(i, i + FETCH_CONCURRENCY), FETCH_CONCURRENCY, async day => {
+          const dp = mk + '-' + String(day).padStart(2, '0');
+          try {
+            noteRows(await readListing(base + '/?year=' + item.year + '&month=' + item.month + '&day=' + day,
+              session.pool, dp, id, hooks, null, { limit }), dp);
+          } catch (_) {}
+          notify();
+        });
       }
     }
   };
+  const verifyCandidate = async cand => {
+    // 参加者確認の失敗（タイムアウト等）を「不参加」と扱わない。再試行し、確定できなければ未解決として残す
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const ok = await isParticipant(cand.key, id);
+        session._unresolved.delete(cand.key);
+        return ok;
+      } catch (_) { if (attempt < 2) await sleep(400 * (attempt + 1)); }
+    }
+    session._unresolved.set(cand.key, cand);
+    return null;
+  };
+  const acceptCandidates = async candidates => {
+    await mapLimit(candidates, FETCH_CONCURRENCY, async cand => {
+      if (session.abandoned || session.pool.has(cand.key)) return;
+      const ok = await verifyCandidate(cand);
+      if (ok && !session.pool.has(cand.key)) {
+        session.pool.set(cand.key, cand); addRow(cand); noteRows([cand]); notify();
+      }
+    });
+  };
+  const searchCandidates = async (actor, y, m, d) => {
+    // 検索結果もページ送りまで読む（1ページ目だけに頼らない）
+    const temp = new Map();
+    const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
+      + '&year=' + y + '&month=' + m + (d ? '&day=' + d : '');
+    const prefix = y + '-' + String(m).padStart(2, '0') + (d ? '-' + String(d).padStart(2, '0') : '');
+    try { await readListing(url, temp, prefix, id, null, null, { limit: PAGE_LIMIT }); } catch (_) { return []; }
+    return [...temp.values()].filter(r => r.date.startsWith(prefix) && !session.pool.has(r.key));
+  };
   const recoverByPerformer = async scopeYear => {
-    const checked = new Set();
+    // 1) 未解決候補の再確認
+    if (session._unresolved.size) await acceptCandidates([...session._unresolved.values()]);
+    if (scopeDone(scopeYear) || session.abandoned) return;
+    // 2) 重複日の出演者全員（上限6人で切らない）で日別検索
     const dates = [...session.duplicateDates.entries()]
       .filter(([date]) => scopeYear === undefined || date.startsWith(String(scopeYear) + '-'))
       .sort().reverse();
     for (const [date, dupKeys] of dates) {
-      if (session.abandoned) return;
-      if (session._performerTried.has(date)) continue;
-      session._performerTried.add(date);
-      if (scopeYear !== undefined && !yearShort(scopeYear)) return;
-      if (scopeYear === undefined && session.pool.size >= session.total) return;
+      if (session.abandoned || scopeDone(scopeYear)) return;
       const actors = new Set();
       dupKeys.forEach(k => { const r = session.pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
       const [y, m, d] = date.split('-').map(Number);
-      await mapLimit([...actors].slice(0, 6), 3, async actor => {
-        let candidates = [];
-        try {
-          const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
-            + '&year=' + y + '&month=' + m + '&day=' + d + '&limit=' + PAGE_LIMIT;
-          candidates = parsePage(await requestHtml(url), url).rows
-            .filter(r => r.date === date && !session.pool.has(r.key) && !checked.has(r.key));
-        } catch (_) { return; }
-        candidates.forEach(c => checked.add(c.key));
-        await mapLimit(candidates, FETCH_CONCURRENCY, async cand => {
-          try {
-            if (await isParticipant(cand.key, id)) {
-              if (!session.pool.has(cand.key)) {
-                session.pool.set(cand.key, cand); addRow(cand); noteRows([cand]); notify();
-              }
-            }
-          } catch (_) {}
-        });
+      await mapLimit([...actors], 6, async actor => {
+        const key = 'day:' + date + ':' + actor;
+        if (session._searchTried.has(key)) return;
+        session._searchTried.add(key);
+        await acceptCandidates(await searchCandidates(actor, y, m, d));
       });
     }
+    if (scopeDone(scopeYear) || session.abandoned) return;
+    // 3) 不足月に現れる出演者（頻度順・複数人）で月別検索。欠けた記録の日が分からなくても拾える
+    for (const item of shortMonths(scopeYear)) {
+      if (session.abandoned || scopeDone(scopeYear)) return;
+      const mk = monthKeyOf(item);
+      const freq = new Map();
+      session.pool.forEach(r => {
+        if (r.date.startsWith(mk)) (r.who || []).forEach(n => freq.set(n, (freq.get(n) || 0) + 1));
+      });
+      const actors = [...freq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 30).map(([n]) => n);
+      await mapLimit(actors, 6, async actor => {
+        const key = 'month:' + mk + ':' + actor;
+        if (session._searchTried.has(key)) return;
+        session._searchTried.add(key);
+        await acceptCandidates(await searchCandidates(actor, item.year, item.month, null));
+      });
+    }
+  };
+  /* 不足分を、安い順かつ漏れなく補完する。そろった時点で即終了し、通常時は追加リクエストなし */
+  const exhaustiveRecovery = async (scopeYear, includeAllList) => {
+    const steps = [
+      ['不足分を補完中（月別・件数変更）', () => readMonths(shortMonths(scopeYear), 30)],
+      ['不足分を補完中（月別・件数変更）', () => readMonths(shortMonths(scopeYear), 50)],
+      ['不足分を補完中（日別）', () => readDays(scopeYear, PAGE_LIMIT)],
+      ['不足分を補完中（出演者検索）', () => recoverByPerformer(scopeYear)],
+      ['不足分を補完中（日別・件数変更）', () => readDays(scopeYear, 30)],
+    ];
+    if (scopeYear !== undefined) {
+      steps.push(['不足分を補完中（年別・件数変更）', async () => {
+        for (const limit of [30, 50]) {
+          if (scopeDone(scopeYear)) return;
+          try { noteRows(await readListing(base + '/?year=' + scopeYear, session.pool, String(scopeYear) + '-', id, hooks, session.yearTotals.get(scopeYear) ?? null, { limit }), String(scopeYear) + '-'); } catch (_) {}
+          notify();
+        }
+      }]);
+    }
+    if (includeAllList) {
+      for (const [order, limit] of [['DESC', PAGE_LIMIT], ['ASC', PAGE_LIMIT], ['DESC', 30], ['ASC', 30]]) {
+        steps.push(['不足分を補完中（全件一覧）', async () => {
+          try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks, session.total, { limit })); } catch (_) {}
+          notify();
+        }]);
+        steps.push(['不足分を補完中（月別・件数変更）', () => readMonths(shortMonths(scopeYear), 30)]);
+        steps.push(['不足分を補完中（日別）', () => readDays(scopeYear, PAGE_LIMIT)]);
+        steps.push(['不足分を補完中（出演者検索）', () => recoverByPerformer(scopeYear)]);
+      }
+    }
+    // 最後に未解決候補をもう一度確認する
+    steps.push(['不足分を補完中（参加確認）', async () => {
+      if (session._unresolved.size) await acceptCandidates([...session._unresolved.values()]);
+    }]);
+    for (const [phase, fn] of steps) {
+      if (session.abandoned || scopeDone(scopeYear)) break;
+      setPhase(phase);
+      try { await fn(); } catch (_) {}
+      notify();
+    }
+    setPhase('');
   };
   session.ensureYear = y => {
     y = Number(y);
@@ -1286,12 +1366,11 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       if (!alreadyComplete) {
         try {
           noteRows(await readListing(base + '/?year=' + y, session.pool, String(y) + '-', id, hooks,
-            session.yearTotals.has(y) ? session.yearTotals.get(y) : null));
+            session.yearTotals.has(y) ? session.yearTotals.get(y) : null), String(y) + '-');
         } catch (_) {}
       }
       if (yearShort(y) && !session.abandoned) await readMonths(shortMonths(y));
-      if (yearShort(y) && !session.abandoned) await readDays(y);
-      if (yearShort(y) && !session.abandoned) await recoverByPerformer(y);
+      if (yearShort(y) && !session.abandoned) await exhaustiveRecovery(y, false);
       session.loadedYears.add(y);
       notify();
     })();
@@ -1324,7 +1403,7 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
       const err = new Error('ID「' + id + '」の記録が見つかりませんでした。IDが合っているか確認してください。');
       err.notFound = true; throw err;
     }
-    MAX_REQUESTS = Math.min(4000, Math.max(400, Math.ceil(session.total / 5) + 300));
+    MAX_REQUESTS = Math.min(8000, Math.max(600, session.total + 1200));
     fetchConcurrency = session.total >= 3000 ? 20 : session.total >= 1200 ? 16 : 12;
     wakeFetchWaiters();
     const parsed = parsePage(html, base + '?limit=' + PAGE_LIMIT);
@@ -1362,17 +1441,9 @@ function createFetchSession(id, priorityYearParam, forceFresh) {
         })();
         await Promise.all([priorityDone, background]);
       }
-      // 全年そろっても足りない場合の全体回復（安い順に。そろったら即終了）
-      if (!session.abandoned && session.pool.size < session.total) await readMonths(shortMonths());
-      if (!session.abandoned && session.pool.size < session.total) await readDays(undefined);
-      if (!session.abandoned && session.pool.size < session.total) await recoverByPerformer(undefined);
-      for (const order of ['DESC', 'ASC']) {
-        if (session.abandoned || session.pool.size >= session.total) break;
-        try { noteRows(await readListing(base + '?sort=event_date&order=' + order, session.pool, null, id, hooks, session.total)); } catch (_) {}
-        notify();
-        if (!session.abandoned && session.pool.size < session.total) await readMonths(shortMonths());
-        if (!session.abandoned && session.pool.size < session.total) await readDays(undefined);
-        if (!session.abandoned && session.pool.size < session.total) await recoverByPerformer(undefined);
+      // 全年そろっても足りない場合の全体回復（全戦略を尽くす。そろったら即終了）
+      if (!session.abandoned && session.pool.size < session.total) {
+        await exhaustiveRecovery(undefined, true);
       }
       session.complete = session.pool.size >= session.total;
       session.finished = true;
@@ -1472,7 +1543,7 @@ function sessionUiUpdate(sess, force) {
       if (remain > 0 && remain < 600) eta = '・あと約' + remain + '秒';
     }
     const slow = elapsed >= 45 ? '。まだ読み込み中です、あと少しお待ちください' : '';
-    const prog = sess.pool.size + ' / ' + sess.total + '件（' + elapsed + '秒経過' + eta + '）' + slow;
+    const prog = (sess.phase ? sess.phase + ' ' : '') + sess.pool.size + ' / ' + sess.total + '件（' + elapsed + '秒経過' + eta + '）' + slow;
     if (year === 'all') {
       note.textContent = '@' + sess.id + ' ／ 読み込み中… ' + prog;
     } else if (sess.loadedYears.has(year) && (sess.yearTotals.get(year) === undefined || (sess.yearCounts.get(year) || 0) >= sess.yearTotals.get(year))) {

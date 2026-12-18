@@ -837,7 +837,7 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
   const EVENTERNOTE = 'https://www.eventernote.com';
   const PROXY = 'https://proxy.cors.dev/';
   const DEFAULT_ID = 'ayu_11039';
-  let MAX_REQUESTS = 600;
+  let MAX_REQUESTS = 3000;
   const PER_PAGE = 100; // ?limit=100 で1ページ最大100件
   const WAIT_MS = 0;
   const MONTH_CONCURRENCY = 12;
@@ -1155,7 +1155,8 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
     });
   };
   const pageNumber = url => Number(new URL(url).searchParams.get('page') || 1);
-  const readListing = async (startUrl, pool, onlyMonth = null, userId = state.currentId, onPage = null, expectedCount = null) => {
+  const readListing = async (startUrl, pool, onlyMonth = null, userId = state.currentId, onPage = null, expectedCount = null, opts = {}) => {
+    const pageLimit = opts.limit || PER_PAGE;
     const pageRows = new Map();
     const absorb = (num, rows) => {
       pageRows.set(num, rows);
@@ -1163,10 +1164,10 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
       if (typeof onPage === 'function') onPage();
     };
     const limited = new URL(startUrl);
-    if (!limited.searchParams.has('limit')) limited.searchParams.set('limit', String(PER_PAGE));
+    limited.searchParams.set('limit', String(pageLimit));
     const pageUrl = n => { const u = new URL(limited.href); u.searchParams.set('page', String(n)); return u.href; };
     if (expectedCount !== null && expectedCount !== undefined) {
-      const pages = Math.min(100, Math.max(1, Math.ceil(expectedCount / PER_PAGE)));
+      const pages = Math.min(400, Math.max(1, Math.ceil(expectedCount / pageLimit)));
       await mapLimit(Array.from({ length: pages }, (_, i) => i + 1), FETCH_CONCURRENCY, async n => {
         const url = n === 1 ? limited.href : pageUrl(n);
         try { absorb(n, parsePage(await requestHtml(url), url).rows); } catch (_) {}
@@ -1175,15 +1176,15 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
     }
     const first = parsePage(await requestHtml(limited.href), limited.href);
     absorb(1, first.rows);
-    if (first.rows.length >= PER_PAGE) {
+    if (first.rows.length >= pageLimit) {
       let next = 2, stop = false;
-      while (!stop && next <= 100) {
+      while (!stop && next <= 400) {
         const batch = Array.from({ length: FETCH_CONCURRENCY }, (_, i) => next + i);
         const got = await mapLimit(batch, FETCH_CONCURRENCY, async n => {
           try { const rows = parsePage(await requestHtml(pageUrl(n)), pageUrl(n)).rows; absorb(n, rows); return rows.length; }
           catch (_) { return 0; }
         });
-        if (got.some(c => c < PER_PAGE)) stop = true;
+        if (got.some(c => c < pageLimit)) stop = true;
         next += FETCH_CONCURRENCY;
       }
     }
@@ -1326,6 +1327,15 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
       };
       const shortItems = () => monthItems.filter(item => item.count !== null && monthCountInPool(item) < item.count);
       const done = () => pool.size >= yearTotal;
+      for (const limit of [30, 50]) {
+        if (done()) break;
+        setStatus('@' + id + '：不足分を補完中（月別・件数変更） ' + pool.size + ' / ' + yearTotal + '件', 'loading', 90);
+        await Promise.allSettled(shortItems().map(item => {
+          const mk = yearText + '-' + String(item.month).padStart(2,'0');
+          return readListing(base + '/?year=' + yearText + '&month=' + item.month, pool, mk, id, null, item.count, { limit }).then(noteDuplicates);
+        }));
+        report('recover', true);
+      }
       await Promise.allSettled([
         readListing(base + '/?year=' + yearText, pool, prefix, id, null, yearTotal).then(noteDuplicates),
         readListing(base + '?sort=event_date&order=DESC', pool, prefix, id, null, state.profileTotal).then(noteDuplicates),
@@ -1354,18 +1364,21 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
           const actors = new Set();
           dupKeys.forEach(k => { const r = pool.get(k); if (r) (r.who || []).forEach(n => actors.add(n)); });
           const [y, m, d] = date.split('-').map(Number);
-          for (const actor of [...actors].slice(0, 6)) {
+          for (const actor of actors) {
             if (done()) break;
             let candidates = [];
             try {
               const url = EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
-                + '&year=' + y + '&month=' + m + '&day=' + d + '&limit=' + PER_PAGE;
-              candidates = parsePage(await requestHtml(url), url).rows
+                + '&year=' + y + '&month=' + m + '&day=' + d;
+              const temp = new Map();
+              await readListing(url, temp, date, id);
+              candidates = [...temp.values()]
                 .filter(r => r.date === date && !pool.has(r.key) && !checked.has(r.key));
             } catch (_) { continue; }
             for (const cand of candidates) {
               if (done()) break;
               checked.add(cand.key);
+              for (let attempt = 0; attempt < 3; attempt++) {
               try {
                 const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users');
                 const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -1374,7 +1387,9 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
                   catch (_) { return false; }
                 });
                 if (isParticipant) { pool.set(cand.key, cand); report('recover', true); }
-              } catch (_) {}
+                break;
+              } catch (_) { if (attempt < 2) await sleep(400 * (attempt + 1)); }
+              }
                 }
           }
         }
@@ -1382,6 +1397,42 @@ footer{color:#93a7c4}footer a{color:#b9c9e2}
           const mk = yearText + '-' + String(item.month).padStart(2,'0');
           if (item.count !== null && monthCountInPool(item) >= item.count) completedMonths.add(mk);
         });
+      }
+      // 不足月の出演者（頻度順・複数人）で月別検索＋参加確認（リトライ付き）
+      if (!done()) {
+        const checked2 = new Set();
+        for (const item of shortItems()) {
+          if (done()) break;
+          const mk = yearText + '-' + String(item.month).padStart(2,'0');
+          const freq = new Map();
+          pool.forEach(r => { if (r.date.startsWith(mk)) (r.who || []).forEach(n => freq.set(n, (freq.get(n) || 0) + 1)); });
+          const actors = [...freq.entries()].sort((a,b) => b[1]-a[1]).slice(0, 30).map(([n]) => n);
+          setStatus('@' + id + '：不足分を補完中（出演者検索） ' + pool.size + ' / ' + yearTotal + '件', 'loading', 90);
+          for (const actor of actors) {
+            if (done()) break;
+            const temp = new Map();
+            try {
+              await readListing(EVENTERNOTE + '/events/search?keyword=' + encodeURIComponent(actor)
+                + '&year=' + yearText + '&month=' + item.month, temp, mk, id);
+            } catch (_) { continue; }
+            for (const cand of temp.values()) {
+              if (done() || pool.has(cand.key) || checked2.has(cand.key) || !cand.date.startsWith(mk)) continue;
+              checked2.add(cand.key);
+              for (let attempt = 0; attempt < 3; attempt++) {
+                try {
+                  const html = await requestHtml(EVENTERNOTE + '/events/' + cand.key + '/users');
+                  const doc = new DOMParser().parseFromString(html, 'text/html');
+                  const isP = [...doc.querySelectorAll('a[href]')].some(a => {
+                    try { return new URL(a.getAttribute('href'), EVENTERNOTE).pathname === '/users/' + id; }
+                    catch (_) { return false; }
+                  });
+                  if (isP) { pool.set(cand.key, cand); report('recover', true); }
+                  break;
+                } catch (_) { if (attempt < 2) await sleep(400 * (attempt + 1)); }
+              }
+            }
+          }
+        }
       }
       if (done()) failedMonths = 0;
     }

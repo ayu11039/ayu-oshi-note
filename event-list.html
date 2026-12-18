@@ -827,17 +827,20 @@ footer{padding:28px 0 40px;border-top:1px solid var(--line);text-align:center;co
       const selected = LOCATION_OPTIONS.find(item => item.id === state.locationOverrides[overrideKey]);
       if (selected) return selected;
     }
-    const haystack = normalizeVenue(venue || event.title);
-    if (!haystack) return null;
-    for (const item of OVERSEAS_LOCATIONS) {
-      if (item.aliases.some(alias => haystack.includes(normalizeVenue(alias)))) return item;
-    }
-    for (const item of PREFECTURES) {
-      if ([item.name,...item.aliases].some(alias => haystack.includes(normalizeVenue(alias)))) {
-        return {id:'jp:'+item.code,code:item.code,name:item.name,group:'国内',flag:'🇯🇵'};
+    const matchLocation = haystack => {
+      if (!haystack) return null;
+      for (const item of OVERSEAS_LOCATIONS) {
+        if (item.aliases.some(alias => haystack.includes(normalizeVenue(alias)))) return item;
       }
-    }
-    return null;
+      for (const item of PREFECTURES) {
+        if ([item.name,...item.aliases].some(alias => haystack.includes(normalizeVenue(alias)))) {
+          return {id:'jp:'+item.code,code:item.code,name:item.name,group:'国内',flag:'🇯🇵'};
+        }
+      }
+      return null;
+    };
+    /* 会場名で判定できないときは、タイトル（「香港公演」など）でも判定する */
+    return matchLocation(normalizeVenue(venue)) || matchLocation(normalizeVenue(event.title));
   };
   const countBy = (rows, getter) => {
     const map = new Map();

@@ -11,17 +11,17 @@
 <meta property="og:url" content="https://ayu11039.github.io/ayu-oshi-note/annual-report/">
 <meta property="og:image" content="https://ayu11039.github.io/ayu-oshi-note/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#070b1a">
+<meta name="theme-color" content="#fff8f0">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2354d1f5'/%3E%3Cstop offset='.55' stop-color='%23a78bfa'/%3E%3Cstop offset='1' stop-color='%23f78fb8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='50' cy='50' r='46' fill='url(%23g)'/%3E%3Ccircle cx='35' cy='42' r='6' fill='%2310182e'/%3E%3Ccircle cx='65' cy='42' r='6' fill='%2310182e'/%3E%3Cpath d='M30 62c6 8 13 12 20 12s14-4 20-12' fill='none' stroke='%2310182e' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#070b1a;--card:rgba(17,24,48,.72);--line:rgba(148,178,255,.16);--line2:rgba(148,178,255,.32);
-  --ink:#eef3ff;--muted:#c4d1e8;--dim:#a3b5d1;
-  --cyan:#54d1f5;--violet:#a78bfa;--pink:#f78fb8;--amber:#ffb86b;--mint:#6ee7c8;
-  --serif:"Shippori Mincho B1","Hiragino Mincho ProN",serif;
+  --bg:#fff8f0;--card:#ffffff;--line:rgba(43,36,64,.12);--line2:rgba(43,36,64,.24);
+  --ink:#2b2440;--muted:#5b5470;--dim:#6f6788;
+  --cyan:#0891b2;--violet:#7c3aed;--pink:#db2777;--amber:#d97706;--mint:#059669;
+  --serif:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
   --font:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;
   --r:22px;
 }
@@ -32,23 +32,23 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 :focus-visible{outline:3px solid var(--cyan);outline-offset:3px;border-radius:8px}
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:
-  radial-gradient(60% 45% at 15% -5%,rgba(84,209,245,.16),transparent 65%),
-  radial-gradient(55% 45% at 88% 0%,rgba(247,143,184,.13),transparent 65%),
-  radial-gradient(70% 55% at 50% 115%,rgba(124,119,246,.14),transparent 65%),var(--bg)}
+  radial-gradient(60% 45% at 15% -5%,rgba(8,145,178,.16),transparent 65%),
+  radial-gradient(55% 45% at 88% 0%,rgba(219,39,119,.13),transparent 65%),
+  radial-gradient(70% 55% at 50% 115%,rgba(124,58,237,.14),transparent 65%),var(--bg)}
 .beam{position:absolute;top:-22%;width:270px;height:95vh;filter:blur(34px);opacity:.5;transform-origin:top center;pointer-events:none}
-.b1{left:6%;background:linear-gradient(180deg,rgba(84,209,245,.62),transparent 78%);transform:rotate(14deg)}
-.b2{left:46%;background:linear-gradient(180deg,rgba(167,139,250,.56),transparent 78%);transform:rotate(-4deg)}
-.b3{right:4%;background:linear-gradient(180deg,rgba(247,143,184,.48),transparent 78%);transform:rotate(-15deg)}
+.b1{left:6%;background:linear-gradient(180deg,rgba(8,145,178,.62),transparent 78%);transform:rotate(14deg)}
+.b2{left:46%;background:linear-gradient(180deg,rgba(124,58,237,.56),transparent 78%);transform:rotate(-4deg)}
+.b3{right:4%;background:linear-gradient(180deg,rgba(219,39,119,.48),transparent 78%);transform:rotate(-15deg)}
 .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-.nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(7,11,26,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav{position:fixed;inset:0 0 auto 0;z-index:50;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;gap:18px;min-height:62px}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:800;font-size:1.15rem}
-.face{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));color:#10182e;flex:none}
+.face{width:34px;height:34px;border-radius:50%;display:inline-grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--violet) 55%,var(--pink));color:#ffffff;flex:none}
 .face svg{width:22px;height:22px;fill:currentColor}
 .nav-links{margin-left:auto;display:flex;gap:6px;align-items:center}
 .nav-links a{display:inline-flex;align-items:center;min-height:44px;padding:9px 14px;border-radius:999px;color:var(--muted);font-weight:700;font-size:.92rem}
-.nav-links a:hover{color:#fff;background:rgba(255,255,255,.07)}
-.nav-links a[aria-current="page"]{background:var(--violet);color:#14102e}
+.nav-links a:hover{color:var(--ink);background:rgba(43,36,64,.07)}
+.nav-links a[aria-current="page"]{background:var(--violet);color:#ffffff}
 main{padding:118px 0 30px}
 .eyebrow{display:flex;align-items:center;gap:12px;color:var(--cyan);font-weight:900;letter-spacing:.32em;font-size:.78rem;text-transform:uppercase}
 .eyebrow::before{content:"";width:34px;height:2px;background:linear-gradient(90deg,var(--cyan),var(--pink));border-radius:2px}
@@ -57,11 +57,11 @@ h1 .u{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)
 .lead{color:var(--muted);margin-top:14px;max-width:42em}
 .years{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:26px 2px 8px}
 .years label{font-weight:900;color:var(--muted)}
-.year-select{min-height:52px;padding:10px 44px 10px 18px;border:1px solid var(--line2);border-radius:999px;background:rgba(13,19,40,.75);color:var(--ink);font:inherit;font-weight:900;cursor:pointer}
+.year-select{min-height:52px;padding:10px 44px 10px 18px;border:1px solid var(--line2);border-radius:999px;background:rgba(255,255,255,.75);color:var(--ink);font:inherit;font-weight:900;cursor:pointer}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:900;border:1px solid var(--line2);color:var(--ink);background:rgba(13,19,40,.55);transition:.2s}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:50px;padding:12px 22px;border-radius:999px;font-weight:900;border:1px solid var(--line2);color:var(--ink);background:rgba(255,255,255,.55);transition:.2s}
 .btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
-.btn.primary{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));color:#10182e;border-color:transparent;box-shadow:0 10px 30px rgba(124,119,246,.35)}
+.btn.primary{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink));color:#ffffff;border-color:transparent;box-shadow:0 10px 30px rgba(124,58,237,.35)}
 .data-note{color:var(--muted);font-size:.84rem}
 section.block{padding:44px 0 6px}
 .sec-eyebrow{color:var(--violet);font-weight:900;letter-spacing:.3em;font-size:.74rem;text-transform:uppercase}
@@ -81,16 +81,16 @@ h2 .u{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)
 .months{display:flex;align-items:flex-end;gap:6px;height:190px}
 .month{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%}
 .month .n{font-size:.78rem;font-weight:900;color:var(--muted);min-height:1.2em}
-.month .bar{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 3px 3px;overflow:hidden;background:rgba(255,255,255,.04)}
+.month .bar{width:100%;max-width:38px;display:flex;flex-direction:column-reverse;border-radius:8px 8px 3px 3px;overflow:hidden;background:rgba(43,36,64,.04)}
 .month .past{background:linear-gradient(180deg,var(--cyan),var(--violet))}
-.month .future{background:repeating-linear-gradient(45deg,rgba(255,184,107,.85) 0 6px,rgba(255,184,107,.45) 6px 12px)}
+.month .future{background:repeating-linear-gradient(45deg,rgba(217,119,6,.85) 0 6px,rgba(217,119,6,.45) 6px 12px)}
 .month .m{font-size:.76rem;color:var(--dim);font-weight:700}
 .legend{display:flex;gap:18px;flex-wrap:wrap;color:var(--dim);font-size:.82rem;margin-top:14px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .oshi-row{display:grid;grid-template-columns:6.5em 1fr 3.2em;gap:12px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--line)}
 .oshi-row:last-of-type{border-bottom:0}
 .oshi-row .name{font-weight:900}
-.oshi-row .track{height:14px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+.oshi-row .track{height:14px;border-radius:999px;background:rgba(43,36,64,.06);overflow:hidden}
 .oshi-row .fill{height:100%;border-radius:999px}
 .oshi-row .num{text-align:right;font-weight:900}
 .note{color:var(--dim);font-size:.82rem;margin-top:12px}
@@ -98,7 +98,7 @@ h2 .u{background:linear-gradient(92deg,var(--cyan),var(--violet) 55%,var(--pink)
 .venue{padding:9px 15px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font-weight:700;font-size:.88rem}
 .venue b{margin-left:7px;color:var(--cyan)}
 .highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
-.hl{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(160deg,rgba(255,255,255,.055),transparent 55%),var(--card)}
+.hl{border:1px solid var(--line);border-radius:18px;padding:20px;background:linear-gradient(160deg,rgba(43,36,64,.055),transparent 55%),var(--card)}
 .hl .lab{font-size:.74rem;font-weight:900;letter-spacing:.16em;color:var(--pink)}
 .hl .d{font-family:var(--serif);font-size:1.25rem;font-weight:800;margin:6px 0 4px}
 .hl .t{display:block;font-weight:700;line-height:1.6}
@@ -114,8 +114,8 @@ a.hl:hover{border-color:var(--cyan)}
 .ticket .date .d{font-family:var(--serif);font-size:1.7rem;font-weight:800;line-height:1.15}
 .ticket .date .w{color:var(--dim);font-size:.78rem;font-weight:900}
 .ticket .date .stamp{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:999px;font-size:.7rem;font-weight:900;border:1px solid}
-.stamp.done{color:var(--mint);border-color:rgba(110,231,200,.5)}
-.stamp.plan{color:var(--amber);border-color:rgba(255,184,107,.55)}
+.stamp.done{color:var(--mint);border-color:rgba(5,150,105,.5)}
+.stamp.plan{color:var(--amber);border-color:rgba(217,119,6,.55)}
 .ticket .body{min-width:0;padding-left:6px}
 .ticket .title{font-weight:900;line-height:1.6}
 a.title:hover{color:var(--cyan)}
@@ -125,7 +125,7 @@ a.title:hover{color:var(--cyan)}
 footer{padding:56px 0 44px;color:var(--dim);font-size:.88rem}
 .foot-in{display:flex;flex-wrap:wrap;gap:10px 28px;border-top:1px solid var(--line);padding-top:24px}
 footer a{color:var(--muted);font-weight:700}
-footer a:hover{color:#fff}
+footer a:hover{color:var(--ink)}
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,80px);z-index:80;background:#16204a;border:1px solid var(--line2);color:var(--ink);padding:13px 22px;border-radius:999px;font-weight:700;box-shadow:0 16px 40px rgba(0,0,0,.45);transition:transform .35s;max-width:calc(100% - 32px);text-align:center}
 .toast.show{transform:translate(-50%,0)}
 @media(max-width:900px){.stats{grid-template-columns:1fr 1fr}.grid2{grid-template-columns:1fr}.highlights{grid-template-columns:1fr}.tickets{grid-template-columns:1fr}}
@@ -143,6 +143,39 @@ footer a:hover{color:#fff}
   .ticket::before{left:76px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ===== pop theme + animated background ===== */
+body{background:#fff8f0}
+.bg{background:
+  radial-gradient(55% 40% at 12% -4%,rgba(8,145,178,.14),transparent 70%),
+  radial-gradient(50% 38% at 90% 6%,rgba(219,39,119,.12),transparent 70%),
+  radial-gradient(60% 45% at 50% 112%,rgba(124,58,237,.12),transparent 70%),
+  linear-gradient(180deg,#fff8f0,#fff3e2 55%,#ffeef6)}
+.bg::before,.bg::after{content:"";position:absolute;inset:-12%;pointer-events:none;
+  background-image:
+    radial-gradient(circle,rgba(8,145,178,.20) 0 26px,transparent 27px),
+    radial-gradient(circle,rgba(219,39,119,.16) 0 18px,transparent 19px),
+    radial-gradient(circle,rgba(124,58,237,.15) 0 34px,transparent 35px),
+    radial-gradient(circle,rgba(217,119,6,.16) 0 12px,transparent 13px);
+  background-size:340px 340px,260px 260px,460px 460px,200px 200px;
+  background-position:20px 40px,150px 190px,300px 90px,80px 260px;
+  animation:popFloat 26s ease-in-out infinite alternate;will-change:transform}
+.bg::after{background-size:220px 220px,380px 380px,280px 280px,520px 520px;
+  background-position:190px 120px,40px 300px,260px 220px,120px 30px;opacity:.65;
+  animation:popFloat2 34s ease-in-out infinite alternate}
+@keyframes popFloat{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(-26px,-44px,0) rotate(2deg)}}
+@keyframes popFloat2{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,-30px,0)}}
+.beam{opacity:.35;mix-blend-mode:multiply}
+.penlights{opacity:.5}
+.profile-card,.pass,.tile,.panel,.ticket,.now-card,.stat,.report-stat,.destination-card,.insight-card,.card{
+  box-shadow:0 10px 30px rgba(180,120,60,.14),0 2px 8px rgba(43,36,64,.06)}
+.pass{background:linear-gradient(155deg,rgba(8,145,178,.14),rgba(124,58,237,.10) 48%,rgba(219,39,119,.12)),#ffffff}
+.toast{background:#2b2440;color:#fff}
+.stamp.done{background:rgba(5,150,105,.12)}
+.stamp.plan{background:rgba(217,119,6,.14)}
+@media (prefers-reduced-motion:reduce){
+  .bg::before,.bg::after,.beam,.penlights,.pass::after{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -193,9 +226,9 @@ footer a:hover{color:#fff}
 const $ = s => document.querySelector(s);
 const todayStr = (() => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
 const OSHI = [
-  { key: '伊藤美来', name: '伊藤美来さん', color: '#54d1f5' },
-  { key: '豊田萌絵', name: '豊田萌絵さん', color: '#f78fb8' },
-  { key: 'Pyxis', name: 'Pyxis', color: '#a78bfa' }
+  { key: '伊藤美来', name: '伊藤美来さん', color: '#0891b2' },
+  { key: '豊田萌絵', name: '豊田萌絵さん', color: '#db2777' },
+  { key: 'Pyxis', name: 'Pyxis', color: '#7c3aed' }
 ];
 let events = [], updatedAt = '', year = null;
 
@@ -360,8 +393,8 @@ function render() {
                 h('span', { class: 'm', text: x.m }));
             })),
           h('p', { class: 'legend' },
-            h('span', {}, h('i', { style: 'background:linear-gradient(180deg,#54d1f5,#a78bfa)' }), '参戦済み'),
-            s.future.length ? h('span', {}, h('i', { style: 'background:rgba(255,184,107,.8)' }), 'これからの予定') : null)),
+            h('span', {}, h('i', { style: 'background:linear-gradient(180deg,#0891b2,#7c3aed)' }), '参戦済み'),
+            s.future.length ? h('span', {}, h('i', { style: 'background:rgba(217,119,6,.8)' }), 'これからの予定') : null)),
         h('div', { class: 'panel' },
           h('h3', { text: '推しごとの記録' }),
           s.oshi.map(o => h('div', { class: 'oshi-row' },
@@ -370,7 +403,7 @@ function render() {
             h('span', { class: 'num', text: o.n + '件' }))),
           s.other ? h('div', { class: 'oshi-row' },
             h('span', { class: 'name', style: 'color:var(--muted)', text: 'その他' }),
-            h('span', { class: 'track' }, h('span', { class: 'fill', style: 'display:block;width:' + Math.round(s.other / maxOshi * 100) + '%;background:#7e8fb5' })),
+            h('span', { class: 'track' }, h('span', { class: 'fill', style: 'display:block;width:' + Math.round(s.other / maxOshi * 100) + '%;background:#6f6788' })),
             h('span', { class: 'num', text: s.other + '件' })) : null,
           h('p', { class: 'note', text: '※ Pyxisのイベントは個人の記録とも重なるため、合計は全体の件数とは一致しません。予定を含みます。' }))),
       s.topVenues.length ? h('div', { class: 'panel', style: 'margin-top:16px' },
@@ -424,20 +457,21 @@ function saveImage() {
   const cv = document.createElement('canvas'); cv.width = 1600; cv.height = 900;
   const c = cv.getContext('2d');
   const bg = c.createLinearGradient(0, 0, 1600, 900);
-  bg.addColorStop(0, '#0a1130'); bg.addColorStop(.55, '#101838'); bg.addColorStop(1, '#1b1038');
+  bg.addColorStop(0, '#fff8f0'); bg.addColorStop(.55, '#fff1e0'); bg.addColorStop(1, '#ffeef6');
   c.fillStyle = bg; c.fillRect(0, 0, 1600, 900);
+  c.fillStyle = 'rgba(219,39,119,.10)'; for (let dx = 40; dx < 1600; dx += 72) for (let dy = 36; dy < 900; dy += 72) { c.beginPath(); c.arc(dx + ((dy / 72) % 2) * 36, dy, 5, 0, 7); c.fill(); }
   const beam = (x, color, tilt) => {
     c.save(); c.translate(x, -80); c.rotate(tilt);
     const g = c.createLinearGradient(0, 0, 0, 900);
     g.addColorStop(0, color); g.addColorStop(1, 'rgba(0,0,0,0)');
-    c.fillStyle = g; c.globalAlpha = .5; c.fillRect(-110, 0, 220, 900); c.restore(); c.globalAlpha = 1;
+    c.fillStyle = g; c.globalAlpha = .16; c.fillRect(-110, 0, 220, 900); c.restore(); c.globalAlpha = 1;
   };
-  beam(240, 'rgba(84,209,245,.55)', .22); beam(820, 'rgba(167,139,250,.5)', -.05); beam(1400, 'rgba(247,143,184,.45)', -.24);
-  const F = (w, px, serif) => c.font = w + ' ' + px + 'px ' + (serif ? '"Shippori Mincho B1",serif' : '"Zen Maru Gothic",sans-serif');
-  c.fillStyle = '#54d1f5'; F(900, 30); c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', 90, 105);
+  beam(240, 'rgba(8,145,178,.55)', .22); beam(820, 'rgba(124,58,237,.5)', -.05); beam(1400, 'rgba(219,39,119,.45)', -.24);
+  const F = (w, px, serif) => c.font = w + ' ' + px + 'px ' + (serif ? '"Zen Maru Gothic",sans-serif' : '"Zen Maru Gothic",sans-serif');
+  c.fillStyle = '#0891b2'; F(900, 30); c.fillText('O S H I - K A T S U   A N N U A L   R E P O R T', 90, 105);
   const label = scopeLabel(year), isAll = year === 'all';
-  c.fillStyle = '#eef3ff'; F(800, 92, true); c.fillText(label + 'の振り返り', 86, 215);
-  c.fillStyle = '#a9b8d8'; F(700, 34); c.fillText('Ayu（@ayu_11039）の推し活ノート', 90, 272);
+  c.fillStyle = '#2b2440'; F(800, 92, true); c.fillText(label + 'の振り返り', 86, 215);
+  c.fillStyle = '#5b5470'; F(700, 34); c.fillText('Ayu（@ayu_11039）の推し活ノート', 90, 272);
 
   const stats = [
     ['イベント総数', s.rows.length + '件'], ['参戦済み', s.past.length + '件'],
@@ -445,24 +479,24 @@ function saveImage() {
   ];
   stats.forEach(([k, v], i) => {
     const x = 90 + i * 365;
-    c.fillStyle = 'rgba(17,24,48,.78)';
+    c.fillStyle = 'rgba(255,255,255,.78)';
     c.beginPath(); c.roundRect(x, 330, 335, 190, 26); c.fill();
-    c.strokeStyle = 'rgba(148,178,255,.3)'; c.stroke();
-    c.fillStyle = '#7e8fb5'; F(900, 27); c.fillText(k, x + 32, 392);
-    c.fillStyle = '#eef3ff'; F(800, 76, true); c.fillText(v, x + 30, 482);
+    c.strokeStyle = 'rgba(43,36,64,.3)'; c.stroke();
+    c.fillStyle = '#6f6788'; F(900, 27); c.fillText(k, x + 32, 392);
+    c.fillStyle = '#2b2440'; F(800, 76, true); c.fillText(v, x + 30, 482);
   });
 
   const bars = isAll ? s.yearBars : s.months.map(x => ({ m: x.m + '月', past: x.past, future: x.future }));
   const maxMonth = Math.max(...bars.map(x => x.past + x.future), 1);
-  c.fillStyle = '#a9b8d8'; F(900, 27); c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', 90, 592);
+  c.fillStyle = '#5b5470'; F(900, 27); c.fillText(isAll ? '年ごとの参戦' : '月ごとの参戦', 90, 592);
   if (s.future.length) {
     c.textAlign = 'right';
-    c.fillStyle = '#ffb86b'; c.fillRect(1252, 570, 22, 22);
-    c.fillStyle = '#a9b8d8'; F(700, 25); c.fillText('これからの予定', 1510, 592);
+    c.fillStyle = '#d97706'; c.fillRect(1252, 570, 22, 22);
+    c.fillStyle = '#5b5470'; F(700, 25); c.fillText('これからの予定', 1510, 592);
     const grad = c.createLinearGradient(0, 570, 0, 592);
-    grad.addColorStop(0, '#54d1f5'); grad.addColorStop(1, '#a78bfa');
+    grad.addColorStop(0, '#0891b2'); grad.addColorStop(1, '#7c3aed');
     c.fillStyle = grad; c.fillRect(1062, 570, 22, 22);
-    c.fillStyle = '#a9b8d8'; c.fillText('参戦済み', 1228, 592);
+    c.fillStyle = '#5b5470'; c.fillText('参戦済み', 1228, 592);
     c.textAlign = 'left';
   }
   const step = 1420 / bars.length, barW = Math.min(78, step - 34);
@@ -472,21 +506,21 @@ function saveImage() {
     const pastH = total ? Math.round(bh * x.past / total) : 0;
     c.save();
     c.beginPath(); c.roundRect(bx, 790 - bh, barW, bh, 10); c.clip();
-    if (!total) { c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(bx, 790 - bh, barW, bh); }
+    if (!total) { c.fillStyle = 'rgba(43,36,64,.08)'; c.fillRect(bx, 790 - bh, barW, bh); }
     if (pastH) {
       const g = c.createLinearGradient(0, 790 - pastH, 0, 790);
-      g.addColorStop(0, '#54d1f5'); g.addColorStop(1, '#a78bfa');
+      g.addColorStop(0, '#0891b2'); g.addColorStop(1, '#7c3aed');
       c.fillStyle = g; c.fillRect(bx, 790 - pastH, barW, pastH);
     }
-    if (total - x.past > 0) { c.fillStyle = '#ffb86b'; c.fillRect(bx, 790 - bh, barW, bh - pastH); }
+    if (total - x.past > 0) { c.fillStyle = '#d97706'; c.fillRect(bx, 790 - bh, barW, bh - pastH); }
     c.restore();
-    c.fillStyle = '#a9b8d8'; F(900, 25); c.textAlign = 'center';
+    c.fillStyle = '#5b5470'; F(900, 25); c.textAlign = 'center';
     if (total) c.fillText(String(total), bx + barW / 2, 790 - bh - 14);
-    c.fillStyle = '#7e8fb5'; c.fillText(x.m, bx + barW / 2, 832);
+    c.fillStyle = '#6f6788'; c.fillText(x.m, bx + barW / 2, 832);
     c.textAlign = 'left';
   });
   const oshiLine = s.oshi.map(o => o.name + ' ' + o.n + '件').join('　・　');
-  c.fillStyle = '#eef3ff'; F(900, 31);
+  c.fillStyle = '#2b2440'; F(900, 31);
   wrapText(c, oshiLine, 1420, 1).forEach((ln, i) => c.fillText(ln, 90, 884 + i * 0));
   cv.toBlob(blob => {
     if (!blob) { toast('画像を作れませんでした'); return; }

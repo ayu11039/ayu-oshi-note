@@ -4,7 +4,7 @@
 
 ## 公開URL
 
-`https://ayu11039.github.io/ayu-oshi-note/annual-report/`
+`https://ayu-oshi.is-a.dev/annual-report/`
 
 年を指定して共有できます（例: `?year=2026`）。
 

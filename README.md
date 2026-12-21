@@ -3,9 +3,9 @@
 イベンターノート（@ayu_11039）の参加イベント記録を自動同期し、推しの情報とともに美しくまとめた推し活ポートフォリオサイトです。
 SNS（X、Instagram、noteなど）のプロフィールリンク（Link-in-bio）にそのまま掲載できます。
 
-公開URL: [https://ayu11039.github.io/ayu-oshi-note/](https://ayu11039.github.io/ayu-oshi-note/)
+公開URL: [https://ayu-oshi.is-a.dev/](https://ayu-oshi.is-a.dev/)
 
-年間レポート（X投稿用の1枚画像）：[https://ayu11039.github.io/ayu-oshi-note/annual-report/](https://ayu11039.github.io/ayu-oshi-note/annual-report/)
+年間レポート（X投稿用の1枚画像）：[https://ayu-oshi.is-a.dev/annual-report/](https://ayu-oshi.is-a.dev/annual-report/)
 
 ---
 
@@ -99,14 +99,14 @@ XのプロフィールURLからスマホで開かれる前提で、トップペ�
 1. GitHubの自分のリポジトリ（[https://github.com/ayu11039/ayu-oshi-note](https://github.com/ayu11039/ayu-oshi-note)）を開きます。
 2. 「Add file」→「Upload files」を選択します。
 3. ZIPを展開した中身のファイル（`.github` フォルダ含む）をドラッグ＆ドロップします。
-4. 「Commit changes」を押せば完了です！数分後にGitHub Pages（[https://ayu11039.github.io/ayu-oshi-note/](https://ayu11039.github.io/ayu-oshi-note/)）に自動反映されます。
+4. 「Commit changes」を押せば完了です！数分後にGitHub Pages（[https://ayu-oshi.is-a.dev/](https://ayu-oshi.is-a.dev/)）に自動反映されます。
 
 ---
 
 ## 📱 SNSプロフィールへの掲載おすすめテキスト例
 
 ### X（旧Twitter）のウェブサイト欄
-`https://ayu11039.github.io/ayu-oshi-note/`
+`https://ayu-oshi.is-a.dev/`
 
 ### 自己紹介（bio）の末尾などに
-`推し活ノート ☞ ayu11039.github.io/ayu-oshi-note/`
+`推し活ノート ☞ ayu-oshi.is-a.dev/`
